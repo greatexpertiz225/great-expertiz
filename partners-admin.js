@@ -56,6 +56,12 @@
       '<p>'+esc(p.type)+' · '+esc(p.phone)+' · '+esc(p.email||'E-mail non renseigné')+'</p><p>'+esc(p.commune)+' · Zones : '+esc(p.zones||'À préciser')+'</p></div>'+
       '<div class="ge-partner-actions"><label>Statut <select data-partner-status="'+esc(p.partnerId)+'">'+statusOptions(["À vérifier","Actif","Suspendu","Refusé"],p.status)+'</select></label>'+
       '<button type="button" class="status-save" data-save-partner-status="'+esc(p.partnerId)+'">Enregistrer</button><span class="ge-count">'+p.vehicleCount+' véhicule(s)</span></div></div>'+
+      '<details class="ge-partner-edit"><summary>Modifier la fiche partenaire</summary><form class="ge-partner-form" data-partner="'+esc(p.partnerId)+'"><div class="ge-vehicle-grid">'+
+      '<label>Type<select name="type">'+statusOptions(["À confirmer","Personne","Entreprise"],p.type)+'</select></label><label>Nom / raison sociale *<input name="name" required value="'+esc(p.name)+'"></label>'+
+      '<label>Téléphone *<input name="phone" required value="'+esc(p.phone)+'"></label><label>E-mail<input name="email" type="email" value="'+esc(p.email)+'"></label>'+
+      '<label>Commune de base *<input name="commune" required value="'+esc(p.commune)+'"></label><label>Zones d’intervention<input name="zones" value="'+esc(p.zones)+'"></label>'+
+      '<label>Adresse<input name="address" value="'+esc(p.address)+'"></label><label>Notes internes<input name="notes" value="'+esc(p.notes)+'"></label></div>'+
+      '<button type="submit" class="status-save">Enregistrer la fiche</button><span class="ge-form-msg" aria-live="polite"></span></form></details>'+
       '<div class="ge-vehicle-list" id="ge-vehicles-'+esc(p.partnerId)+'"><button type="button" class="status-save" data-load-vehicles="'+esc(p.partnerId)+'">Afficher le parc et gérer les véhicules</button></div></article>';
   }
   window.loadPartners=function(){
@@ -78,6 +84,8 @@
     if(vs){var vid=vs.getAttribute('data-save-vehicle-status'),vsel=document.querySelector('[data-vehicle-status="'+vid+'"]');vs.disabled=true;api({action:'adminUpdatePartnerVehicleStatus',vehicleId:vid,status:vsel.value},function(r){vs.disabled=false;if(r&&r.ok)vs.textContent='Enregistré ✓';else alert((r&&r.error)||'Mise à jour impossible.');});}
   });
   document.addEventListener('submit',function(e){
+    var partnerForm=e.target.closest('.ge-partner-form');
+    if(partnerForm){e.preventDefault();var pdata={action:'adminUpdatePartner',partnerId:partnerForm.getAttribute('data-partner')};Array.prototype.forEach.call(partnerForm.elements,function(x){if(x.name)pdata[x.name]=x.value;});var pbtn=partnerForm.querySelector('button[type="submit"]'),pmsg=partnerForm.querySelector('.ge-form-msg');pbtn.disabled=true;pmsg.textContent='Enregistrement…';api(pdata,function(r){pbtn.disabled=false;if(r&&r.ok){pmsg.textContent='Fiche mise à jour.';loadPartners();}else pmsg.textContent=(r&&r.error)||'Modification impossible.';});return;}
     var form=e.target.closest('.ge-vehicle-form');if(!form)return;e.preventDefault();
     var editId=form.getAttribute('data-vehicle');
     var data={action:editId?'adminUpdatePartnerVehicle':'adminSavePartnerVehicle',partnerId:form.getAttribute('data-partner')||'',vehicleId:editId||''};
