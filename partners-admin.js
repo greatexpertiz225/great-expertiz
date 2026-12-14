@@ -31,7 +31,14 @@
       '<p>Capacité : '+(v.tonnes?esc(v.tonnes)+' t':'—')+' / '+(v.volumeM3?esc(v.volumeM3)+' m³':'—')+' · Chauffeur : '+esc(v.driver)+'</p>'+
       '<p>Immatriculation : '+esc(v.registration||'Non renseignée')+' · Disponibilité : '+esc(v.availability)+'</p></div>'+
       '<label class="ge-status">Statut <select data-vehicle-status="'+esc(v.vehicleId)+'">'+statusOptions(["À vérifier","Disponible","Indisponible","Suspendu","Refusé"],v.status)+'</select></label>'+
-      '<button type="button" class="status-save" data-save-vehicle-status="'+esc(v.vehicleId)+'">Enregistrer</button></div>';
+      '<button type="button" class="status-save" data-save-vehicle-status="'+esc(v.vehicleId)+'">Enregistrer</button>'+
+      '<details class="ge-vehicle-edit"><summary>Modifier les caractéristiques</summary><form class="ge-vehicle-form ge-edit-form" data-vehicle="'+esc(v.vehicleId)+'"><div class="ge-vehicle-grid">'+
+      '<label>Catégorie *<input name="category" required value="'+esc(v.category)+'"></label><label>Type *<input name="type" required value="'+esc(v.type)+'"></label>'+
+      '<label>Marque / modèle<input name="model" value="'+esc(v.model)+'"></label><label>Immatriculation<input name="registration" value="'+esc(v.registration)+'"></label>'+
+      '<label>Capacité (tonnes)<input name="tonnes" type="number" min="0.1" step="0.1" value="'+esc(v.tonnes)+'"></label><label>Volume (m³)<input name="volumeM3" type="number" min="0.1" step="0.1" value="'+esc(v.volumeM3)+'"></label>'+
+      '<label>Zone *<input name="zone" required value="'+esc(v.zone)+'"></label><label>Disponibilité<select name="availability">'+statusOptions(["À confirmer","Immédiate","Sous 1 semaine","Sous 1 mois","Indisponible"],v.availability)+'</select></label>'+
+      '<label>Chauffeur<select name="driver">'+statusOptions(["À confirmer","Oui","Non"],v.driver)+'</select></label><label>Notes internes<input name="notes" value="'+esc(v.notes||'')+'"></label></div>'+
+      '<button type="submit" class="status-save">Enregistrer les modifications</button><span class="ge-form-msg" aria-live="polite"></span></form></details></div>';
   }
   function loadVehicles(partnerId, target){
     target.innerHTML='<div class="loading">Chargement du parc…</div>';
@@ -67,9 +74,10 @@
   });
   document.addEventListener('submit',function(e){
     var form=e.target.closest('.ge-vehicle-form');if(!form)return;e.preventDefault();
-    var data={action:'adminSavePartnerVehicle',partnerId:form.getAttribute('data-partner')};
+    var editId=form.getAttribute('data-vehicle');
+    var data={action:editId?'adminUpdatePartnerVehicle':'adminSavePartnerVehicle',partnerId:form.getAttribute('data-partner')||'',vehicleId:editId||''};
     Array.prototype.forEach.call(form.elements,function(x){if(x.name)data[x.name]=x.value;});
     var btn=form.querySelector('button[type="submit"]'),msg=form.querySelector('.ge-form-msg');btn.disabled=true;msg.textContent='Enregistrement…';
-    api(data,function(r){btn.disabled=false;if(r&&r.ok){msg.textContent='Véhicule enregistré ('+r.vehicleId+').';form.reset();var pid=form.getAttribute('data-partner');loadVehicles(pid,el('ge-vehicles-'+pid));loadPartners();}else msg.textContent=(r&&r.error)||'Enregistrement impossible.';});
+    api(data,function(r){btn.disabled=false;if(r&&r.ok){msg.textContent=editId?'Modifications enregistrées.':'Véhicule enregistré ('+r.vehicleId+').';if(!editId)form.reset();var pid=form.getAttribute('data-partner')||'';var vehicleRoot=form.closest('.ge-vehicle-list');if(pid)loadVehicles(pid,el('ge-vehicles-'+pid));else if(vehicleRoot){var partnerCard=form.closest('.ge-partner-card');var partner=partnerCard&&partnerCard.querySelector('[data-load-vehicles]');if(partner)loadVehicles(partner.getAttribute('data-load-vehicles'),vehicleRoot);}loadPartners();}else msg.textContent=(r&&r.error)||'Enregistrement impossible.';});
   });
 })();
