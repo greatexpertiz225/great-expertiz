@@ -2306,7 +2306,7 @@ function geUpdatePartnerVehicle_(p,who) {
 function geUpdatePartnerVehicleStatus_(p,who) {
   var id=clean_(p.vehicleId,60),status=clean_(p.status,30),allowed=["À vérifier","Disponible","Indisponible","Suspendu","Refusé"];
   if(!id||allowed.indexOf(status)<0)return {ok:false,error:"identifiant ou statut invalide"};
-  var sh=gePartnerSheets_(),v=sh.vehicles.getDataRange().getValues();
+  var sh=gePartnerSheets_(false);if(!sh.vehicles)return {ok:false,error:"Parc non initialisé"};var v=sh.vehicles.getDataRange().getValues();
   for(var i=1;i<v.length;i++)if(String(v[i][0])===id){sh.vehicles.getRange(i+1,15).setValue(status);sh.vehicles.getRange(i+1,17).setValue(new Date());logEvent_("INFO","parc.vehicule.statut",id,status+" par "+who);return {ok:true};}
   return {ok:false,error:"véhicule introuvable"};
 }
