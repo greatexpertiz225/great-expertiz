@@ -2102,7 +2102,7 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 var V3_ADMIN_ACTIONS = ["adminSetupPartnerSheets", "adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
   "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
-var V3_OWNER_ONLY = ["adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+var V3_OWNER_ONLY = ["adminSetupPartnerSheets", "adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
