@@ -2100,7 +2100,7 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
-var V3_ADMIN_ACTIONS = ["adminSetupPartnerSheets", "adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
+var V3_ADMIN_ACTIONS = ["adminSetupPartnerSheets", "adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminUpdatePartner", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
   "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 var V3_OWNER_ONLY = ["adminSetupPartnerSheets", "adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
@@ -2113,6 +2113,7 @@ function handleAdminV3_(p, auth) {
     case "adminListPartners": return geListPartners_();
     case "adminListPartnerVehicles": return geListPartnerVehicles_(clean_(p.partnerId, 60));
     case "adminUpdatePartnerStatus": return geUpdatePartnerStatus_(p);
+    case "adminUpdatePartner": return geUpdatePartner_(p, who);
     case "adminSavePartnerVehicle": return geSavePartnerVehicle_(p, who);
     case "adminUpdatePartnerVehicle": return geUpdatePartnerVehicle_(p, who);
     case "adminUpdatePartnerVehicleStatus": return geUpdatePartnerVehicleStatus_(p, who);
@@ -2273,6 +2274,22 @@ function gePromoteCandidate_(reference) {
     });
     return id;
   } finally {lock.releaseLock();}
+}
+
+function geUpdatePartner_(p,who) {
+  var id=clean_(p.partnerId,60),name=clean_(p.name,120),phone=clean_(p.phone,30),email=clean_(p.email,120),commune=clean_(p.commune,120),zones=clean_(p.zones,250),address=clean_(p.address,250),type=clean_(p.type,40),notes=clean_(p.notes,800);
+  if(!id||!name||!phone||!commune)return {ok:false,error:"nom, téléphone et commune sont obligatoires"};
+  if(email&&email.indexOf("@")<1)return {ok:false,error:"adresse e-mail invalide"};
+  if(["À confirmer","Personne","Entreprise"].indexOf(type)<0)return {ok:false,error:"type de partenaire invalide"};
+  var sh=gePartnerSheets_(false);if(!sh.partners)return {ok:false,error:"Parc non initialisé"};
+  var v=sh.partners.getDataRange().getValues();
+  for(var i=1;i<v.length;i++)if(String(v[i][0])===id){
+    var row=i+1;sh.partners.getRange(row,4).setValue(type);sh.partners.getRange(row,5).setValue(name);sh.partners.getRange(row,6).setValue(phone);
+    sh.partners.getRange(row,7).setValue(email);sh.partners.getRange(row,8).setValue(commune);sh.partners.getRange(row,9).setValue(address);
+    sh.partners.getRange(row,10).setValue(zones);sh.partners.getRange(row,12).setValue(notes);sh.partners.getRange(row,13).setValue(new Date());
+    logEvent_("INFO","parc.partenaire.modif",id,"par "+who);return {ok:true};
+  }
+  return {ok:false,error:"partenaire introuvable"};
 }
 function geUpdatePartnerStatus_(p) {
   var id=clean_(p.partnerId,60),status=clean_(p.status,30),allowed=["À vérifier","Actif","Suspendu","Refusé"];
