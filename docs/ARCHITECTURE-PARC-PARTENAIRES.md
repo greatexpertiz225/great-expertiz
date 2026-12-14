@@ -85,3 +85,31 @@ Une ligne par véhicule ou engin, rattachée par `PartenaireID` :
 3. Ajouter l'enregistrement de plusieurs véhicules avec validation des champs et identifiants serveur.
 4. Ajouter les écrans d'administration Partenaires et Parc de véhicules.
 5. Vérifier statiquement les règles, puis préparer un test contrôlé séparé avant tout test réel sur Sheets.
+
+---
+
+## Implémentation GitHub — état du lot
+
+Les éléments suivants sont maintenant présents sur la branche `ge-partners-multivehicles-no-otp` :
+
+- Backend Apps Script : création explicite des onglets, lecture des partenaires et véhicules, promotion idempotente d'une candidature acceptée, ajout/modification d'un véhicule et mise à jour des statuts.
+- Administration : nouvelle rubrique « Partenaires & parc », liste des partenaires, détail des véhicules, ajout/modification des caractéristiques et gestion indépendante des statuts.
+- Lorsqu'une candidature est acceptée, le backend crée le profil partenaire une seule fois. Les lignes de véhicules déclarées dans l'ancien champ texte sont importées comme fiches provisoires « À vérifier » / catégorie « À classer ». Les capacités reconnues dans le texte sont seulement préremplies si une unité explicite (tonne ou m³) est trouvée; une vérification humaine reste nécessaire.
+- Les liens photo et document HTTPS peuvent être enregistrés et consultés par l'administration. Le téléversement de fichiers depuis le formulaire public n'est pas inclus dans ce lot; aucun accès Google Drive ni partage de fichiers n'est présumé.
+
+### Initialisation et déploiement
+
+1. Publier la nouvelle version de `Code.gs` dans le projet Apps Script qui sert réellement le site. Le fichier GitHub n'est pas automatiquement déployé.
+2. Dans l'administration, ouvrir « Partenaires & parc » et cliquer une seule fois sur « Initialiser le parc partenaires ». Cela crée les deux onglets dédiés si absents; les autres onglets ne sont pas modifiés.
+3. Vérifier que l'URL de déploiement Apps Script configurée dans `config.js` pointe bien vers cette version.
+4. Accepter une candidature de test contrôlée; vérifier la création d'une seule fiche partenaire et de ses fiches véhicules provisoires.
+5. Ajouter, modifier et suspendre un véhicule; vérifier que les autres véhicules du partenaire ne changent pas.
+6. Tester la suspension du partenaire et vérifier que le processus de mise en relation opérationnelle ne propose jamais un partenaire suspendu. Le présent lot expose les statuts et la disponibilité; le dispatch automatique n'est pas encore un module existant et n'est donc pas simulé ici.
+
+### Limites avant mise en service
+
+- Le code Apps Script de ce dépôt doit être déployé manuellement dans le bon projet Google Apps Script. Il ne faut pas supposer que le projet édité dans l'interface Google est identique.
+- Le classeur de test doit être confirmé avant toute initialisation réelle.
+- Aucun test d'écriture dans Google Sheets, aucun envoi de mail et aucun test Android réel n'ont été lancés.
+- Le dépôt ne fournit pas encore un mécanisme de téléversement sécurisé de photos et pièces justificatives vers Drive; les champs actuels acceptent uniquement des liens HTTPS.
+- Les statuts sont gérés; l'affectation automatique d'un véhicule à une commande, la disponibilité calendaire et les contrôles de documents réglementaires sont hors de ce lot.
