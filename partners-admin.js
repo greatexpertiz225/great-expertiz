@@ -61,10 +61,12 @@
     api({action:'adminListPartners'},function(r){
       if(!r||!r.ok){root.innerHTML='<div class="empty-state">Impossible de charger les partenaires. Vérifiez que le backend contenant le module Parc est déployé.</div>';return;}
       partnerCache=r.partners||[];
+      if(r.setupRequired){root.innerHTML='<p>Le parc doit être initialisé une première fois. Cette opération crée uniquement les deux nouveaux onglets dédiés, sans modifier les autres données.</p><button type="button" class="status-save" id="geSetupPartnerSheets">Initialiser le parc partenaires</button>';return;}
       root.innerHTML=partnerCache.length?partnerCache.map(renderPartner).join(''):'<div class="empty-state">Aucun partenaire accepté pour le moment. Les candidatures acceptées seront ajoutées ici.</div>';
     });
   };
   document.addEventListener('click',function(e){
+    if(e.target&&e.target.id==='geSetupPartnerSheets'){var setup=e.target;setup.disabled=true;api({action:'adminSetupPartnerSheets'},function(r){setup.disabled=false;if(r&&r.ok)loadPartners();else alert((r&&r.error)||'Initialisation impossible.');});return;}
     var load=e.target.closest('[data-load-vehicles]');
     if(load){var id=load.getAttribute('data-load-vehicles');loadVehicles(id,el('ge-vehicles-'+id));return;}
     var ps=e.target.closest('[data-save-partner-status]');
