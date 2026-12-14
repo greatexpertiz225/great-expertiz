@@ -239,6 +239,23 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
 .ge-admin-volume-total{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#edf7fb;padding:10px;border-radius:8px;margin-top:10px}
 @media(max-width:600px){.ge-admin-volume-total{align-items:flex-start;flex-direction:column}}
 </style>
+<style>
+.ge-partner-card{border:1px solid var(--border,#dce5eb);border-radius:12px;padding:16px;margin:0 0 14px;background:#fff}
+.ge-partner-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ge-partner-head strong{display:block;font-size:1rem}.ge-partner-head small{display:block;color:var(--grey);margin-top:4px}
+.ge-partner-head p,.ge-vehicle-card p{margin:5px 0;color:var(--grey);font-size:.86rem}
+.ge-partner-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ge-partner-actions label,.ge-status{display:flex;gap:6px;align-items:center;font-size:.84rem}
+.ge-count{font-size:.82rem;color:var(--grey);white-space:nowrap}
+.ge-vehicle-list{margin-top:12px}.ge-vehicle-card{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid #e7edf1;padding:12px 0}
+.ge-vehicle-card small{color:var(--grey)}.ge-vehicle-add{border-top:1px solid #e7edf1;padding-top:12px;margin-top:8px}
+.ge-vehicle-add summary{cursor:pointer;color:var(--blue,#27a9e1);font-weight:700;padding:8px 0}
+.ge-vehicle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.ge-vehicle-grid label{display:flex;flex-direction:column;gap:5px;font-size:.82rem}
+.ge-vehicle-grid input,.ge-vehicle-grid select{width:100%;min-width:0;padding:9px;border:1px solid #cbd6de;border-radius:7px}
+.ge-form-msg{display:inline-block;margin-left:10px;font-size:.85rem}
+@media(max-width:600px){.ge-partner-card{padding:12px}.ge-partner-actions{width:100%}.ge-partner-actions select{max-width:150px}}
+</style>
 </head>
 <body>
 
@@ -265,6 +282,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
       <button type="button" class="nav-item" data-view="chauffeurs">🧑‍✈️ Placement de chauffeurs <span class="soon-tag">Bientôt</span></button>
       <div class="nav-group-label" id="adminNavLabel" style="display:none;">Administration</div>
       <button type="button" class="nav-item" data-view="candidatures" id="candidaturesNavBtn" style="display:none;">📨 Candidatures réseau</button>
+      <button type="button" class="nav-item" data-view="partenaires" id="partenairesNavBtn" style="display:none;">🚛 Partenaires &amp; parc</button>
       <button type="button" class="nav-item" data-view="clients" id="clientsNavBtn" style="display:none;">🧑‍💼 Clients</button>
       <button type="button" class="nav-item" data-view="messages" id="messagesNavBtn" style="display:none;">💬 Messages clients</button>
       <button type="button" class="nav-item" data-view="membres" id="membresNavBtn" style="display:none;">👥 Membres &amp; accès</button>
@@ -385,6 +403,8 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
         <div id="candidatesContainer"><div class="loading">Chargement des candidatures…</div></div>
       </div>
 
+      <div class="view" id="view-partenaires"><p class="section-title">Réseau de partenaires et parc de véhicules</p><p style="color:var(--grey);margin:-6px 0 18px;font-size:.86rem;">Un partenaire peut posséder plusieurs véhicules. Les statuts du partenaire et de chaque véhicule sont gérés séparément.</p><div id="partnersContainer"><div class="loading">Chargement des partenaires…</div></div></div>
+
       <div class="view" id="view-clients">
         <p class="section-title">Clients inscrits (espace membre)</p>
         <p style="color:var(--grey);margin:-6px 0 18px;font-size:.86rem;">Comptes créés depuis le site public. Un compte suspendu ne peut plus se connecter.</p>
@@ -417,6 +437,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
 <script src="./qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="./catalogue-admin.js"></script>
+<script src="./partners-admin.js"></script>
 <script>
   var SCRIPT_URL = window.GE_SCRIPT_URL || '';
   var KEY_STORAGE = 'ge_admin_key';
@@ -471,6 +492,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
       document.getElementById('adminNavLabel').style.display = 'block';
       document.getElementById('membresNavBtn').style.display = 'flex';
       document.getElementById('candidaturesNavBtn').style.display = 'flex';
+      document.getElementById('partenairesNavBtn').style.display = 'flex';
       document.getElementById('clientsNavBtn').style.display = 'flex';
       document.getElementById('messagesNavBtn').style.display = 'flex';
     }
@@ -667,7 +689,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
   Array.prototype.forEach.call(document.querySelectorAll('#bulkbar button'), function(b){ b.addEventListener('click', function(){
     doBulk(b.dataset.b, inFolder(currentTab).map(function(o){ return o.code; }).filter(function(c){ return selected[c]; })); }); });
 
-  var viewTitles = { dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
+  var viewTitles = { dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', partenaires:'Partenaires & parc', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
   document.querySelectorAll('.nav-item').forEach(function(item){ item.addEventListener('click', function(){
     document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); }); item.classList.add('active');
     var v = item.dataset.view;
@@ -677,6 +699,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     document.getElementById('sidebar').classList.remove('open');
     if(v === 'membres') loadMembers();
     if(v === 'candidatures') loadCandidates();
+    if(v === 'partenaires') loadPartners();
     if(v === 'clients') loadClients();
     if(v === 'messages') loadMessages();
     if(v === 'cotations') loadQuotes();
