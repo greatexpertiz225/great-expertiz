@@ -93,7 +93,7 @@ Une ligne par véhicule ou engin, rattachée par `PartenaireID` :
 Les éléments suivants sont maintenant présents sur la branche `ge-partners-multivehicles-no-otp` :
 
 - Backend Apps Script : création explicite des onglets, lecture des partenaires et véhicules, promotion idempotente d'une candidature acceptée, ajout/modification d'un véhicule et mise à jour des statuts.
-- Administration : nouvelle rubrique « Partenaires & parc », liste des partenaires, détail des véhicules, ajout/modification des caractéristiques et gestion indépendante des statuts.
+- Administration : nouvelle rubrique « Partenaires & parc », liste des partenaires, modification des profils, détail des véhicules, ajout/modification des caractéristiques et gestion indépendante des statuts.
 - Lorsqu'une candidature est acceptée, le backend crée le profil partenaire une seule fois. Les lignes de véhicules déclarées dans l'ancien champ texte sont importées comme fiches provisoires « À vérifier » / catégorie « À classer ». Les capacités reconnues dans le texte sont seulement préremplies si une unité explicite (tonne ou m³) est trouvée; une vérification humaine reste nécessaire.
 - Les liens photo et document HTTPS peuvent être enregistrés et consultés par l'administration. Le téléversement de fichiers depuis le formulaire public n'est pas inclus dans ce lot; aucun accès Google Drive ni partage de fichiers n'est présumé.
 
