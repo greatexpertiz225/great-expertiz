@@ -616,7 +616,7 @@ function saveCandidate_(p) {
   if (!profile || !nom || !tel || !location || p.consentement !== "oui") return { ok: false, error: "champs obligatoires ou consentement manquants" };
   var ref = "GEC-" + Utilities.formatDate(new Date(), TZ, "yyMMdd") + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
   var c = { ref: ref, profil: profile, nom: nom, telephone: tel, email: clean_(p.email, 120), localisation: location,
-    vehicule: clean_(p.vehicule, 1500), capacite: clean_(p.capacite, 160), permis: clean_(p.permis, 100),
+    vehicule: String(p.vehicule == null ? "" : p.vehicule).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ").replace(/\r\n?/g, "\n").trim().substring(0, 1500), capacite: clean_(p.capacite, 160), permis: clean_(p.permis, 100),
     disponibilite: clean_(p.disponibilite, 120), experience: clean_(p.experience, 120), message: clean_(p.message, 800) };
   var sh = getCandidatesSheet_();
   sh.appendRow([c.ref, new Date(), c.profil, c.nom, c.telephone, c.email, c.localisation, c.vehicule, c.capacite, c.permis, c.disponibilite, c.experience, c.message, "À étudier"]);
@@ -625,7 +625,7 @@ function saveCandidate_(p) {
     var rows = [["Référence", c.ref], ["Profil", c.profil], ["Nom", c.nom], ["Téléphone", c.telephone], ["E-mail", c.email || "—"], ["Localisation", c.localisation], ["Véhicule / engin", c.vehicule || "—"], ["Capacité", c.capacite || "—"], ["Permis", c.permis || "—"], ["Disponibilité", c.disponibilite || "—"], ["Expérience", c.experience || "—"], ["Message", c.message || "—"]];
     var html = "<div style='font-family:Arial,sans-serif;max-width:600px'><h2 style='color:#0E3A54'>Nouvelle candidature — GREAT EXPERTIZ</h2><table style='width:100%;border-collapse:collapse'>" + rows.map(function(r){return "<tr><td style='padding:7px;color:#5B7285'>"+esc_(r[0])+"</td><td style='padding:7px;font-weight:bold'>"+esc_(r[1])+"</td></tr>";}).join("") + "</table></div>";
     MailApp.sendEmail({to: NOTIFY_EMAIL, subject: "Candidature réseau — " + c.ref, htmlBody: html});
-  } catch (err) {}
+  } catch (err) { logEvent_("ERREUR", "candidature.notification", c.ref, err && err.message ? err.message : "erreur d'envoi"); }
   return { ok: true, reference: ref };
 }
 // Les actions de l'espace membre passent par la même iframe cachée que les candidatures/commandes
