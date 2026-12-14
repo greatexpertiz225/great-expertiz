@@ -2287,8 +2287,9 @@ function geSavePartnerVehicle_(p,who) {
     var sh=gePartnerSheets_(false);if(!sh.partners||!sh.vehicles)return {ok:false,error:"Parc non initialisé"};var pr=geRows_(sh.partners).filter(function(r){return String(r[0])===id;})[0];
     if(!pr)return {ok:false,error:"partenaire introuvable"};
     if(String(pr[10])!=="Actif"&&String(pr[10])!=="À vérifier")return {ok:false,error:"partenaire suspendu ou refusé"};
-    var tonnes=clean_(p.tonnes,20),m3=clean_(p.volumeM3,20);
+    var tonnes=clean_(p.tonnes,20),m3=clean_(p.volumeM3,20),photo=clean_(p.photoUrl,500),doc=clean_(p.documentUrl,500);
     if((tonnes&&(!isFinite(Number(tonnes))||Number(tonnes)<=0))||(m3&&(!isFinite(Number(m3))||Number(m3)<=0)))return {ok:false,error:"capacités invalides"};
+    if((photo&&!/^https:\/\//i.test(photo))||(doc&&!/^https:\/\//i.test(doc)))return {ok:false,error:"Les liens photo et document doivent commencer par https://"};
     var vehicleId=geId_("GEV"),now=new Date();
     sh.vehicles.appendRow([vehicleId,id,String(pr[1]),category,type,clean_(p.model,120),clean_(p.registration,40),tonnes,m3,zone,clean_(p.availability,80)||"À confirmer",clean_(p.driver,40)||"À confirmer",photo,doc,"À vérifier",now,now,clean_(p.notes,500)]);
     logEvent_("INFO","parc.vehicule.ajout",vehicleId,"partenaire "+id+" par "+who);
