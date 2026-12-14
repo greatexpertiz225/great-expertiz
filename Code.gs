@@ -2250,8 +2250,10 @@ function geListPartners_() {
   return {ok:true,partners:ps.map(function(r){var p=gePartnerObject_(r);p.vehicleCount=counts[p.partnerId]||0;return p;}).reverse()};
 }
 function geListPartnerVehicles_(partnerId) {
-  var sh=gePartnerSheets_(false); if(!sh.vehicles)return {ok:true,setupRequired:true,vehicles:[]}; var rows=geRows_(sh.vehicles).filter(function(r){return !partnerId||String(r[1])===partnerId;});
-  return {ok:true,vehicles:rows.map(geVehicleObject_).reverse()};
+  var sh=gePartnerSheets_(false); if(!sh.vehicles||!sh.partners)return {ok:true,setupRequired:true,vehicles:[]};
+  var partners=geRows_(sh.partners), partner=partners.filter(function(r){return String(r[0])===partnerId;})[0], partnerStatus=partner?String(partner[10]||"À vérifier"):"Inconnu";
+  var rows=geRows_(sh.vehicles).filter(function(r){return !partnerId||String(r[1])===partnerId;});
+  return {ok:true,partnerStatus:partnerStatus,vehicles:rows.map(function(r){var v=geVehicleObject_(r);v.partnerStatus=partnerStatus;v.eligible=partnerStatus==="Actif"&&v.status==="Disponible"&&v.availability!=="Indisponible";return v;}).reverse()};
 }
 function gePromoteCandidate_(reference) {
   var lock=LockService.getScriptLock();lock.waitLock(20000);
