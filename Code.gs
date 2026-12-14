@@ -616,7 +616,7 @@ function saveCandidate_(p) {
   if (!profile || !nom || !tel || !location || p.consentement !== "oui") return { ok: false, error: "champs obligatoires ou consentement manquants" };
   var ref = "GEC-" + Utilities.formatDate(new Date(), TZ, "yyMMdd") + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
   var c = { ref: ref, profil: profile, nom: nom, telephone: tel, email: clean_(p.email, 120), localisation: location,
-    vehicule: clean_(p.vehicule, 120), capacite: clean_(p.capacite, 160), permis: clean_(p.permis, 100),
+    vehicule: clean_(p.vehicule, 1500), capacite: clean_(p.capacite, 160), permis: clean_(p.permis, 100),
     disponibilite: clean_(p.disponibilite, 120), experience: clean_(p.experience, 120), message: clean_(p.message, 800) };
   var sh = getCandidatesSheet_();
   sh.appendRow([c.ref, new Date(), c.profil, c.nom, c.telephone, c.email, c.localisation, c.vehicule, c.capacite, c.permis, c.disponibilite, c.experience, c.message, "À étudier"]);
