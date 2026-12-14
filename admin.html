@@ -903,12 +903,13 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
       var tbody = document.createElement('tbody');
       candidates.slice().reverse().forEach(function(c){
         var tr = document.createElement('tr');
-        var details = [c.vehicule, c.capacite, c.permis, c.disponibilite, c.experience, c.message].filter(Boolean).join(' · ');
+        var vehiculesText = String(c.vehicule||'').split(/\r?\n/).map(function(x){return esc(x.trim());}).filter(Boolean).join('<br>');
+        var details = [vehiculesText, esc(c.capacite), esc(c.permis), esc(c.disponibilite), esc(c.experience), esc(c.message)].filter(Boolean).join(' · ');
         tr.innerHTML = '<td><strong>'+esc(c.reference)+'</strong><br><small>'+esc(c.date||'—')+'</small></td>'+
           '<td><strong>'+esc(c.nom)+'</strong><br>'+esc(c.profil||'—')+'</td>'+
           '<td>'+esc(c.telephone||'—')+'<br>'+esc(c.email||'')+'</td>'+
           '<td>'+esc(c.localisation||'—')+'</td>'+
-          '<td style="min-width:180px;max-width:320px;white-space:normal">'+esc(details||'—')+'</td><td></td>';
+          '<td style="min-width:180px;max-width:320px;white-space:normal">'+(details||'—')+'</td><td></td>';
         var sel = document.createElement('select'); sel.className='status-select';
         ['À étudier','Contacté','Accepté','Refusé'].forEach(function(st){ var op=document.createElement('option');op.value=st;op.textContent=st;op.selected=(c.statut||'À étudier')===st;sel.appendChild(op); });
         var save = document.createElement('button'); save.type='button'; save.className='status-save'; save.textContent='Enregistrer'; save.style.marginTop='6px';
