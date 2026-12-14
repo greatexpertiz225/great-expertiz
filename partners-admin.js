@@ -30,6 +30,7 @@
       '<p>'+esc(v.category)+' · '+esc(v.model||'Modèle non précisé')+' · '+esc(v.zone||'Zone à préciser')+'</p>'+
       '<p>Capacité : '+(v.tonnes?esc(v.tonnes)+' t':'—')+' / '+(v.volumeM3?esc(v.volumeM3)+' m³':'—')+' · Chauffeur : '+esc(v.driver)+'</p>'+
       '<p>Immatriculation : '+esc(v.registration||'Non renseignée')+' · Disponibilité : '+esc(v.availability)+'</p>'+
+      '<p><strong>'+(v.eligible?'Affectable':'Non affectable')+'</strong> · Partenaire : '+esc(v.partnerStatus||'—')+'</p>'+
       (v.photoUrl?'<p><a href="'+esc(v.photoUrl)+'" target="_blank" rel="noopener">Voir la photo</a></p>':'')+
       (v.documentUrl?'<p><a href="'+esc(v.documentUrl)+'" target="_blank" rel="noopener">Voir le document</a></p>':'')+'</div>'+
       '<label class="ge-status">Statut <select data-vehicle-status="'+esc(v.vehicleId)+'">'+statusOptions(["À vérifier","Disponible","Indisponible","Suspendu","Refusé"],v.status)+'</select></label>'+
