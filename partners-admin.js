@@ -22,14 +22,16 @@
       '<label>Volume (m³)<input name="volumeM3" type="number" min="0.1" step="0.1"></label>'+
       '<label>Zone d’intervention *<input name="zone" required maxlength="160" placeholder="Abidjan / intérieur du pays"></label>'+
       '<label>Disponibilité<select name="availability"><option>À confirmer</option><option>Immédiate</option><option>Sous 1 semaine</option><option>Sous 1 mois</option><option>Indisponible</option></select></label>'+
-      '<label>Chauffeur fourni<select name="driver"><option>À confirmer</option><option>Oui</option><option>Non</option></select></label>'+
+      '<label>Chauffeur fourni<select name="driver"><option>À confirmer</option><option>Oui</option><option>Non</option></select></label><label>Lien photo (HTTPS)<input name="photoUrl" type="url" placeholder="https://…"></label><label>Lien document (HTTPS)<input name="documentUrl" type="url" placeholder="https://…"></label>'+
       '</div><button type="submit" class="status-save">Enregistrer le véhicule</button><span class="ge-form-msg" aria-live="polite"></span></form></details>';
   }
   function renderVehicle(v){
     return '<div class="ge-vehicle-card"><div><strong>'+esc(v.type||'Véhicule')+'</strong> <small>'+esc(v.vehicleId)+'</small>'+
       '<p>'+esc(v.category)+' · '+esc(v.model||'Modèle non précisé')+' · '+esc(v.zone||'Zone à préciser')+'</p>'+
       '<p>Capacité : '+(v.tonnes?esc(v.tonnes)+' t':'—')+' / '+(v.volumeM3?esc(v.volumeM3)+' m³':'—')+' · Chauffeur : '+esc(v.driver)+'</p>'+
-      '<p>Immatriculation : '+esc(v.registration||'Non renseignée')+' · Disponibilité : '+esc(v.availability)+'</p></div>'+
+      '<p>Immatriculation : '+esc(v.registration||'Non renseignée')+' · Disponibilité : '+esc(v.availability)+'</p>'+
+      (v.photoUrl?'<p><a href="'+esc(v.photoUrl)+'" target="_blank" rel="noopener">Voir la photo</a></p>':'')+
+      (v.documentUrl?'<p><a href="'+esc(v.documentUrl)+'" target="_blank" rel="noopener">Voir le document</a></p>':'')+'</div>'+
       '<label class="ge-status">Statut <select data-vehicle-status="'+esc(v.vehicleId)+'">'+statusOptions(["À vérifier","Disponible","Indisponible","Suspendu","Refusé"],v.status)+'</select></label>'+
       '<button type="button" class="status-save" data-save-vehicle-status="'+esc(v.vehicleId)+'">Enregistrer</button>'+
       '<details class="ge-vehicle-edit"><summary>Modifier les caractéristiques</summary><form class="ge-vehicle-form ge-edit-form" data-vehicle="'+esc(v.vehicleId)+'"><div class="ge-vehicle-grid">'+
@@ -37,7 +39,7 @@
       '<label>Marque / modèle<input name="model" value="'+esc(v.model)+'"></label><label>Immatriculation<input name="registration" value="'+esc(v.registration)+'"></label>'+
       '<label>Capacité (tonnes)<input name="tonnes" type="number" min="0.1" step="0.1" value="'+esc(v.tonnes)+'"></label><label>Volume (m³)<input name="volumeM3" type="number" min="0.1" step="0.1" value="'+esc(v.volumeM3)+'"></label>'+
       '<label>Zone *<input name="zone" required value="'+esc(v.zone)+'"></label><label>Disponibilité<select name="availability">'+statusOptions(["À confirmer","Immédiate","Sous 1 semaine","Sous 1 mois","Indisponible"],v.availability)+'</select></label>'+
-      '<label>Chauffeur<select name="driver">'+statusOptions(["À confirmer","Oui","Non"],v.driver)+'</select></label><label>Notes internes<input name="notes" value="'+esc(v.notes||'')+'"></label></div>'+
+      '<label>Chauffeur<select name="driver">'+statusOptions(["À confirmer","Oui","Non"],v.driver)+'</select></label><label>Lien photo (HTTPS)<input name="photoUrl" type="url" value="'+esc(v.photoUrl)+'"></label><label>Lien document (HTTPS)<input name="documentUrl" type="url" value="'+esc(v.documentUrl)+'"></label><label>Notes internes<input name="notes" value="'+esc(v.notes||'')+'"></label></div>'+
       '<button type="submit" class="status-save">Enregistrer les modifications</button><span class="ge-form-msg" aria-live="polite"></span></form></details></div>';
   }
   function loadVehicles(partnerId, target){
