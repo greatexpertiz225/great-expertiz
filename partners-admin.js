@@ -1,0 +1,75 @@
+/* GREAT EXPERTIZ — administration du réseau de partenaires et du parc */
+(function(){
+  'use strict';
+  var partnerCache = [];
+  function el(id){ return document.getElementById(id); }
+  function api(params, done){
+    params.key = getKey();
+    jsonpRequest(params, function(result){ done(result); });
+  }
+  function statusOptions(values,current){
+    return values.map(function(v){return '<option value="'+esc(v)+'"'+(v===current?' selected':'')+'>'+esc(v)+'</option>';}).join('');
+  }
+  function vehicleForm(partnerId){
+    return '<details class="ge-vehicle-add"><summary>＋ Ajouter un véhicule ou un engin</summary>'+
+      '<form class="ge-vehicle-form" data-partner="'+esc(partnerId)+'">'+
+      '<div class="ge-vehicle-grid">'+
+      '<label>Catégorie *<select name="category" required><option value="">Choisir</option><option>Utilitaire</option><option>Camion</option><option>Semi-remorque</option><option>Plateau / porte-char</option><option>Frigorifique</option><option>Engin de chantier</option><option>Autre</option></select></label>'+
+      '<label>Type précis *<input name="type" required maxlength="100" placeholder="Ex. camion porteur 10T"></label>'+
+      '<label>Marque / modèle<input name="model" maxlength="120"></label>'+
+      '<label>Immatriculation<input name="registration" maxlength="40"></label>'+
+      '<label>Capacité (tonnes)<input name="tonnes" type="number" min="0.1" step="0.1"></label>'+
+      '<label>Volume (m³)<input name="volumeM3" type="number" min="0.1" step="0.1"></label>'+
+      '<label>Zone d’intervention *<input name="zone" required maxlength="160" placeholder="Abidjan / intérieur du pays"></label>'+
+      '<label>Disponibilité<select name="availability"><option>À confirmer</option><option>Immédiate</option><option>Sous 1 semaine</option><option>Sous 1 mois</option><option>Indisponible</option></select></label>'+
+      '<label>Chauffeur fourni<select name="driver"><option>À confirmer</option><option>Oui</option><option>Non</option></select></label>'+
+      '</div><button type="submit" class="status-save">Enregistrer le véhicule</button><span class="ge-form-msg" aria-live="polite"></span></form></details>';
+  }
+  function renderVehicle(v){
+    return '<div class="ge-vehicle-card"><div><strong>'+esc(v.type||'Véhicule')+'</strong> <small>'+esc(v.vehicleId)+'</small>'+
+      '<p>'+esc(v.category)+' · '+esc(v.model||'Modèle non précisé')+' · '+esc(v.zone||'Zone à préciser')+'</p>'+
+      '<p>Capacité : '+(v.tonnes?esc(v.tonnes)+' t':'—')+' / '+(v.volumeM3?esc(v.volumeM3)+' m³':'—')+' · Chauffeur : '+esc(v.driver)+'</p>'+
+      '<p>Immatriculation : '+esc(v.registration||'Non renseignée')+' · Disponibilité : '+esc(v.availability)+'</p></div>'+
+      '<label class="ge-status">Statut <select data-vehicle-status="'+esc(v.vehicleId)+'">'+statusOptions(["À vérifier","Disponible","Indisponible","Suspendu","Refusé"],v.status)+'</select></label>'+
+      '<button type="button" class="status-save" data-save-vehicle-status="'+esc(v.vehicleId)+'">Enregistrer</button></div>';
+  }
+  function loadVehicles(partnerId, target){
+    target.innerHTML='<div class="loading">Chargement du parc…</div>';
+    api({action:'adminListPartnerVehicles',partnerId:partnerId},function(r){
+      if(!r||!r.ok){target.innerHTML='<div class="empty-state">Impossible de charger les véhicules.</div>';return;}
+      var html=r.vehicles.length?r.vehicles.map(renderVehicle).join(''):'<p class="empty-state">Aucun véhicule enregistré pour ce partenaire.</p>';
+      target.innerHTML=html+vehicleForm(partnerId);
+    });
+  }
+  function renderPartner(p){
+    return '<article class="ge-partner-card"><div class="ge-partner-head"><div><strong>'+esc(p.name)+'</strong><small>'+esc(p.partnerId)+' · Réf. '+esc(p.reference)+'</small>'+
+      '<p>'+esc(p.type)+' · '+esc(p.phone)+' · '+esc(p.email||'E-mail non renseigné')+'</p><p>'+esc(p.commune)+' · Zones : '+esc(p.zones||'À préciser')+'</p></div>'+
+      '<div class="ge-partner-actions"><label>Statut <select data-partner-status="'+esc(p.partnerId)+'">'+statusOptions(["À vérifier","Actif","Suspendu","Refusé"],p.status)+'</select></label>'+
+      '<button type="button" class="status-save" data-save-partner-status="'+esc(p.partnerId)+'">Enregistrer</button><span class="ge-count">'+p.vehicleCount+' véhicule(s)</span></div></div>'+
+      '<div class="ge-vehicle-list" id="ge-vehicles-'+esc(p.partnerId)+'"><button type="button" class="status-save" data-load-vehicles="'+esc(p.partnerId)+'">Afficher le parc et gérer les véhicules</button></div></article>';
+  }
+  window.loadPartners=function(){
+    var root=el('partnersContainer'); if(!root)return;
+    root.innerHTML='<div class="loading">Chargement des partenaires…</div>';
+    api({action:'adminListPartners'},function(r){
+      if(!r||!r.ok){root.innerHTML='<div class="empty-state">Impossible de charger les partenaires. Vérifiez que le backend contenant le module Parc est déployé.</div>';return;}
+      partnerCache=r.partners||[];
+      root.innerHTML=partnerCache.length?partnerCache.map(renderPartner).join(''):'<div class="empty-state">Aucun partenaire accepté pour le moment. Les candidatures acceptées seront ajoutées ici.</div>';
+    });
+  };
+  document.addEventListener('click',function(e){
+    var load=e.target.closest('[data-load-vehicles]');
+    if(load){var id=load.getAttribute('data-load-vehicles');loadVehicles(id,el('ge-vehicles-'+id));return;}
+    var ps=e.target.closest('[data-save-partner-status]');
+    if(ps){var pid=ps.getAttribute('data-save-partner-status'),sel=document.querySelector('[data-partner-status="'+pid+'"]');ps.disabled=true;api({action:'adminUpdatePartnerStatus',partnerId:pid,status:sel.value},function(r){ps.disabled=false;if(r&&r.ok){ps.textContent='Enregistré ✓';}else alert((r&&r.error)||'Mise à jour impossible.');});return;}
+    var vs=e.target.closest('[data-save-vehicle-status]');
+    if(vs){var vid=vs.getAttribute('data-save-vehicle-status'),vsel=document.querySelector('[data-vehicle-status="'+vid+'"]');vs.disabled=true;api({action:'adminUpdatePartnerVehicleStatus',vehicleId:vid,status:vsel.value},function(r){vs.disabled=false;if(r&&r.ok)vs.textContent='Enregistré ✓';else alert((r&&r.error)||'Mise à jour impossible.');});}
+  });
+  document.addEventListener('submit',function(e){
+    var form=e.target.closest('.ge-vehicle-form');if(!form)return;e.preventDefault();
+    var data={action:'adminSavePartnerVehicle',partnerId:form.getAttribute('data-partner')};
+    Array.prototype.forEach.call(form.elements,function(x){if(x.name)data[x.name]=x.value;});
+    var btn=form.querySelector('button[type="submit"]'),msg=form.querySelector('.ge-form-msg');btn.disabled=true;msg.textContent='Enregistrement…';
+    api(data,function(r){btn.disabled=false;if(r&&r.ok){msg.textContent='Véhicule enregistré ('+r.vehicleId+').';form.reset();var pid=form.getAttribute('data-partner');loadVehicles(pid,el('ge-vehicles-'+pid));loadPartners();}else msg.textContent=(r&&r.error)||'Enregistrement impossible.';});
+  });
+})();
