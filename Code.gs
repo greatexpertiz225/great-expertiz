@@ -947,7 +947,7 @@ function handleAdmin_(p) {
     if (statusAllowed.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
     var candidateSheet = getCandidatesSheet_(), candidateRows = candidateSheet.getDataRange().getValues();
     for (var cj = 1; cj < candidateRows.length; cj++) {
-      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); return { ok: true }; }
+      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); var promotedId = ""; if (p.status === "Accepté") { try { promotedId = gePromoteCandidate_(String(p.reference)); } catch (promoteErr) { logEvent_("ERREUR", "partenaire.promotion", String(p.reference), promoteErr && promoteErr.message ? promoteErr.message : "échec"); return { ok: false, error: "Statut enregistré, mais création du partenaire impossible : " + (promoteErr.message || "erreur") }; } } return { ok: true, partnerId: promotedId }; }
     }
     return { ok: false, error: "candidature introuvable" };
   }
