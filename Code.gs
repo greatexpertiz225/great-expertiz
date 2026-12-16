@@ -2102,7 +2102,7 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
-var V3_ADMIN_ACTIONS = ["adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
+var V3_ADMIN_ACTIONS = ["adminGetOrderPhoto", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
   "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 var V3_OWNER_ONLY = ["adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
@@ -2111,6 +2111,26 @@ function handleAdminV3_(p, auth) {
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var who = auth.name || "";
   switch (p.action) {
+    case "adminGetOrderPhoto": {
+      var photoCode = clean_(p.code, 40), photoId = clean_(p.fileId, 200);
+      if (!photoCode || !photoId || photoId.length < 10 || photoId.length > 200 || /https?:\\/\\//i.test(photoId)) {
+        return { ok: false, error: "référence de photo invalide" };
+      }
+      var photoSheet = getOrdersSheet_(), photoRow = findRowByCode_(photoSheet, photoCode);
+      if (!photoRow || String(photoRow.row[28] || "") !== photoId) {
+        return { ok: false, error: "photo non associée à cette commande" };
+      }
+      try {
+        var photoFile = DriveApp.getFileById(photoId), photoBlob = photoFile.getBlob();
+        var photoMime = String(photoBlob.getContentType() || "");
+        var photoSize = Number(photoFile.getSize() || 0);
+        if (!/^image\\/(jpeg|png|webp)$/.test(photoMime)) return { ok: false, error: "format de photo non autorisé" };
+        if (photoSize <= 0 || photoSize > 1100000) return { ok: false, error: "photo trop volumineuse pour l'affichage sécurisé" };
+        return { ok: true, mimeType: photoMime, data: Utilities.base64Encode(photoBlob.getBytes()), name: photoFile.getName() };
+      } catch (photoErr) {
+        return { ok: false, error: "photo inaccessible dans Drive" };
+      }
+    }
     case "adminGetSettings": {      var map = getSettingsMap_(), list = [];
       SETTINGS_DEFAULTS.forEach(function (d) { list.push({ key: d[0], value: map[d[0]], description: d[2], modifiable: !!SETTING_VALIDATORS[d[0]] }); });
       return { ok: true, settings: list, providers: providersStatus_(),
