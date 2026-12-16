@@ -957,7 +957,7 @@ function handleAdmin_(p) {
     return { ok: true, candidates: out };
   }
   if (p.action === "updateCandidateStatus") {
-    if (!auth.isOwner) return { ok: false, error: "unauthorized" };
+    if (!requireProfile_(auth, ["manager"])) return { ok: false, error: "unauthorized" };
     var statusAllowed = ["À étudier", "Contacté", "Accepté", "Refusé"];
     if (statusAllowed.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
     var candidateSheet = getCandidatesSheet_(), candidateRows = candidateSheet.getDataRange().getValues();
