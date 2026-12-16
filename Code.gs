@@ -2127,7 +2127,7 @@ var V3_OWNER_ONLY = ["adminListMembersSafe", "adminGetSettings", "adminSetSettin
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
-  if (["adminQuote", "adminUpdateQuoteStatus"].indexOf(p.action) > -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
+  if (["adminQuote", "adminListQuotes", "adminUpdateQuoteStatus"].indexOf(p.action) > -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
   var who = auth.name || "";
   switch (p.action) {
     case "adminListMembersSafe": {
