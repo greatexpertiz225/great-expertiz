@@ -47,7 +47,7 @@ var SCRIPT_URL=window.GE_SCRIPT_URL||'';
 var token=sessionStorage.getItem('ge_admin_session')||'';
 var authInfo=null, orders=[], quotes=[], tariffs=[], clients=[], messages=[], candidates=[], members=[], currentPage='dashboard';
 var $=function(id){return document.getElementById(id)};
-function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}function jsarg(v){return esc(JSON.stringify(String(v==null?'':v)).replace(/</g,'\\u003c'))}
 function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(function(){$('toast').classList.add('hidden')},3200)}
 function api(action,params){return new Promise(function(resolve,reject){if(!/^https:\/\/script\.google\.com\/macros\//.test(SCRIPT_URL)){reject(new Error('URL Apps Script absente ou invalide dans config.js'));return}
 var cb='gecb_'+Date.now()+'_'+Math.floor(Math.random()*1e6),done=false,script=document.createElement('script'),base={action:action,key:token,callback:cb};if(action==='adminLogout'){base.token=token;delete base.key}var q=new URLSearchParams(Object.assign(base,params||{}));
