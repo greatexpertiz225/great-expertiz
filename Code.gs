@@ -2113,7 +2113,7 @@ function handleAdminV3_(p, auth) {
   switch (p.action) {
     case "adminGetOrderPhoto": {
       var photoCode = clean_(p.code, 40), photoId = clean_(p.fileId, 200);
-      if (!photoCode || !photoId || photoId.length < 10 || photoId.length > 200 || /https?:\\/\\//i.test(photoId)) {
+      if (!photoCode || !photoId || photoId.length < 10 || photoId.length > 200 || /https?:\/\//i.test(photoId)) {
         return { ok: false, error: "référence de photo invalide" };
       }
       var photoSheet = getOrdersSheet_(), photoRow = findRowByCode_(photoSheet, photoCode);
@@ -2124,7 +2124,7 @@ function handleAdminV3_(p, auth) {
         var photoFile = DriveApp.getFileById(photoId), photoBlob = photoFile.getBlob();
         var photoMime = String(photoBlob.getContentType() || "");
         var photoSize = Number(photoFile.getSize() || 0);
-        if (!/^image\\/(jpeg|png|webp)$/.test(photoMime)) return { ok: false, error: "format de photo non autorisé" };
+        if (!/^image\/(jpeg|png|webp)$/.test(photoMime)) return { ok: false, error: "format de photo non autorisé" };
         if (photoSize <= 0 || photoSize > 1100000) return { ok: false, error: "photo trop volumineuse pour l'affichage sécurisé" };
         return { ok: true, mimeType: photoMime, data: Utilities.base64Encode(photoBlob.getBytes()), name: photoFile.getName() };
       } catch (photoErr) {
