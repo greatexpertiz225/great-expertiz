@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#159bd7"><title>Administration | GREAT EXPERTIZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#159bd7;--blue2:#eaf7fd;--ink:#173042;--muted:#718494;--line:#e3edf2;--bg:#f4f8fa;--white:#fff;--red:#c93e48;--green:#18875d;--shadow:0 12px 35px #183d5010}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.login-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(140deg,#e9f7fd,#f8fbfd 60%,#eaf5fa)}.login-card{width:min(430px,100%);background:white;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:var(--shadow)}.brand{font-weight:800;letter-spacing:.08em;color:var(--blue);font-size:19px}.tag{font-size:10px;letter-spacing:.16em;color:var(--muted);margin-top:4px}.login-card h1{font-size:22px;margin:30px 0 8px}.sub{color:var(--muted);line-height:1.55}.field{display:grid;gap:7px;margin:18px 0}.field label{font-size:12px;font-weight:700}.field input,.field select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:white;outline:none}.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #159bd71b}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700}.btn:disabled{opacity:.5;cursor:wait}.btn.secondary{background:var(--blue2);color:#087bb2}.btn.ghost{background:white;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#fff0f1;color:var(--red)}.login-card .btn{width:100%;padding:14px}.error{color:var(--red);font-size:12px;min-height:18px}
+.app{min-height:100dvh}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}.top-right{display:flex;align-items:center;gap:12px}.user-chip{padding:8px 11px;background:var(--blue2);border-radius:99px;color:#087bb2;font-size:12px;font-weight:700}
+.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100dvh - 66px)}.side{background:white;border-right:1px solid var(--line);padding:18px 12px}.nav-label{font-size:10px;color:#9aabb6;font-weight:800;letter-spacing:.14em;padding:14px 12px 7px}.nav{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#526a7a;font-weight:600;margin:2px 0}.nav:hover,.nav.active{background:var(--blue2);color:#087bb2}.nav .ico{width:20px;text-align:center;font-size:16px}.main{padding:26px;min-width:0;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:22px}.page-head h1{font-size:24px;margin:0 0 6px}.page-head p{margin:0;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.metric{padding:18px}.metric small{color:var(--muted);font-weight:600}.metric strong{display:block;font-size:27px;margin:10px 0 3px}.metric span{font-size:11px;color:var(--muted)}.panel{padding:18px;margin-bottom:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.panel h2{font-size:15px;margin:0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.toolbar input,.toolbar select{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:white;min-width:150px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}th{font-size:10px;color:#8295a2;text-transform:uppercase;letter-spacing:.07em;background:#fbfdfe}td strong{font-size:12px}.pill{display:inline-block;padding:5px 8px;border-radius:99px;background:var(--blue2);color:#087bb2;font-size:10px;font-weight:700}.pill.green{background:#e9f7f0;color:var(--green)}.pill.red{background:#fff0f1;color:var(--red)}.muted{color:var(--muted)}.empty{text-align:center;padding:35px;color:var(--muted)}.notice{padding:12px 14px;border-radius:10px;background:#fff8e9;color:#87651d;font-size:12px;line-height:1.5;margin:12px 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.list{display:grid;gap:8px}.list-item{border:1px solid var(--line);padding:12px;border-radius:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}.toast{position:fixed;bottom:20px;right:20px;background:#173042;color:white;padding:12px 16px;border-radius:10px;z-index:10;box-shadow:var(--shadow);max-width:min(420px,calc(100vw - 40px))}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{display:flex;overflow:auto;gap:5px;padding:8px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:66px;z-index:4}.nav-label{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:10px}.nav .ico{display:none}.main{padding:18px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{padding:0 13px}.topbar .tag{display:none}.user-chip{display:none}.main{padding:14px}.page-head{align-items:center}.page-head h1{font-size:20px}.cards{gap:9px}.metric{padding:13px}.metric strong{font-size:23px}.panel{padding:13px}.grid2{grid-template-columns:1fr}.top-right .btn{padding:9px}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<section id="loginView" class="login-wrap"><div class="login-card">
+<div class="brand">GREAT EXPERTIZ</div><div class="tag">TRANSPORT. LOGISTIQUE. B2B.</div>
+<h1>Administration</h1><p class="sub">Connectez-vous avec votre clé d'accès autorisée.</p>
+<form id="loginForm"><div class="field"><label for="accessKey">Clé d'accès</label><input id="accessKey" type="password" autocomplete="current-password" placeholder="Votre clé sécurisée" required></div><div id="loginError" class="error"></div><button class="btn" id="loginBtn">Accéder à l'administration</button></form>
+<p class="sub" style="font-size:11px;margin-top:20px">Accès sécurisé · GREAT EXPERTIZ · Côte d'Ivoire</p>
+</div></section>
+<div id="appView" class="app hidden">
+<header class="topbar"><div><div class="brand">GREAT EXPERTIZ</div><div class="tag">ADMINISTRATION INTERNE</div></div><div class="top-right"><span id="userChip" class="user-chip">Session active</span><button class="btn ghost" id="refreshBtn">Actualiser</button><button class="btn danger" id="logoutBtn">Déconnexion</button></div></header>
+<div class="shell"><aside class="side">
+<div class="nav-label">PILOTAGE</div>
+<button class="nav active" data-page="dashboard"><span class="ico">▦</span>Vue d'ensemble</button>
+<button class="nav" data-page="orders"><span class="ico">⇄</span>Commandes</button>
+<button class="nav" data-page="quotes"><span class="ico">▤</span>Cotations</button>
+<div class="nav-label">COMMERCIAL</div>
+<button class="nav" data-page="clients"><span class="ico">♙</span>Clients</button>
+<button class="nav" data-page="messages"><span class="ico">✉</span>Messages</button>
+<button class="nav" data-page="candidates"><span class="ico">＋</span>Candidatures</button>
+<div class="nav-label">PARAMÉTRAGE</div>
+<button class="nav" data-page="tariffs"><span class="ico">₣</span>Tarifs kilométriques</button>
+<button class="nav" data-page="members"><span class="ico">♧</span>Accès & membres</button>
+<button class="nav" data-page="settings"><span class="ico">⚙</span>Paramètres</button>
+<button class="nav" data-page="logs"><span class="ico">≡</span>Journal système</button>
+</aside><main class="main"><div id="pageContent"></div></main></div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+(function(){
+'use strict';
+var SCRIPT_URL=window.GE_SCRIPT_URL||'';
+var token=sessionStorage.getItem('ge_admin_session')||'';
+var authInfo=null, orders=[], quotes=[], tariffs=[], clients=[], messages=[], candidates=[], members=[], currentPage='dashboard';
+var $=function(id){return document.getElementById(id)};
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(function(){$('toast').classList.add('hidden')},3200)}
+function api(action,params){return new Promise(function(resolve,reject){if(!/^https:\/\/script\.google\.com\/macros\//.test(SCRIPT_URL)){reject(new Error('URL Apps Script absente ou invalide dans config.js'));return}
+var cb='gecb_'+Date.now()+'_'+Math.floor(Math.random()*1e6),done=false,script=document.createElement('script'),q=new URLSearchParams(Object.assign({action:action,key:token,callback:cb},params||{}));
+var timer=setTimeout(function(){finish(new Error('Délai dépassé : serveur Apps Script sans réponse.'))},15000);
+function finish(err,data){if(done)return;done=true;clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}
+window[cb]=function(data){finish(null,data)};script.onerror=function(){finish(new Error('Connexion au backend impossible.'))};script.src=SCRIPT_URL+'?'+q.toString();document.head.appendChild(script)})}
+function showLogin(){ $('loginView').classList.remove('hidden');$('appView').classList.add('hidden')}
+function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userChip').textContent=(authInfo&&authInfo.name?authInfo.name:'Session active')+(authInfo&&authInfo.isOwner?' · Propriétaire':' · Membre');}
+$('loginForm').addEventListener('submit',async function(e){e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='Vérification…';try{var res=await api('adminLogin',{key:$('accessKey').value});if(!res||!res.ok)throw new Error((res&&res.error)||'Clé refusée');token=res.token;sessionStorage.setItem('ge_admin_session',token);authInfo=res.auth||{};$('accessKey').value='';showApp();await loadPage('dashboard')}catch(err){$('loginError').textContent=err.message}finally{$('loginBtn').disabled=false}});
+async function logout(){try{await api('adminLogout',{})}catch(e){}token='';sessionStorage.removeItem('ge_admin_session');authInfo=null;showLogin()}
+$('logoutBtn').addEventListener('click',logout);
+$('refreshBtn').addEventListener('click',function(){loadPage(currentPage,true)});
+document.querySelectorAll('.nav').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.nav').forEach(function(x){x.classList.remove('active')});b.classList.add('active');loadPage(b.dataset.page)})});
+function fmtDate(v){if(!v)return '—';var d=new Date(v);return isNaN(d)?esc(v):d.toLocaleDateString('fr-FR')}
+function money(v){var n=Number(v);return isFinite(n)?n.toLocaleString('fr-FR')+' FCFA':'—'}
+function stat(label,value,detail){return '<div class="card metric"><small>'+label+'</small><strong>'+value+'</strong><span>'+detail+'</span></div>'}
+function head(title,desc,action){return '<div class="page-head"><div><h1>'+title+'</h1><p>'+desc+'</p></div>'+(action||'')+'</div>'}
+function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+(rows||'')+'</tbody></table></div>'}
+function row(cells){return '<tr>'+cells.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}
+function empty(msg){return '<div class="empty">'+msg+'</div>'}
+async function get(action,params){var r=await api(action,params);if(r&&r.error)throw new Error(r.error);return r}
+async function loadCore(){var r=await get('list');orders=r.orders||[]}
+async function loadPage(page,refresh){currentPage=page;var host=$('pageContent');host.innerHTML=head('Chargement…','Connexion au backend GREAT EXPERTIZ');try{
+if(page==='dashboard'||page==='orders')await loadCore();
+if(page==='quotes'){var q=await get('adminListQuotes');quotes=q.cotations||[]}
+if(page==='tariffs'){var t=await get('adminListTarifs');tariffs=t.tarifs||[]}
+if(page==='clients'){var c=await get('adminListClients');clients=c.clients||c||[]}
+if(page==='messages'){var m=await get('adminListMessages');messages=m.messages||m||[]}
+if(page==='candidates'){var ca=await get('listCandidates');candidates=ca.candidates||[]}
+if(page==='members'){var me=await get('listMembers');members=Array.isArray(me)?me:me.members||[]}
+if(page==='settings'){var st=await get('adminGetSettings');settingsData=st}
+if(page==='logs'){var lg=await get('adminLogs',{n:100});logsData=lg.journal||[]}
+render(page);
+}catch(e){host.innerHTML=head('Connexion indisponible','Le module n’a pas pu récupérer ses données.')+'<div class="panel"><div class="notice">'+esc(e.message)+'</div><button class="btn" onclick="location.reload()">Réessayer</button></div>';}}
+var settingsData=null,logsData=[];
+function render(page){var h='';
+if(page==='dashboard'){var unread=orders.filter(function(o){return !o.lu}).length,received=orders.filter(function(o){return o.statut==='Reçue'}).length;h=head('Vue d’ensemble','Activité opérationnelle et commerciale GREAT EXPERTIZ')+'<div class="cards">'+stat('Commandes enregistrées',orders.length,'Dans le classeur opérationnel')+stat('Nouvelles demandes',received,'À examiner')+stat('Non lues',unread,'Boîte de réception')+stat('En cours',orders.filter(function(o){return ['En cours','Enlèvement','En livraison'].indexOf(o.statut)>-1}).length,'Opérations actives')+'</div><div class="panel"><div class="panel-head"><h2>Dernières demandes</h2><button class="btn secondary" onclick="window.gePage(\'orders\')">Voir les commandes</button></div>'+table(['Référence','Client','Prestation','Date','Statut'],orders.slice().reverse().slice(0,8).map(function(o){return row(['<strong>'+esc(o.code)+'</strong>',esc(o.nom),esc(o.prestation),fmtDate(o.date),'<span class="pill">'+esc(o.statut)+'</span>'])}).join('')||'')+(orders.length?'':empty('Aucune commande retournée par le backend.'))+'</div>'}
+if(page==='orders'){h=head('Commandes','Demandes clients et suivi des opérations')+'<div class="panel"><div class="toolbar"><input id="orderSearch" placeholder="Rechercher une référence, un client…"><select id="orderStatus"><option value="">Tous les statuts</option>'+['Reçue','À confirmer','Confirmée','En cours','Enlèvement','En livraison','Livrée','Annulée'].map(function(s){return '<option>'+s+'</option>'}).join('')+'</select></div><div id="ordersTable"></div></div>';setTimeout(renderOrders,0)}
+if(page==='quotes'){h=head('Cotations','Devis calculés et enregistrés')+'<div class="panel">'+table(['Référence','Date','Catégorie','Montant partiel','Complète','Statut'],quotes.map(function(q){return row([esc(q.code||q.id),fmtDate(q.date),esc(q.categorie),money(q.totalPartiel),q.complete?'<span class="pill green">Oui</span>':'<span class="pill red">Non</span>',esc(q.statut)])}).join('')||'')+(quotes.length?'':empty('Aucune cotation disponible.'))+'</div>'}
+if(page==='tariffs'){h=head('Tarifs kilométriques','Consulter les barèmes configurés')+'<div class="panel">'+table(['Catégorie','Tarifs'],tariffs.map(function(t){return row([esc(t.categorie||t.nom||t.code),esc(JSON.stringify(t))])}).join('')||'')+(tariffs.length?'':empty('Aucun tarif retourné par le backend.'))+'</div><div class="notice">La modification des tarifs sera activée après validation des permissions et des règles tarifaires du projet.</div>'}
+if(page==='clients'){h=head('Clients','Base clients existante')+'<div class="panel">'+table(['Client','Entreprise','E-mail','Téléphone','Statut'],clients.map(function(c){return row([esc(c.nom),esc(c.entreprise),esc(c.email),esc(c.telephone),esc(c.statut)])}).join('')||'')+(clients.length?'':empty('Aucun client disponible ou accès non autorisé.'))+'</div>'}
+if(page==='messages'){h=head('Messages','Échanges entre les clients et GREAT EXPERTIZ')+'<div class="panel">'+table(['Date','Client','Auteur','Message','État'],messages.map(function(m){return row([fmtDate(m.date),esc(m.client||m.nom),esc(m.auteur),esc(m.message),esc(m.statut||'—')])}).join('')||'')+(messages.length?'':empty('Aucun message disponible ou accès non autorisé.'))+'</div>'}
+if(page==='candidates'){h=head('Candidatures','Dossiers reçus')+'<div class="panel">'+table(['Date','Nom','Téléphone','Profil','Statut'],candidates.map(function(c){return row([fmtDate(c.date),esc(c.nom),esc(c.telephone),esc(c.profil||c.poste),esc(c.statut)])}).join('')||'')+(candidates.length?'':empty('Aucune candidature retournée.'))+'</div>'}
+if(page==='members'){h=head('Accès & membres','Comptes administratifs existants')+'<div class="panel"><div class="notice">La liste est fournie par le backend actuel. La création de comptes avec rôles propriétaire, gérant et collaborateur nécessite la migration sécurisée des permissions ; aucune clé ne sera affichée ici.</div>'+table(['Nom','État','Créé le'],members.map(function(m){return row([esc(m.nom),'<span class="pill">'+esc(m.statut)+'</span>',fmtDate(m.date)])}).join('')||'')+(members.length?'':empty('Aucun membre disponible.'))+'</div>'}
+if(page==='settings'){h=head('Paramètres','Configuration technique du service')+'<div class="panel"><div class="notice">Consultation uniquement à ce stade. Aucun paramètre ni secret ne sera modifié par cette interface.</div><p><strong>Mode test :</strong> '+(settingsData&&settingsData.modeTest?'Oui':'Non / non confirmé')+'</p><p><strong>Canaux disponibles :</strong> '+esc(JSON.stringify(settingsData&&settingsData.providers||{}))+'</p>'+table(['Paramètre','Valeur','Description'],(settingsData&&settingsData.settings||[]).map(function(s){return row([esc(s.key),esc(s.value),esc(s.description)])}).join(''))+'</div>'}
+if(page==='logs'){h=head('Journal système','Événements techniques récents')+'<div class="panel">'+table(['Date','Niveau','Opération','Référence','Détail'],logsData.map(function(l){return row([fmtDate(l.date),esc(l.niveau),esc(l.operation),esc(l.ref),esc(l.detail)])}).join('')||'')+(logsData.length?'':empty('Aucune entrée de journal retournée.'))+'</div>'}
+$('pageContent').innerHTML=h}
+function renderOrders(){var q=$('orderSearch'),s=$('orderStatus'),target=$('ordersTable');if(!target)return;function draw(){var term=(q.value||'').toLowerCase(),status=s.value;var list=orders.filter(function(o){return (!status||o.statut===status)&&(!term||[o.code,o.nom,o.telephone,o.prestation,o.enlevement,o.livraison].join(' ').toLowerCase().indexOf(term)>-1)});target.innerHTML=table(['Référence','Client','Prestation','Trajet','Date souhaitée','Statut'],list.map(function(o){return row(['<strong>'+esc(o.code)+'</strong><br><span class="muted">'+esc(o.telephone)+'</span>',esc(o.nom),esc(o.prestation),esc(o.enlevement)+' → '+esc(o.livraison),fmtDate(o.dateSouhaitee),'<span class="pill">'+esc(o.statut)+'</span>'])}).join('')||'')+(list.length?'':empty('Aucun résultat.'))}q.addEventListener('input',draw);s.addEventListener('change',draw);draw()}
+window.gePage=function(p){document.querySelectorAll('.nav').forEach(function(x){x.classList.toggle('active',x.dataset.page===p)});loadPage(p)};
+if(token){api('list').then(function(r){if(!r||!r.auth||!r.auth.valid)throw new Error('session');authInfo=r.auth;showApp();loadPage('dashboard')}).catch(function(){token='';sessionStorage.removeItem('ge_admin_session');showLogin()})}else showLogin();
+})();
+</script>
+</body></html>
