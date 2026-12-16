@@ -238,7 +238,19 @@ function saveOrderPhoto_(code, dataUrl) {
   if (m[2].length > 1500000) throw new Error("photo trop lourde");
   var ext = m[1] === "image/png" ? "png" : (m[1] === "image/webp" ? "webp" : "jpg");
   var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], String(code).replace(/[^A-Za-z0-9_-]/g, "") + "." + ext);
-  var it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME), folder = it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER_NAME);
+  var photoProps = PropertiesService.getScriptProperties();
+  var privateFolderId = photoProps.getProperty("GE_PRIVATE_PHOTO_FOLDER_ID") || "";
+  var folder = null;
+  if (privateFolderId) {
+    try { folder = DriveApp.getFolderById(privateFolderId); } catch (folderErr) { folder = null; }
+  }
+  // Dossier dédié créé par le script : ne pas réutiliser l'ancien dossier
+  // historique, dont les droits de partage peuvent être plus larges.
+  if (!folder || folder.getSharingAccess() !== DriveApp.Access.PRIVATE) {
+    folder = DriveApp.createFolder("GREAT EXPERTIZ - PHOTOS COMMANDES PRIVEES");
+    if (folder.getSharingAccess() !== DriveApp.Access.PRIVATE) throw new Error("impossible de garantir la confidentialité du dossier photo");
+    photoProps.setProperty("GE_PRIVATE_PHOTO_FOLDER_ID", folder.getId());
+  }
   var file = folder.createFile(blob);
   // Confidentialité : conserver le fichier privé dans Drive. Ne jamais activer
   // « toute personne disposant du lien ». L'identifiant est réservé à l'accès
