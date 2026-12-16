@@ -498,9 +498,9 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
   }
   function logout(){
     var token = getKey();
-    if(token) jsonpRequest({ action:'adminLogout', token:token }, function(){});
     sessionStorage.removeItem(KEY_STORAGE);
-    location.reload();
+    if(token) jsonpRequest({ action:'adminLogout', token:token }, function(){ location.reload(); });
+    else location.reload();
   }
 
 
