@@ -269,6 +269,15 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
 <body>
 
 <div id="geBoot" role="status" aria-live="polite"><div class="geBoot-inner"><div id="geBootWord" aria-label="GREAT EXPERTIZ"></div><p>Chargement de l'administration</p><div class="geBoot-line"></div></div></div>
+<script id="geBootInit">
+(function(){
+ var word='GREAT EXPERTIZ';
+ var target=document.getElementById('geBootWord');
+ if(target){for(var i=0;i<word.length;i++){var letter=document.createElement('span');letter.textContent=word[i]===' '?'\u00a0':word[i];target.appendChild(letter);}}
+ function finish(){var screen=document.getElementById('geBoot');if(!screen)return;setTimeout(function(){screen.classList.add('geBoot-hide');setTimeout(function(){if(screen.parentNode)screen.parentNode.removeChild(screen);},400);},1200);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',finish,{once:true});else finish();
+})();
+</script>
 
 
 <div class="gate" id="gate">
