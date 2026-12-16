@@ -1646,10 +1646,15 @@ function validateOrderInput_(p) {
   if (rawDist) { var dn = Number(rawDist.replace(",", ".")); if (!isFinite(dn) || dn < 0 || dn > 10000) return bad("Distance invalide."); dist = String(Math.round(dn * 10) / 10); }
   var dur = "", rawDur = clean_(p.dureeMin, 8);
   if (rawDur) { var dd = Number(rawDur); if (!isFinite(dd) || dd < 0 || dd > 20000) return bad("Durée invalide."); dur = String(Math.round(dd)); }
+  var weight = "", rawWeight = clean_(p.poidsKg, 20);
+  if (rawWeight) { var wn = Number(rawWeight.replace(",", ".")); if (!isFinite(wn) || wn <= 0 || wn > 220000) return bad("Poids total invalide : indiquez un poids en kg supérieur à zéro."); weight = String(Math.round(wn * 10) / 10); }
+  var weightUnknown = p.poidsInconnu === true || String(p.poidsInconnu || "").toLowerCase() === "true";
+  if (weight && weightUnknown) return bad("Choisissez soit un poids estimé, soit « Je ne connais pas le poids ».");
   var data = {
     prestation: prestation, nom: nom, telE164: ph.e164, telMasque: ph.masked, email: email, destNom: clean_(p.nomDestinataire, 120), destTel: destTel,
     enlevement: enl, livraison: liv, communeEnlevement: clean_(p.communeEnlevement, 80), communeLivraison: clean_(p.communeLivraison, 80),
     dateSouhaitee: date, detail: detail, emballage: emb, notes: clean_(p.notes, 2000), distanceKm: dist, dureeMin: dur,
+    poidsKg: weight, poidsInconnu: weightUnknown, temperature: clean_(p.temperature, 120),
     gpsEnlevement: clean_(p.gpsEnlevement, 60), gpsLivraison: clean_(p.gpsLivraison, 60),
     lienEnlevement: safeMapLink_(p.lienEnlevement), lienLivraison: safeMapLink_(p.lienLivraison)
   };
@@ -1780,6 +1785,8 @@ function buildOrderRow_(code, data, pendingId, canal, now) {
   if (data.notes) notes.push(data.notes);
   if (data.email) notes.push("E-mail client : " + data.email);
   if (data.destNom || data.destTel) notes.push("Destinataire : " + [data.destNom, data.destTel].filter(Boolean).join(" · "));
+  if (data.poidsInconnu) notes.push("Poids total : inconnu (à déterminer par GREAT EXPERTIZ)");
+  else if (data.poidsKg) notes.push("Poids total estimé par le client : " + data.poidsKg + " kg");
   notes.push("Date souhaitée : " + (data.dateSouhaitee || "à convenir"));
   var row = [code, now, data.prestation, data.nom, data.telE164, data.destNom || data.email || "", data.destTel, data.detail,
     data.enlevement, data.livraison, "", "", "Ponctuel", notes.join(" | "), "Reçue", "À convenir", data.dateSouhaitee,
