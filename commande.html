@@ -880,14 +880,20 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 <p class="hint" id="step3Intro">Décrivez simplement les objets ou marchandises. Les précisions seront recueillies par notre équipe lors du contact.</p>
 <div class="field">
  <label for="need">Décrivez les objets ou marchandises à transporter *</label>
- <textarea id="need" rows="4" maxlength="3000" required placeholder="Ex. : 1 réfrigérateur, 2 tables, des chaises, des cartons et un canapé…"></textarea>
- <div class="hint">Écrivez simplement ce que vous souhaitez transporter. GREAT EXPERTIZ vous contactera ensuite pour recueillir les précisions nécessaires.</div>
+ <textarea id="need" rows="4" maxlength="3000" required placeholder="Décrivez simplement votre chargement ou votre déménagement…"></textarea>
+ <div class="hint">Aucun calcul de volume n’est demandé. Notre équipe étudiera votre description et préparera le devis.</div>
  <div class="hint" id="needCount">0 / 3000</div>
+</div>
+<div class="field">
+ <label for="weight">Poids total approximatif (kg) — facultatif</label>
+ <input id="weight" type="number" min="1" max="220000" step="0.1" inputmode="decimal" placeholder="Ex. : 850">
+ <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:8px"><input id="weightUnknown" type="checkbox" style="width:auto;min-height:auto"> Je ne connais pas le poids</label>
+ <div class="hint">Indiquez le poids total si vous le connaissez. Ne l’estimez pas au hasard.</div>
 </div>
 <div class="field" id="tempField" style="display:none"><label for="temperature">Température à respecter *</label><select id="temperature"><option value="">Choisir…</option><option>Frais (+2 à +8 °C)</option><option>Surgelé (−18 °C)</option><option>Autre : à préciser dans la description</option></select></div>
 </div>
 <div class="step" id="step4" data-title="Accès et manutention">
-<h3>Étages et manutention</h3>
+<h3>Accès et manutention (facultatif)</h3><p class="hint">Ces renseignements aident notre équipe à préparer le devis. Vous pouvez les laisser vides si vous ne les connaissez pas.</p>
 <div class="field">
  <label for="pickupFloor">Étage au lieu d’enlèvement</label>
  <select id="pickupFloor">
@@ -1352,10 +1358,10 @@ function stepOk(n){
   const p=normPhone($('phone').value);if(!p.ok)return stepMsg(p.msg,'phone');
   if($('recipientPhone').value.trim()){const r=normPhone($('recipientPhone').value);if(!r.ok)return stepMsg('Téléphone du destinataire : '+r.msg,'recipientPhone')}
   const em=$('email').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return stepMsg('Adresse e-mail invalide.','email')}
- if(n===3){if($('need').value.trim().length<5)return stepMsg('Décrivez les objets ou marchandises à transporter.','need');
+ if(n===3){if($('need').value.trim().length<5)return stepMsg('Décrivez les objets ou marchandises à transporter.','need');const wt=$('weight').value.trim();if(wt&&!$('weightUnknown').checked&&(!isFinite(Number(wt.replace(',','.')))||Number(wt.replace(',','.'))<=0||Number(wt.replace(',','.'))>220000))return stepMsg('Indiquez un poids total positif en kilogrammes ou cochez « Je ne connais pas le poids ».','weight');
   if($('tempField').style.display!=='none'&&!$('temperature').value)return stepMsg('Choisissez la température à respecter pour le transport frigorifique.','temperature');
 }
- if(n===4){if(!$('pickupFloor').value)return stepMsg('Indiquez l’étage au lieu d’enlèvement.','pickupFloor');if(!$('pickupLift').value)return stepMsg('Indiquez si un ascenseur est disponible au lieu d’enlèvement.','pickupLift');if(!$('deliveryFloor').value)return stepMsg('Indiquez l’étage au lieu de livraison.','deliveryFloor');if(!$('deliveryLift').value)return stepMsg('Indiquez si un ascenseur est disponible au lieu de livraison.','deliveryLift');if(!$('helpersNeeded').value)return stepMsg('Indiquez si vous avez besoin de manutentionnaires.','helpersNeeded');if($('helpersNeeded').value==='Oui'){const h=Number($('helpers').value);if(!Number.isInteger(h)||h<1||h>50)return stepMsg('Indiquez un nombre de manutentionnaires entre 1 et 50.','helpers')}}
+ if(n===4){if($('helpersNeeded').value==='Oui'){const h=Number($('helpers').value);if(!Number.isInteger(h)||h<1||h>50)return stepMsg('Indiquez un nombre de manutentionnaires entre 1 et 50.','helpers')}}
  return stepMsg('');
 }
 function formOk(){for(let n=1;n<=4;n++){if(!stepOk(n)){showStep(n);stepOk(n);return false}}return true}
@@ -1386,7 +1392,7 @@ function renderRecap(){
  const d=getPayload(),box=$('recap');box.innerHTML='';
  box.appendChild(recapBlock('🧭 Itinéraire',1,[['Enlèvement',d.enlevement],['Livraison',d.livraison],['Distance',fmtKm()]]));
  box.appendChild(recapBlock('👤 Informations',2,[['Client',d.nom+' · '+d.telephone],['Prestation',d.prestation],['Date souhaitée',d.dateSouhaitee],['Destinataire',[d.nomDestinataire,d.telephoneDestinataire].filter(Boolean).join(' · ')],['E-mail',d.email]]));
- box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Température',d.temperature]]));
+ box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Poids total',weightText()],['Température',d.temperature]]));
  box.appendChild(recapBlock('🧰 Accès et manutention',4,[['Enlèvement',$('pickupFloor').value+' · Ascenseur : '+$('pickupLift').value],['Livraison',$('deliveryFloor').value+' · Ascenseur : '+$('deliveryLift').value],['Manutentionnaires',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Non'],['Autre précision',$('access').value.trim()]]));
 }
 function showStatus(message,type){
@@ -1400,7 +1406,7 @@ function getPayload(){
  const helpers=$('helpersNeeded').value==='Oui'?String($('helpers').value||'0'):'0';
  const detailText=$('need').value.trim().slice(0,3000);
  const helperTask='';
- const accessText='Enlèvement : '+$('pickupFloor').value+' ; ascenseur : '+$('pickupLift').value+' | Livraison : '+$('deliveryFloor').value+' ; ascenseur : '+$('deliveryLift').value;
+ const accessText=['Enlèvement : '+[$('pickupFloor').value,$('pickupLift').value?'ascenseur '+$('pickupLift').value:''].filter(Boolean).join(' · '),'Livraison : '+[$('deliveryFloor').value,$('deliveryLift').value?'ascenseur '+$('deliveryLift').value:''].filter(Boolean).join(' · ')].filter(x=>!x.endsWith(' : ')).join(' | ');
  const notes=['Manutentionnaires souhaités : '+($('helpersNeeded').value==='Oui'?'Oui, '+helpers:'Non'),accessText,$('access').value.trim()?'Autre précision accès : '+$('access').value.trim():'',$('notes')?$('notes').value.trim():''].filter(Boolean).join(' | ');
  const p={prestation:$('service').value,nom:$('name').value.trim(),telephone:$('phone').value.trim(),email:$('email').value.trim(),
   nomDestinataire:$('recipientName').value.trim(),telephoneDestinataire:$('recipientPhone').value.trim(),
@@ -1408,7 +1414,7 @@ function getPayload(){
   dateSouhaitee:$('date').value,detail:detailText,cbm:'',emballage:'',notes:notes,
   distanceKm:distanceKm===null?'':distanceKm.toFixed(1),dureeMin:routeDurationMinutes===null?'':String(Math.round(routeDurationMinutes)),
   gpsEnlevement:fmtCoords(startCoords),gpsLivraison:fmtCoords(endCoords),lienEnlevement:mapsLink(startCoords),lienLivraison:mapsLink(endCoords),
-  poidsKg:'',manutentionnaires:helpers,interventionManutention:helperTask,etageEnlevement:$('pickupFloor').value,ascenseurEnlevement:$('pickupLift').value,etageLivraison:$('deliveryFloor').value,ascenseurLivraison:$('deliveryLift').value,temperature:$('tempField').style.display!=='none'?$('temperature').value:'',hp:$('website').value};
+  poidsKg:$('weightUnknown').checked?'':$('weight').value.trim().replace(',','.'),manutentionnaires:helpers,interventionManutention:helperTask,etageEnlevement:$('pickupFloor').value,ascenseurEnlevement:$('pickupLift').value,etageLivraison:$('deliveryFloor').value,ascenseurLivraison:$('deliveryLift').value,temperature:$('tempField').style.display!=='none'?$('temperature').value:'',hp:$('website').value};
  try{const t=localStorage.getItem('geClientToken');if(t)p.clientToken=t}catch(e){}
  return p;
 }
@@ -1458,7 +1464,7 @@ async function requestCodeFlow(){
 }
 function finishSubmit(d){
  requestCode=d.code;if(timerHandle){clearInterval(timerHandle);timerHandle=null}
- const p=getPayload(),rows=[['Date et heure',new Date().toLocaleString('fr-FR')],['Client',p.nom+' · '+p.telephone],['Prestation',p.prestation],['Date souhaitée',p.dateSouhaitee||'À convenir'],['Destinataire',[p.nomDestinataire,p.telephoneDestinataire].filter(Boolean).join(' · ')||'Client'],['Enlèvement',p.enlevement],['Livraison',p.livraison],['Objets ou marchandises',p.detail],['Étage enlèvement',p.etageEnlevement+' · Ascenseur : '+p.ascenseurEnlevement],['Étage livraison',p.etageLivraison+' · Ascenseur : '+p.ascenseurLivraison],['Manutentionnaires',p.manutentionnaires==='0'?'Non':'Oui · '+p.manutentionnaires+' personne(s)'],];
+ const p=getPayload(),rows=[['Date et heure',new Date().toLocaleString('fr-FR')],['Client',p.nom+' · '+p.telephone],['Prestation',p.prestation],['Date souhaitée',p.dateSouhaitee||'À convenir'],['Destinataire',[p.nomDestinataire,p.telephoneDestinataire].filter(Boolean).join(' · ')||'Client'],['Enlèvement',p.enlevement],['Livraison',p.livraison],['Objets ou marchandises',p.detail],['Poids total',p.poidsKg?p.poidsKg+' kg':($('weightUnknown').checked?'Non communiqué':'Non précisé')],['Étage enlèvement',[p.etageEnlevement,p.ascenseurEnlevement?'Ascenseur : '+p.ascenseurEnlevement:''].filter(Boolean).join(' · ')||'Non précisé'],['Étage livraison',[p.etageLivraison,p.ascenseurLivraison?'Ascenseur : '+p.ascenseurLivraison:''].filter(Boolean).join(' · ')||'Non précisé'],['Manutentionnaires',p.manutentionnaires==='0'?'Non précisé':'Oui · '+p.manutentionnaires+' personne(s)'],];
  $('receiptText').textContent=requestCode;$('confirmMsg').textContent=d.message||'Un conseiller du service client vous contactera pour la suite. Veuillez conserver votre numéro de commande, il vous sera demandé pour le suivi de votre dossier.';
  renderReceiptRoute(p);
  const dl=$('rdl');dl.innerHTML='';rows.forEach(r=>{const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=r[1];dl.appendChild(t);dl.appendChild(v)});
@@ -1472,6 +1478,8 @@ $('submitBtn').addEventListener('click',requestCodeFlow);
 $('need').addEventListener('input',()=>{$('needCount').textContent=$('need').value.length+' / 3000'});
 
 $('helpersNeeded').addEventListener('change',()=>{$('helpersCountWrap').hidden=$('helpersNeeded').value!=='Oui';if($('helpersNeeded').value!=='Oui')$('helpers').value=''});
+$('weightUnknown').addEventListener('change',()=>{if($('weightUnknown').checked)$('weight').value='';$('weight').disabled=$('weightUnknown').checked;});
+$('weight').addEventListener('input',()=>{if($('weight').value)$('weightUnknown').checked=false;});
 ['name','phone','recipientPhone','email','need','access','notes','date','service','pickupFloor','pickupLift','deliveryFloor','deliveryLift','helpersNeeded','helpers'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>{});});
 
 /* ---------- Suggestions de communes et villes ---------- */

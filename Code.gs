@@ -616,7 +616,7 @@ function saveCandidate_(p) {
   if (!profile || !nom || !tel || !location || p.consentement !== "oui") return { ok: false, error: "champs obligatoires ou consentement manquants" };
   var ref = "GEC-" + Utilities.formatDate(new Date(), TZ, "yyMMdd") + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
   var c = { ref: ref, profil: profile, nom: nom, telephone: tel, email: clean_(p.email, 120), localisation: location,
-    vehicule: clean_(p.vehicule, 120), capacite: clean_(p.capacite, 160), permis: clean_(p.permis, 100),
+    vehicule: String(p.vehicule == null ? "" : p.vehicule).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ").replace(/\r\n?/g, "\n").trim().substring(0, 1500), capacite: clean_(p.capacite, 160), permis: clean_(p.permis, 100),
     disponibilite: clean_(p.disponibilite, 120), experience: clean_(p.experience, 120), message: clean_(p.message, 800) };
   var sh = getCandidatesSheet_();
   sh.appendRow([c.ref, new Date(), c.profil, c.nom, c.telephone, c.email, c.localisation, c.vehicule, c.capacite, c.permis, c.disponibilite, c.experience, c.message, "À étudier"]);
@@ -625,7 +625,7 @@ function saveCandidate_(p) {
     var rows = [["Référence", c.ref], ["Profil", c.profil], ["Nom", c.nom], ["Téléphone", c.telephone], ["E-mail", c.email || "—"], ["Localisation", c.localisation], ["Véhicule / engin", c.vehicule || "—"], ["Capacité", c.capacite || "—"], ["Permis", c.permis || "—"], ["Disponibilité", c.disponibilite || "—"], ["Expérience", c.experience || "—"], ["Message", c.message || "—"]];
     var html = "<div style='font-family:Arial,sans-serif;max-width:600px'><h2 style='color:#0E3A54'>Nouvelle candidature — GREAT EXPERTIZ</h2><table style='width:100%;border-collapse:collapse'>" + rows.map(function(r){return "<tr><td style='padding:7px;color:#5B7285'>"+esc_(r[0])+"</td><td style='padding:7px;font-weight:bold'>"+esc_(r[1])+"</td></tr>";}).join("") + "</table></div>";
     MailApp.sendEmail({to: NOTIFY_EMAIL, subject: "Candidature réseau — " + c.ref, htmlBody: html});
-  } catch (err) {}
+  } catch (err) { logEvent_("ERREUR", "candidature.notification", c.ref, err && err.message ? err.message : "erreur d'envoi"); }
   return { ok: true, reference: ref };
 }
 // Les actions de l'espace membre passent par la même iframe cachée que les candidatures/commandes
@@ -947,7 +947,7 @@ function handleAdmin_(p) {
     if (statusAllowed.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
     var candidateSheet = getCandidatesSheet_(), candidateRows = candidateSheet.getDataRange().getValues();
     for (var cj = 1; cj < candidateRows.length; cj++) {
-      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); return { ok: true }; }
+      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); var promotedId = ""; if (p.status === "Accepté") { try { promotedId = gePromoteCandidate_(String(p.reference)); } catch (promoteErr) { logEvent_("ERREUR", "partenaire.promotion", String(p.reference), promoteErr && promoteErr.message ? promoteErr.message : "échec"); return { ok: false, error: "Statut enregistré, mais création du partenaire impossible : " + (promoteErr.message || "erreur") }; } } return { ok: true, partnerId: promotedId }; }
     }
     return { ok: false, error: "candidature introuvable" };
   }
@@ -2100,15 +2100,23 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
-var V3_ADMIN_ACTIONS = ["adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
+var V3_ADMIN_ACTIONS = ["adminSetupPartnerSheets", "adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminUpdatePartner", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
   "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
-var V3_OWNER_ONLY = ["adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+var V3_OWNER_ONLY = ["adminSetupPartnerSheets", "adminListPartners", "adminListPartnerVehicles", "adminUpdatePartnerStatus", "adminUpdatePartner", "adminSavePartnerVehicle", "adminUpdatePartnerVehicle", "adminUpdatePartnerVehicleStatus", "adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var who = auth.name || "";
   switch (p.action) {
+    case "adminSetupPartnerSheets": return geSetupPartnerSheets_();
+    case "adminListPartners": return geListPartners_();
+    case "adminListPartnerVehicles": return geListPartnerVehicles_(clean_(p.partnerId, 60));
+    case "adminUpdatePartnerStatus": return geUpdatePartnerStatus_(p);
+    case "adminUpdatePartner": return geUpdatePartner_(p, who);
+    case "adminSavePartnerVehicle": return geSavePartnerVehicle_(p, who);
+    case "adminUpdatePartnerVehicle": return geUpdatePartnerVehicle_(p, who);
+    case "adminUpdatePartnerVehicleStatus": return geUpdatePartnerVehicleStatus_(p, who);
     case "adminGetSettings": {      var map = getSettingsMap_(), list = [];
       SETTINGS_DEFAULTS.forEach(function (d) { list.push({ key: d[0], value: map[d[0]], description: d[2], modifiable: !!SETTING_VALIDATORS[d[0]] }); });
       return { ok: true, settings: list, providers: providersStatus_(),
@@ -2220,4 +2228,106 @@ function checkConfiguration() {
     proprietesPresentes: present, fournisseurs: providersStatus_() };
   Logger.log(JSON.stringify(rep, null, 1));
   return rep;
+}
+
+/* ---------- Parc structuré des partenaires GREAT EXPERTIZ ---------- */
+var GE_PARTNERS_SHEET = "Partenaires_GE";
+var GE_PARTNER_VEHICLES_SHEET = "Parc_Partenaires_GE";
+var GE_PARTNER_HEADERS = ["PartenaireID","ReferenceCandidature","DateCreation","TypePartenaire","NomOuRaisonSociale","ContactPrincipal","Email","CommuneBase","Adresse","ZonesIntervention","StatutPartenaire","NotesInternes","DateMiseAJour"];
+var GE_PARTNER_VEHICLE_HEADERS = ["VehiculeID","PartenaireID","ReferenceCandidature","Categorie","TypeVehicule","MarqueModele","Immatriculation","CapaciteTonnes","CapaciteVolumeM3","ZoneIntervention","Disponibilite","ChauffeurFourni","PhotoURL","DocumentURL","StatutVehicule","DateCreation","DateMiseAJour","NotesInternes"];
+function gePartnerSheets_(create) {
+  var ss=openSS_(), partners=ss.getSheetByName(GE_PARTNERS_SHEET), vehicles=ss.getSheetByName(GE_PARTNER_VEHICLES_SHEET);
+  if(create){if(!partners)partners=ss.insertSheet(GE_PARTNERS_SHEET);if(!vehicles)vehicles=ss.insertSheet(GE_PARTNER_VEHICLES_SHEET);if(partners.getLastRow()===0)partners.appendRow(GE_PARTNER_HEADERS);if(vehicles.getLastRow()===0)vehicles.appendRow(GE_PARTNER_VEHICLE_HEADERS);}
+  return {partners:partners,vehicles:vehicles};
+}
+function geSetupPartnerSheets_(){var sh=gePartnerSheets_(true);return {ok:true,partners:sh.partners.getName(),vehicles:sh.vehicles.getName()};}
+function geId_(prefix) { return prefix + Utilities.formatDate(new Date(),TZ,"yyMMddHHmmss") + "-" + Math.random().toString(36).substring(2,7).toUpperCase(); }
+function geRows_(sh) { var v=sh.getDataRange().getValues(); return v.length>1?v.slice(1):[]; }
+function gePartnerObject_(r) { return {partnerId:String(r[0]),reference:String(r[1]),created:r[2],type:String(r[3]),name:String(r[4]),phone:phone_(r[5]),email:String(r[6]||""),commune:String(r[7]||""),address:String(r[8]||""),zones:String(r[9]||""),status:String(r[10]||"À vérifier"),notes:String(r[11]||""),updated:r[12]}; }
+function geVehicleObject_(r) { return {vehicleId:String(r[0]),partnerId:String(r[1]),reference:String(r[2]),category:String(r[3]||""),type:String(r[4]||""),model:String(r[5]||""),registration:String(r[6]||""),tonnes:String(r[7]||""),volumeM3:String(r[8]||""),zone:String(r[9]||""),availability:String(r[10]||"À confirmer"),driver:String(r[11]||"À confirmer"),photoUrl:String(r[12]||""),documentUrl:String(r[13]||""),status:String(r[14]||"À vérifier"),created:r[15],updated:r[16],notes:String(r[17]||"")}; }
+function geListPartners_() {
+  var sh=gePartnerSheets_(false); if(!sh.partners||!sh.vehicles)return {ok:true,setupRequired:true,partners:[]}; var ps=geRows_(sh.partners), vs=geRows_(sh.vehicles), counts={};
+  vs.forEach(function(v){counts[String(v[1])]=(counts[String(v[1])]||0)+1;});
+  return {ok:true,partners:ps.map(function(r){var p=gePartnerObject_(r);p.vehicleCount=counts[p.partnerId]||0;return p;}).reverse()};
+}
+function geListPartnerVehicles_(partnerId) {
+  var sh=gePartnerSheets_(false); if(!sh.vehicles||!sh.partners)return {ok:true,setupRequired:true,vehicles:[]};
+  var partners=geRows_(sh.partners), partner=partners.filter(function(r){return String(r[0])===partnerId;})[0], partnerStatus=partner?String(partner[10]||"À vérifier"):"Inconnu";
+  var rows=geRows_(sh.vehicles).filter(function(r){return !partnerId||String(r[1])===partnerId;});
+  return {ok:true,partnerStatus:partnerStatus,vehicles:rows.map(function(r){var v=geVehicleObject_(r);v.partnerStatus=partnerStatus;v.eligible=partnerStatus==="Actif"&&v.status==="Disponible"&&v.availability!=="Indisponible";return v;}).reverse()};
+}
+function gePromoteCandidate_(reference) {
+  var lock=LockService.getScriptLock();lock.waitLock(20000);
+  try {
+    var ss=openSS_(), cs=getCandidatesSheet_(), rows=cs.getDataRange().getValues(), row=-1;
+    for(var i=1;i<rows.length;i++)if(String(rows[i][0])===reference){row=i+1;break;}
+    if(row<0)throw new Error("candidature introuvable");
+    var c=rows[row-1], sh=gePartnerSheets_(true), existing=geRows_(sh.partners).filter(function(r){return String(r[1])===reference;});
+    if(existing.length)return String(existing[0][0]);
+    var id=geId_("GEP"), profile=String(c[2]||"").toLowerCase();
+    sh.partners.appendRow([id,reference,new Date(),/entreprise|société|transporteur/.test(profile)?"Entreprise":"Personne",String(c[3]||""),String(c[4]||""),String(c[5]||""),String(c[6]||""),"",String(c[6]||""),"À vérifier","",new Date()]);
+    var lines=String(c[7]||"").split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean).slice(0,30);
+    lines.forEach(function(line){
+      var tonnes="",m3="",mt=line.match(/([0-9]+(?:[.,][0-9]+)?)\s*(?:t|tonne|tonnes)\b/i),mm=line.match(/([0-9]+(?:[.,][0-9]+)?)\s*(?:m3|m³|cbm)\b/i);
+      if(mt)tonnes=mt[1].replace(",",".");if(mm)m3=mm[1].replace(",",".");
+      sh.vehicles.appendRow([geId_("GEV"),id,reference,"À classer",line,"","",tonnes,m3,String(c[6]||""),String(c[10]||"À confirmer"),"À confirmer","","","À vérifier",new Date(),new Date(),"Créé depuis la candidature; vérifier les caractéristiques."]);
+    });
+    return id;
+  } finally {lock.releaseLock();}
+}
+
+function geUpdatePartner_(p,who) {
+  var id=clean_(p.partnerId,60),name=clean_(p.name,120),phone=clean_(p.phone,30),email=clean_(p.email,120),commune=clean_(p.commune,120),zones=clean_(p.zones,250),address=clean_(p.address,250),type=clean_(p.type,40),notes=clean_(p.notes,800);
+  if(!id||!name||!phone||!commune)return {ok:false,error:"nom, téléphone et commune sont obligatoires"};
+  if(email&&email.indexOf("@")<1)return {ok:false,error:"adresse e-mail invalide"};
+  if(["À confirmer","Personne","Entreprise"].indexOf(type)<0)return {ok:false,error:"type de partenaire invalide"};
+  var sh=gePartnerSheets_(false);if(!sh.partners)return {ok:false,error:"Parc non initialisé"};
+  var v=sh.partners.getDataRange().getValues();
+  for(var i=1;i<v.length;i++)if(String(v[i][0])===id){
+    var row=i+1;sh.partners.getRange(row,4).setValue(type);sh.partners.getRange(row,5).setValue(name);sh.partners.getRange(row,6).setValue(phone);
+    sh.partners.getRange(row,7).setValue(email);sh.partners.getRange(row,8).setValue(commune);sh.partners.getRange(row,9).setValue(address);
+    sh.partners.getRange(row,10).setValue(zones);sh.partners.getRange(row,12).setValue(notes);sh.partners.getRange(row,13).setValue(new Date());
+    logEvent_("INFO","parc.partenaire.modif",id,"par "+who);return {ok:true};
+  }
+  return {ok:false,error:"partenaire introuvable"};
+}
+function geUpdatePartnerStatus_(p) {
+  var id=clean_(p.partnerId,60),status=clean_(p.status,30),allowed=["À vérifier","Actif","Suspendu","Refusé"];
+  if(!id||allowed.indexOf(status)<0)return {ok:false,error:"identifiant ou statut invalide"};
+  var sh=gePartnerSheets_(false);if(!sh.partners)return {ok:false,error:"Parc non initialisé"};var v=sh.partners.getDataRange().getValues();
+  for(var i=1;i<v.length;i++)if(String(v[i][0])===id){sh.partners.getRange(i+1,11).setValue(status);sh.partners.getRange(i+1,13).setValue(new Date());return {ok:true};}
+  return {ok:false,error:"partenaire introuvable"};
+}
+function geSavePartnerVehicle_(p,who) {
+  var id=clean_(p.partnerId,60),type=clean_(p.type,100),category=clean_(p.category,80),zone=clean_(p.zone,160);
+  if(!id||!type||!category||!zone)return {ok:false,error:"partenaire, catégorie, type et zone sont obligatoires"};
+  var lock=LockService.getScriptLock();lock.waitLock(20000);
+  try {
+    var sh=gePartnerSheets_(false);if(!sh.partners||!sh.vehicles)return {ok:false,error:"Parc non initialisé"};var pr=geRows_(sh.partners).filter(function(r){return String(r[0])===id;})[0];
+    if(!pr)return {ok:false,error:"partenaire introuvable"};
+    if(String(pr[10])!=="Actif"&&String(pr[10])!=="À vérifier")return {ok:false,error:"partenaire suspendu ou refusé"};
+    var tonnes=clean_(p.tonnes,20),m3=clean_(p.volumeM3,20),photo=clean_(p.photoUrl,500),doc=clean_(p.documentUrl,500);
+    if((tonnes&&(!isFinite(Number(tonnes))||Number(tonnes)<=0))||(m3&&(!isFinite(Number(m3))||Number(m3)<=0)))return {ok:false,error:"capacités invalides"};
+    if((photo&&!/^https:\/\//i.test(photo))||(doc&&!/^https:\/\//i.test(doc)))return {ok:false,error:"Les liens photo et document doivent commencer par https://"};
+    var vehicleId=geId_("GEV"),now=new Date();
+    sh.vehicles.appendRow([vehicleId,id,String(pr[1]),category,type,clean_(p.model,120),clean_(p.registration,40),tonnes,m3,zone,clean_(p.availability,80)||"À confirmer",clean_(p.driver,40)||"À confirmer",photo,doc,"À vérifier",now,now,clean_(p.notes,500)]);
+    logEvent_("INFO","parc.vehicule.ajout",vehicleId,"partenaire "+id+" par "+who);
+    return {ok:true,vehicleId:vehicleId};
+  } finally {lock.releaseLock();}
+}
+function geUpdatePartnerVehicle_(p,who) {
+  var id=clean_(p.vehicleId,60),fields={4:clean_(p.category,80),5:clean_(p.type,100),6:clean_(p.model,120),7:clean_(p.registration,40),8:clean_(p.tonnes,20),9:clean_(p.volumeM3,20),10:clean_(p.zone,160),11:clean_(p.availability,80),12:clean_(p.driver,40),13:clean_(p.photoUrl,500),14:clean_(p.documentUrl,500),18:clean_(p.notes,500)};
+  if(!id||!fields[4]||!fields[5]||!fields[10])return {ok:false,error:"véhicule, catégorie, type et zone obligatoires"};
+  if((fields[8]&&(!isFinite(Number(fields[8]))||Number(fields[8])<=0))||(fields[9]&&(!isFinite(Number(fields[9]))||Number(fields[9])<=0)))return {ok:false,error:"capacités invalides"};
+  if((fields[13]&&!/^https:\/\//i.test(fields[13]))||(fields[14]&&!/^https:\/\//i.test(fields[14])))return {ok:false,error:"Les liens photo et document doivent commencer par https://"};
+  var sh=gePartnerSheets_(false);if(!sh.vehicles)return {ok:false,error:"Parc non initialisé"};var v=sh.vehicles.getDataRange().getValues();
+  for(var i=1;i<v.length;i++)if(String(v[i][0])===id){Object.keys(fields).forEach(function(k){if(fields[k]!==""||[7,8,9,11,12,13,14,18].indexOf(Number(k))>-1)sh.vehicles.getRange(i+1,Number(k)).setValue(fields[k]);});sh.vehicles.getRange(i+1,17).setValue(new Date());logEvent_("INFO","parc.vehicule.modif",id,"par "+who);return {ok:true};}
+  return {ok:false,error:"véhicule introuvable"};
+}
+function geUpdatePartnerVehicleStatus_(p,who) {
+  var id=clean_(p.vehicleId,60),status=clean_(p.status,30),allowed=["À vérifier","Disponible","Indisponible","Suspendu","Refusé"];
+  if(!id||allowed.indexOf(status)<0)return {ok:false,error:"identifiant ou statut invalide"};
+  var sh=gePartnerSheets_(false);if(!sh.vehicles)return {ok:false,error:"Parc non initialisé"};var v=sh.vehicles.getDataRange().getValues();
+  for(var i=1;i<v.length;i++)if(String(v[i][0])===id){sh.vehicles.getRange(i+1,15).setValue(status);sh.vehicles.getRange(i+1,17).setValue(new Date());logEvent_("INFO","parc.vehicule.statut",id,status+" par "+who);return {ok:true};}
+  return {ok:false,error:"véhicule introuvable"};
 }
