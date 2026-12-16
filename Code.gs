@@ -267,7 +267,7 @@ function getMembersSheet_() {
   if (!sheet) {
     var prev = ss.getActiveSheet();
     sheet = ss.insertSheet("Membres");
-    sheet.appendRow(["Nom", "Clé", "Date d'ajout", "Statut"]);
+    sheet.appendRow(["Nom", "Clé", "Date d'ajout", "Statut", "Poste", "Profil d'accès"]);
     if (prev) ss.setActiveSheet(prev);
   }
   return sheet;
@@ -335,6 +335,18 @@ function revokeAdminSessions_() {
 }
 
 // Vérifie une clé brute OU un jeton de session d'administration (préfixe AS-).
+function normalizeAccessProfile_(value) {
+  var v = String(value || "").toLowerCase();
+  if (v === "manager" || v === "gérant" || v === "gerant" || v === "responsable") return "manager";
+  return "collaborator";
+}
+function memberAuth_(name, profile, position) {
+  var role = normalizeAccessProfile_(profile);
+  return { valid: true, isOwner: false, role: role, accessProfile: role, position: String(position || ""), name: String(name || "") };
+}
+function requireProfile_(auth, allowed) {
+  return !!(auth && auth.valid && (auth.isOwner || allowed.indexOf(normalizeAccessProfile_(auth.role || auth.accessProfile)) !== -1));
+}
 function checkAuth_(key) {
   if (!key) return { valid: false };
   key = String(key);
@@ -343,7 +355,7 @@ function checkAuth_(key) {
   if (ownerKey && key === ownerKey) return { valid: true, isOwner: true, name: "Propriétaire" };
   var data = getMembersSheet_().getDataRange().getValues();
   for (var i = 1; i < data.length; i++) {
-    if (data[i][1] === key && data[i][3] === "Actif") return { valid: true, isOwner: false, name: data[i][0] };
+    if (data[i][1] === key && data[i][3] === "Actif") return memberAuth_(data[i][0], data[i][5], data[i][4]);
   }
   return { valid: false };
 }
@@ -359,7 +371,7 @@ function checkAdminSession_(token) {
     }
     var m = getMembersSheet_().getDataRange().getValues();
     for (var j = 1; j < m.length; j++) {
-      if (m[j][3] === "Actif" && sha256_(m[j][1]) === d[i][3]) return { valid: true, isOwner: false, name: m[j][0] };
+      if (m[j][3] === "Actif" && sha256_(m[j][1]) === d[i][3]) return memberAuth_(m[j][0], m[j][5], m[j][4]);
     }
     return { valid: false, error: "compte désactivé" };
   }
@@ -373,7 +385,7 @@ function adminLogin_(key) {
   if (!auth.valid || String(key).indexOf("AS-") === 0) return { ok: false, error: "clé incorrecte ou compte désactivé" };
   var token = "AS-" + Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
   var now = new Date(), exp = new Date(now.getTime() + ADMIN_SESSION_DAYS * 24 * 60 * 60 * 1000);
-  getAdminSessionsSheet_().appendRow([token, auth.name, auth.isOwner ? "owner" : "member", sha256_(key), now, exp]);
+  getAdminSessionsSheet_().appendRow([token, auth.name, auth.isOwner ? "owner" : normalizeAccessProfile_(auth.role), sha256_(key), now, exp]);
   purgeAdminSessions_();
   return { ok: true, token: token, auth: auth, expires: exp.getTime() };
 }
@@ -809,12 +821,13 @@ function handleAdmin_(p) {
 
   // Contrôle des droits côté serveur : masquer les boutons HTML ne protège pas l'API.
   // Les données personnelles des clients et les conversations sont réservées au propriétaire.
-  var ownerOnlyActions = ["adminListClients", "adminToggleClient", "adminListMessages",
-    "adminReplyMessage", "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus",
-    "addMember", "toggleMember", "deleteForever"];
-  if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) {
-    return { ok: false, error: "réservé au propriétaire" };
-  }
+  var ownerOnlyActions = ["addMember", "toggleMember", "deleteForever", "adminListMembersSafe",
+    "adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory",
+    "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+  if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
+  var managerActions = ["adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage",
+    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus"];
+  if (managerActions.indexOf(p.action) !== -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
 
   // V3 : nouvelles actions (chacune contrôle ses droits côté serveur)
   var v3 = handleAdminV3_(p, auth);
@@ -919,8 +932,10 @@ function handleAdmin_(p) {
     var name = clean_(p.name, 80);
     if (!name) return { ok: false, error: "nom manquant" };
     var newKey = generateKey_();
-    getMembersSheet_().appendRow([name, newKey, new Date(), "Actif"]);
-    return { ok: true, name: name, key: newKey };
+    var position = clean_(p.position, 80), profile = normalizeAccessProfile_(p.accessProfile);
+    if (!position) return { ok: false, error: "poste manquant" };
+    getMembersSheet_().appendRow([name, newKey, new Date(), "Actif", position, profile]);
+    return { ok: true, name: name, position: position, accessProfile: profile, key: newKey };
   }
 
   if (p.action === "toggleMember") {
@@ -933,7 +948,7 @@ function handleAdmin_(p) {
   }
   // Gestion des candidatures : propriétaire uniquement.
   if (p.action === "listCandidates") {
-    if (!auth.isOwner) return { error: "unauthorized" };
+    if (!requireProfile_(auth, ["manager"])) return { error: "unauthorized" };
     var cs = getCandidatesSheet_(), cv = cs.getDataRange().getValues(), out = [];
     for (var ci = 1; ci < cv.length; ci++) {
       if (!cv[ci][0]) continue;
@@ -1001,7 +1016,7 @@ function doGet(e) {
     var md = getMembersSheet_().getDataRange().getValues(), members = [];
     for (var j = 1; j < md.length; j++) {
       if (!md[j][0]) continue;
-      members.push({ nom: md[j][0], cle: md[j][1], date: md[j][2], statut: md[j][3] });
+      members.push({ nom: md[j][0], date: md[j][2], statut: md[j][3], poste: md[j][4] || "À définir", role: normalizeAccessProfile_(md[j][5]) });
     }
     return outputJson_(members, p.callback);
   }
@@ -2107,13 +2122,14 @@ var V3_OWNER_ONLY = ["adminListMembersSafe", "adminGetSettings", "adminSetSettin
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
+  if (["adminQuote", "adminUpdateQuoteStatus"].indexOf(p.action) > -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
   var who = auth.name || "";
   switch (p.action) {
     case "adminListMembersSafe": {
       var safeMembers = getMembersSheet_().getDataRange().getValues(), safeOut = [];
       for (var smi = 1; smi < safeMembers.length; smi++) {
         if (!safeMembers[smi][0]) continue;
-        safeOut.push({ nom: String(safeMembers[smi][0]), date: safeMembers[smi][2], statut: String(safeMembers[smi][3] || "Inactif"), role: "Membre" });
+        safeOut.push({ nom: String(safeMembers[smi][0]), date: safeMembers[smi][2], statut: String(safeMembers[smi][3] || "Inactif"), poste: String(safeMembers[smi][4] || "À définir"), role: normalizeAccessProfile_(safeMembers[smi][5]) });
       }
       return { ok: true, members: safeOut };
     }
