@@ -77,7 +77,7 @@ if(page==='tariffs'&&authInfo&&authInfo.isOwner){var t=await get('adminListTarif
 if(page==='clients'&&authInfo&&authInfo.isOwner){var c=await get('adminListClients');clients=c.clients||c||[]}
 if(page==='messages'&&authInfo&&authInfo.isOwner){var m=await get('adminListMessages');messages=m.messages||m||[]}
 if(page==='candidates'&&authInfo&&authInfo.isOwner){var ca=await get('listCandidates');candidates=ca.candidates||[]}
-if(page==='members'&&authInfo&&authInfo.isOwner){var me=await get('listMembers');members=Array.isArray(me)?me:me.members||[]}
+if(page==='members'&&authInfo&&authInfo.isOwner){var me=await get('adminListMembersSafe');members=me.members||[]}
 if(page==='settings'&&authInfo&&authInfo.isOwner){var st=await get('adminGetSettings');settingsData=st}
 if(page==='logs'&&authInfo&&authInfo.isOwner){var lg=await get('adminLogs',{n:100});logsData=lg.journal||[]}
 render(page);
