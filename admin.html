@@ -910,7 +910,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
         var tr=document.createElement('tr');
         var td1=document.createElement('td'),td2=document.createElement('td'),td3=document.createElement('td'),td4=document.createElement('td'),td5=document.createElement('td'),td6=document.createElement('td');
         td1.textContent=q.id;td2.textContent=q.code||'Sans commande';td3.textContent=Number(q.totalPartiel||0).toLocaleString('fr-FR')+' FCFA';td4.textContent=q.complete?'Oui':'Non';
-        var st=document.createElement('select');['brouillon','envoyée','acceptée','refusée'].forEach(function(v){var op=document.createElement('option');op.value=v;op.textContent=v;op.selected=(q.statut||'brouillon')===v;st.appendChild(op)});
+        var st=document.createElement('select');['brouillon','envoyée','acceptée','refusée'].forEach(function(v){var op=document.createElement('option');op.value=v;op.textContent=v==='envoyée'?'envoyée (envoi à connecter)':v;op.selected=(q.statut||'brouillon')===v;if(v==='envoyée')op.disabled=true;st.appendChild(op)});
         var save=document.createElement('button');save.type='button';save.className='status-save';save.textContent='Enregistrer';
         save.addEventListener('click',function(){save.disabled=true;jsonpRequest({action:'adminUpdateQuoteStatus',key:getKey(),id:q.id,status:st.value},function(x){save.disabled=false;if(x&&x.ok){q.statut=st.value;save.textContent='Enregistré ✓'}else alert('Statut non modifié : '+(x&&x.error?x.error:'erreur serveur'));});});
         var detailBtn=document.createElement('button');detailBtn.type='button';detailBtn.className='status-save';detailBtn.textContent='Détails';detailBtn.style.marginTop='5px';
