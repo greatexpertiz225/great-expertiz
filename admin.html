@@ -277,6 +277,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
       <button type="button" class="nav-item" data-view="candidatures" id="candidaturesNavBtn" style="display:none;">📨 Candidatures réseau</button>
       <button type="button" class="nav-item" data-view="clients" id="clientsNavBtn" style="display:none;">🧑‍💼 Clients</button>
       <button type="button" class="nav-item" data-view="messages" id="messagesNavBtn" style="display:none;">💬 Messages clients</button>
+      <button type="button" class="nav-item" data-view="tarifs" id="tarifsNavBtn" style="display:none;">💶 Tarifs kilométriques</button>
       <button type="button" class="nav-item" data-view="membres" id="membresNavBtn" style="display:none;">👥 Membres &amp; accès</button>
     </nav>
     <div class="sidebar-footer">GREAT EXPERTIZ<br>Plateforme interne</div>
@@ -373,6 +374,20 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
         </div>
         <p class="section-title">Historique des cotations</p>
         <div id="quotesContainer"><div class="loading">Chargement des cotations…</div></div>
+      </div>
+
+      <div class="view" id="view-tarifs">
+        <p class="section-title">Gestion des tarifs kilométriques</p>
+        <p style="color:var(--grey);margin:-6px 0 16px;font-size:.86rem;">Saisissez directement le montant souhaité en FCFA/km. Les tarifs sont séparés par zone et catégorie de véhicule. Les trajets hors Grand Abidjan restent sur devis tant qu’un tarif automatique n’est pas activé.</p>
+        <div class="content-card" style="padding:16px;margin-bottom:18px;">
+          <div class="order-actions" style="justify-content:space-between;margin-bottom:12px;">
+            <strong>Tarifs en vigueur</strong>
+            <button type="button" class="status-save" id="tarifsRefreshBtn">Actualiser</button>
+          </div>
+          <div id="tarifsContainer"><div class="loading">Chargement des tarifs…</div></div>
+        </div>
+        <p class="section-title">Historique des modifications</p>
+        <div id="tarifsHistoryContainer"><div class="loading">Chargement de l’historique…</div></div>
       </div>
 
       <div class="view" id="view-location">
@@ -502,6 +517,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
       document.getElementById('candidaturesNavBtn').style.display = 'flex';
       document.getElementById('clientsNavBtn').style.display = 'flex';
       document.getElementById('messagesNavBtn').style.display = 'flex';
+      document.getElementById('tarifsNavBtn').style.display = 'flex';
     }
     renderAll();
     setInterval(function(){ if(!document.hidden) refreshData(); }, 60000);
@@ -717,7 +733,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
   Array.prototype.forEach.call(document.querySelectorAll('#bulkbar button'), function(b){ b.addEventListener('click', function(){
     doBulk(b.dataset.b, inFolder(currentTab).map(function(o){ return o.code; }).filter(function(c){ return selected[c]; })); }); });
 
-  var viewTitles = { dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
+  var viewTitles = { dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', tarifs:'Tarifs kilométriques', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
   document.querySelectorAll('.nav-item').forEach(function(item){ item.addEventListener('click', function(){
     document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); }); item.classList.add('active');
     var v = item.dataset.view;
@@ -730,6 +746,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     if(v === 'clients') loadClients();
     if(v === 'messages') loadMessages();
     if(v === 'cotations') loadQuotes();
+    if(v === 'tarifs') loadTarifs();
   }); });
   document.getElementById('menuToggle').addEventListener('click', function(){ document.getElementById('sidebar').classList.toggle('open'); });
 
@@ -801,6 +818,71 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     geAdminRender();
   }
   geAdminRender();
+
+  /* Gestion des tarifs : saisie directe, modification réservée au propriétaire. */
+  function geMoney(value){
+    return value == null || value === '' ? '—' : Number(value).toLocaleString('fr-FR') + ' FCFA/km';
+  }
+  function loadTarifs(){
+    var box=document.getElementById('tarifsContainer');
+    box.innerHTML='<div class="loading">Chargement des tarifs…</div>';
+    jsonpRequest({action:'adminListTarifs',key:getKey()},function(r){
+      if(!r || !r.ok){box.innerHTML='<div class="empty-state">Impossible de charger les tarifs. Vérifiez la connexion au backend.</div>';return;}
+      if(!r.tarifs || !r.tarifs.length){box.innerHTML='<div class="empty-state">Aucun tarif enregistré.</div>';return;}
+      var table=document.createElement('table');table.className='members-table';
+      table.innerHTML='<thead><tr><th>Zone</th><th>Véhicule</th><th>Tarif actuel</th><th>Nouveau montant (FCFA/km)</th><th>Mode</th><th>Actif</th><th>Note / source</th><th></th></tr></thead>';
+      var tbody=document.createElement('tbody');
+      r.tarifs.forEach(function(t){
+        var tr=document.createElement('tr');
+        var zone=document.createElement('td');zone.textContent=t.zone==='intra'?'Grand Abidjan':(t.zone==='extra'?'Hors Grand Abidjan':'Zone indéterminée');
+        var vehicle=document.createElement('td');vehicle.textContent=t.libelle||t.categorie;
+        var current=document.createElement('td');current.textContent=geMoney(t.tarif);
+        var amountCell=document.createElement('td'),amount=document.createElement('input');amount.type='number';amount.min='0';amount.max='100000';amount.step='1';amount.inputMode='numeric';amount.placeholder=t.tarif==null?'Montant en FCFA/km':String(t.tarif);amount.value=t.tarif==null?'':String(t.tarif);amount.style.width='150px';amountCell.appendChild(amount);
+        var modeCell=document.createElement('td'),mode=document.createElement('select');
+        [['auto','Automatique'],['devis','Sur devis']].forEach(function(x){var op=document.createElement('option');op.value=x[0];op.textContent=x[1];op.selected=t.mode===x[0];mode.appendChild(op)});modeCell.appendChild(mode);
+        var activeCell=document.createElement('td'),active=document.createElement('select');
+        [['true','Oui'],['false','Non']].forEach(function(x){var op=document.createElement('option');op.value=x[0];op.textContent=x[1];op.selected=String(!!t.actif)===x[0];active.appendChild(op)});activeCell.appendChild(active);
+        var noteCell=document.createElement('td'),note=document.createElement('input');note.type='text';note.maxLength=200;note.placeholder='Source / observation';note.value=t.note||'';note.style.minWidth='150px';noteCell.appendChild(note);
+        var actionCell=document.createElement('td'),save=document.createElement('button');save.type='button';save.className='status-save';save.textContent='Enregistrer';
+        save.addEventListener('click',function(){
+          var raw=amount.value.trim();
+          if(mode.value==='auto' && (!raw || !(Number(raw)>0))){alert('Un tarif automatique doit avoir un montant supérieur à 0.');return;}
+          if(raw!=='' && (!/^\\d+(?:[.,]\\d{1,2})?$/.test(raw) || Number(raw.replace(',','.'))>100000)){alert('Saisissez un montant valide entre 0 et 100 000 FCFA/km.');return;}
+          save.disabled=true;save.textContent='Enregistrement…';
+          jsonpRequest({action:'adminSetTarif',key:getKey(),id:t.id,tarif:raw,mode:mode.value,actif:active.value,note:note.value},function(res){
+            save.disabled=false;save.textContent='Enregistrer';
+            if(res && res.ok){alert(res.unchanged?'Aucune modification détectée.':'Tarif enregistré et historique mis à jour.');loadTarifs();}
+            else alert('Modification refusée : '+(res&&res.error?res.error:'réponse du serveur absente.'));
+          });
+        });
+        actionCell.appendChild(save);
+        [zone,vehicle,current,amountCell,modeCell,activeCell,noteCell,actionCell].forEach(function(td){tr.appendChild(td)});
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);box.innerHTML='';box.appendChild(table);
+      loadTarifsHistory();
+    });
+  }
+  function loadTarifsHistory(){
+    var box=document.getElementById('tarifsHistoryContainer');
+    box.innerHTML='<div class="loading">Chargement de l’historique…</div>';
+    jsonpRequest({action:'adminTarifsHistory',key:getKey()},function(r){
+      if(!r || !r.ok){box.innerHTML='<div class="empty-state">Historique indisponible.</div>';return;}
+      var rows=r.historique||[];
+      if(!rows.length){box.innerHTML='<div class="empty-state">Aucune modification enregistrée.</div>';return;}
+      var table=document.createElement('table');table.className='members-table';
+      table.innerHTML='<thead><tr><th>Date</th><th>Tarif / champ</th><th>Ancienne valeur</th><th>Nouvelle valeur</th><th>Modifié par</th></tr></thead>';
+      var tbody=document.createElement('tbody');
+      rows.forEach(function(h){
+        var tr=document.createElement('tr');
+        var vals=[h.date?new Date(h.date).toLocaleString('fr-FR'):'—',h.tarif+' · '+h.champ,h.ancien,h.nouveau,h.par||'—'];
+        vals.forEach(function(v){var td=document.createElement('td');td.textContent=String(v==null?'—':v);tr.appendChild(td)});
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);box.innerHTML='';box.appendChild(table);
+    });
+  }
+  document.getElementById('tarifsRefreshBtn').addEventListener('click',loadTarifs);
 
   function quotePayload(save){
     return {
