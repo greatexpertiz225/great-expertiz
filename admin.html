@@ -419,7 +419,9 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
 <script src="./catalogue-admin.js"></script>
 <script>
   var SCRIPT_URL = window.GE_SCRIPT_URL || '';
-  var KEY_STORAGE = 'ge_admin_key';
+  var KEY_STORAGE = 'ge_admin_session';
+  // Nettoyage de l'ancien stockage : la clé permanente ne doit plus rester dans sessionStorage.
+  sessionStorage.removeItem('ge_admin_key');
   var currentAuth = null, allOrders = [], currentTab = 'inbox', selected = {}, currentFilter = 'Toutes', searchQuery = '';
   var openCodes = {};
 
@@ -442,22 +444,39 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
   }
   function getKey(){ return sessionStorage.getItem(KEY_STORAGE); }
 
+  function openWithSession(token, onFailure){
+    jsonpRequest({ action:'list', key:token }, function(data){
+      if(!data || !data.auth || !data.auth.valid){
+        sessionStorage.removeItem(KEY_STORAGE);
+        if(onFailure) onFailure(data);
+        return;
+      }
+      currentAuth = data.auth;
+      allOrders = (data.orders || []).slice().reverse();
+      showApp();
+    });
+  }
+
   function checkKey(){
     var key = document.getElementById('gateKey').value.trim();
     if(!key) return;
-    var btn = document.getElementById('gateBtn'); btn.textContent = 'Vérification…'; btn.disabled = true;
-    jsonpRequest({ action:'list', key:key }, function(data){
-      btn.textContent = 'Accéder à la plateforme'; btn.disabled = false;
-      if(!data || !data.auth || !data.auth.valid){
-        document.getElementById('gateError').textContent = data ? 'Clé incorrecte ou compte désactivé.' : 'Connexion impossible. Vérifiez le réseau puis réessayez.';
+    var btn = document.getElementById('gateBtn');
+    btn.textContent = 'Vérification…'; btn.disabled = true;
+    jsonpRequest({ action:'adminLogin', key:key }, function(login){
+      if(!login || !login.ok || !login.token){
+        btn.textContent = 'Accéder à la plateforme'; btn.disabled = false;
+        document.getElementById('gateError').textContent = login ? 'Clé incorrecte ou compte désactivé.' : 'Connexion impossible. Vérifiez le réseau puis réessayez.';
         document.getElementById('gateError').classList.add('show');
-        sessionStorage.removeItem(KEY_STORAGE);
         return;
       }
-      sessionStorage.setItem(KEY_STORAGE, key);
-      currentAuth = data.auth;
-      allOrders = data.orders.slice().reverse();
-      showApp();
+      // Seul le jeton temporaire est conservé dans le navigateur.
+      document.getElementById('gateKey').value = '';
+      sessionStorage.setItem(KEY_STORAGE, login.token);
+      openWithSession(login.token, function(data){
+        btn.textContent = 'Accéder à la plateforme'; btn.disabled = false;
+        document.getElementById('gateError').textContent = data ? 'Session refusée. Reconnectez-vous.' : 'Connexion impossible. Vérifiez le réseau puis réessayez.';
+        document.getElementById('gateError').classList.add('show');
+      });
     });
   }
   document.getElementById('gateBtn').addEventListener('click', checkKey);
@@ -477,8 +496,13 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     renderAll();
     setInterval(function(){ if(!document.hidden) refreshData(); }, 60000);
   }
-  function logout(){ sessionStorage.removeItem(KEY_STORAGE); location.reload(); }
-  document.getElementById('logoutBtn').addEventListener('click', logout);
+  function logout(){
+    var token = getKey();
+    if(token) jsonpRequest({ action:'adminLogout', token:token }, function(){});
+    sessionStorage.removeItem(KEY_STORAGE);
+    location.reload();
+  }
+
 
   function refreshData(cb){
     jsonpRequest({ action:'list', key:getKey() }, function(data){
@@ -1034,7 +1058,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     });
   });
 
-  if(getKey()){ document.getElementById('gateKey').value = getKey(); checkKey(); }
+  if(getKey()){ openWithSession(getKey(), function(){ document.getElementById('gate').style.display = 'block'; }); }
 </script>
 
 
