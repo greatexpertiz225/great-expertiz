@@ -269,6 +269,11 @@ function getMembersSheet_() {
     sheet = ss.insertSheet("Membres");
     sheet.appendRow(["Nom", "Clé", "Date d'ajout", "Statut", "Poste", "Profil d'accès"]);
     if (prev) ss.setActiveSheet(prev);
+  } else {
+    // Ajout non destructif des colonnes de fonction et de profil sur les classeurs existants.
+    if (sheet.getMaxColumns() < 6) sheet.insertColumnsAfter(sheet.getMaxColumns(), 6 - sheet.getMaxColumns());
+    if (!sheet.getRange(1, 5).getValue()) sheet.getRange(1, 5).setValue("Poste");
+    if (!sheet.getRange(1, 6).getValue()) sheet.getRange(1, 6).setValue("Profil d'accès");
   }
   return sheet;
 }
