@@ -661,19 +661,6 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     return row;
   }
 
-  function viewOrderPhoto(o, button){
-    button.disabled = true; button.textContent = 'Chargement…';
-    jsonpRequest({ action:'adminGetOrderPhoto', key:getKey(), code:o.code, fileId:o.photoUrl }, function(r){
-      button.disabled = false; button.textContent = 'Voir la photo jointe';
-      if(!r || !r.ok || !r.data){ alert((r && r.error) || 'Impossible de charger la photo.'); return; }
-      var overlay = document.createElement('div');
-      overlay.className = 'ge-photo-overlay';
-      overlay.innerHTML = '<div class="ge-photo-dialog"><button type="button" class="ge-photo-close" aria-label="Fermer">✕</button><div class="ge-photo-caption">Photo jointe — '+esc(o.code)+'</div><img alt="Photo jointe à la commande '+esc(o.code)+'" src="data:'+esc(r.mimeType)+';base64,'+r.data+'"></div>';
-      overlay.addEventListener('click', function(e){ if(e.target === overlay || e.target.classList.contains('ge-photo-close')) overlay.remove(); });
-      document.body.appendChild(overlay);
-    });
-  }
-
   function doUpdateStatus(o, status, note){
     note.style.color = 'var(--grey)'; note.textContent = 'Enregistrement…'; note.classList.add('show');
     jsonpRequest({ action:'updateStatus', key:getKey(), code:o.code, status:status }, function(r){
