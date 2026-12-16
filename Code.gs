@@ -729,7 +729,7 @@ function doPost(e) {
   // Compatibilité : anciennes actions admin en POST
   if (p.action) return outputJson_(handleAdmin_(p), null);
 
-  // V3 : plus aucune commande n'est enregistrée sans code OTP validé (chemin hérité désactivé par défaut).
+  // Ancien endpoint historique sans action désactivé. Le parcours explicite submitOrder ci-dessus reste volontairement sans OTP.
   if (!LEGACY_DIRECT_ORDER_POST) return orderResponse_({ ok: false, error: "Cette page de commande n'est plus acceptée : la validation par code est obligatoire. Merci d'utiliser la nouvelle page de commande." });
 
   if (!p.code || !p.telephone || !p.enlevement || !p.livraison) return orderResponse_({ ok: false, error: "Informations incomplètes : numéro de commande, téléphone, enlèvement et livraison sont obligatoires." });
