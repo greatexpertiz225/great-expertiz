@@ -635,7 +635,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
           '<div><span>Détail</span>' + esc(o.detail||'—') + '</div>' +
           '<div><span>Notes</span>' + esc(o.notes||'—') + '</div>' +
         '</div>' +
-        (o.photoUrl ? (String(o.photoUrl).indexOf('http') === 0 ? '<div class="photo-legacy-note">Photo enregistrée avec l’ancien système : consultation sécurisée non disponible.</div>' : '<div class="order-actions photo-actions"><button type="button" class="photo-view-btn">Voir la photo jointe</button></div>') : '') +
+        (o.photoUrl ? '<div class="photo-legacy-note">Photo jointe issue de l’ancien système : consultation non disponible dans cette version de l’Admin.</div>' : '') +
         '<div class="order-actions">' +
           (tel ? '<a class="contact-btn" href="tel:' + esc(tel.replace(/\s/g,'')) + '">📞 Appeler</a>' : '') +
           (wa ? '<a class="contact-btn" target="_blank" rel="noopener" href="' + wa + '">💬 WhatsApp</a>' : '') +
