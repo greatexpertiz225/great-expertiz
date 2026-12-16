@@ -239,6 +239,16 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
 .ge-admin-volume-total{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#edf7fb;padding:10px;border-radius:8px;margin-top:10px}
 @media(max-width:600px){.ge-admin-volume-total{align-items:flex-start;flex-direction:column}}
 </style>
+<style>
+.photo-view-btn{border:1px solid #0b9de0;background:#fff;color:#076f9e;padding:7px 14px;font-size:.82rem;font-weight:700;cursor:pointer;border-radius:5px}
+.photo-view-btn:disabled{opacity:.6;cursor:wait}
+.photo-legacy-note{font-size:.78rem;color:#8a5b00;background:#fff8e8;border:1px solid #ead8a8;padding:8px 10px;margin:8px 0;border-radius:5px}
+.ge-photo-overlay{position:fixed;inset:0;z-index:3000;background:rgba(5,25,38,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.ge-photo-dialog{position:relative;background:#fff;border-radius:10px;padding:16px;max-width:min(900px,100%);max-height:95vh;overflow:auto}
+.ge-photo-dialog img{display:block;max-width:100%;max-height:78vh;object-fit:contain;margin:auto}
+.ge-photo-caption{font-weight:700;color:#17384a;padding:4px 44px 14px 0}
+.ge-photo-close{position:absolute;right:12px;top:10px;border:0;background:#eef6fb;padding:8px 11px;cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -581,6 +591,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
           '<div><span>Détail</span>' + esc(o.detail||'—') + '</div>' +
           '<div><span>Notes</span>' + esc(o.notes||'—') + '</div>' +
         '</div>' +
+        (o.photoUrl ? (String(o.photoUrl).indexOf('http') === 0 ? '<div class="photo-legacy-note">Photo enregistrée avec l’ancien système : consultation sécurisée non disponible.</div>' : '<div class="order-actions photo-actions"><button type="button" class="photo-view-btn">Voir la photo jointe</button></div>') : '') +
         '<div class="order-actions">' +
           (tel ? '<a class="contact-btn" href="tel:' + esc(tel.replace(/\s/g,'')) + '">📞 Appeler</a>' : '') +
           (wa ? '<a class="contact-btn" target="_blank" rel="noopener" href="' + wa + '">💬 WhatsApp</a>' : '') +
@@ -593,6 +604,8 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
         '</div>' +
         '<div class="row-folder-actions">' + folderButtons(o) + '</div>' +
       '</div>';
+    var photoBtn = row.querySelector('.photo-view-btn');
+    if(photoBtn) photoBtn.addEventListener('click', function(){ viewOrderPhoto(o, photoBtn); });
     var select = row.querySelector('.status-select'), note = row.querySelector('.status-saved-note');
     row.querySelector('.order-row-head').addEventListener('click', function(){ row.classList.toggle('open'); if(row.classList.contains('open')){ openCodes[o.code]=1; if(!o.lu && (o.dossier||'inbox')!=='trash') runAction('markRead',[o.code],{read:'true'},function(){ row.classList.remove('c-red','is-unread'); row.classList.add(rowColor(o)); },true); } else delete openCodes[o.code]; });
     var cb = row.querySelector('.sel-cb');
@@ -602,6 +615,19 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     var v = row.querySelector('.status-validate');
     if(v) v.addEventListener('click', function(){ doUpdateStatus(o, 'Livrée', note); });
     return row;
+  }
+
+  function viewOrderPhoto(o, button){
+    button.disabled = true; button.textContent = 'Chargement…';
+    jsonpRequest({ action:'adminGetOrderPhoto', key:getKey(), code:o.code, fileId:o.photoUrl }, function(r){
+      button.disabled = false; button.textContent = 'Voir la photo jointe';
+      if(!r || !r.ok || !r.data){ alert((r && r.error) || 'Impossible de charger la photo.'); return; }
+      var overlay = document.createElement('div');
+      overlay.className = 'ge-photo-overlay';
+      overlay.innerHTML = '<div class="ge-photo-dialog"><button type="button" class="ge-photo-close" aria-label="Fermer">✕</button><div class="ge-photo-caption">Photo jointe — '+esc(o.code)+'</div><img alt="Photo jointe à la commande '+esc(o.code)+'" src="data:'+esc(r.mimeType)+';base64,'+r.data+'"></div>';
+      overlay.addEventListener('click', function(e){ if(e.target === overlay || e.target.classList.contains('ge-photo-close')) overlay.remove(); });
+      document.body.appendChild(overlay);
+    });
   }
 
   function doUpdateStatus(o, status, note){
