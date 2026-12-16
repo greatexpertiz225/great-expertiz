@@ -240,8 +240,10 @@ function saveOrderPhoto_(code, dataUrl) {
   var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], String(code).replace(/[^A-Za-z0-9_-]/g, "") + "." + ext);
   var it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME), folder = it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER_NAME);
   var file = folder.createFile(blob);
-  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
-  return file.getUrl();
+  // Confidentialité : conserver le fichier privé dans Drive. Ne jamais activer
+  // « toute personne disposant du lien ». L'identifiant est réservé à l'accès
+  // contrôlé par l'administration ; l'interface ne doit pas exposer l'URL Drive.
+  return file.getId();
 }
 
 // Diagnostic (propriétaire) : quel onglet est lu, combien de lignes, quels en-têtes — sans données personnelles.
