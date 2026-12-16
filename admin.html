@@ -627,7 +627,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
           '<div><span>Destinataire</span>' + esc(o.contact||'—') + '</div>' +
           '<div><span>Tél. destinataire</span>' + esc(fmtPhone(o.telephoneDestinataire)||'—') + '</div>' +
           '<div><span>Volume</span>' + esc(o.cbm||'—') + ' CBM</div>' +
-          '<div><span>Poids total déclaré</span>' + (o.poidsKg ? esc(o.poidsKg)+' kg' : 'Non communiqué') + '</div>' +
+          '<div><span>Poids total déclaré</span>' + (o.poidsKg ? esc(o.poidsKg)+' kg' : (/Poids total : inconnu/i.test(String(o.notes||'')) ? 'À déterminer' : 'Non communiqué')) + '</div>' +
           '<div><span>Véhicule souhaité</span>' + esc(o.vehiculeSouhaite||'Conseil GREAT EXPERTIZ') + '</div>' +
           '<div><span>Prix</span>' + esc(o.prix||'—') + '</div>' +
           '<div><span>Paiement</span>' + esc(o.paiement||'—') + '</div>' +
