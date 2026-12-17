@@ -827,7 +827,7 @@ function handleAdmin_(p) {
   // Contrôle des droits côté serveur : masquer les boutons HTML ne protège pas l'API.
   // Les données personnelles des clients et les conversations sont réservées au propriétaire.
   var ownerOnlyActions = ["addMember", "toggleMember", "deleteForever", "adminListMembersSafe",
-    "adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory",
+    "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory",
     "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
   if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var managerActions = ["adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage",
@@ -2123,7 +2123,7 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 var V3_ADMIN_ACTIONS = ["adminListMembersSafe", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
   "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
-var V3_OWNER_ONLY = ["adminListMembersSafe", "adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+var V3_OWNER_ONLY = ["adminListMembersSafe", "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
