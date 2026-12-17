@@ -1539,7 +1539,7 @@ var OTP_PROVIDERS = {
     id: "whatsapp_meta", label: "WhatsApp Business (Meta Cloud API)",
     isConfigured: function () { return !!(prop_("GE_WA_TOKEN") && prop_("GE_WA_PHONE_NUMBER_ID") && prop_("GE_WA_TEMPLATE_NAME")); },
     send: function (ctx) {
-      var url = "https://graph.facebook.com/" + prop_("GE_WA_API_VERSION", "v21.0") + "/" + prop_("GE_WA_PHONE_NUMBER_ID") + "/messages";
+      var url = "https://graph.facebook.com/" + prop_("GE_WA_API_VERSION", "v27.0") + "/" + prop_("GE_WA_PHONE_NUMBER_ID") + "/messages";
       var payload = {
         messaging_product: "whatsapp", to: ctx.e164.replace("+", ""), type: "template",
         template: { name: prop_("GE_WA_TEMPLATE_NAME"), language: { code: prop_("GE_WA_TEMPLATE_LANG", "fr") }, components: [
@@ -2160,7 +2160,7 @@ function sendQuoteWhatsApp_(phone, pdf, order, quoteRow) {
   var number = String(phone || "").replace(/\D/g, "");
   if (number.indexOf("225") === 0) number = number.substring(3);
   if (!/^\d{10}$/.test(number)) return { ok: false, error: "Numéro WhatsApp client invalide ou absent." };
-  var version = prop_("GE_WA_API_VERSION", "v21.0");
+  var version = prop_("GE_WA_API_VERSION", "v27.0");
   var mediaResp = UrlFetchApp.fetch("https://graph.facebook.com/" + version + "/" + phoneId + "/media", {
     method: "post", headers: { Authorization: "Bearer " + token },
     payload: { messaging_product: "whatsapp", file: pdf }, muteHttpExceptions: true
