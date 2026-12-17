@@ -11,7 +11,7 @@ Chaque canal est traité séparément. Un échec WhatsApp ne bloque pas l’e-ma
 
 ## Classeur Google Sheets de test obligatoire
 
-Le code de cette branche est volontairement bloqué tant que l’identifiant d’une **copie de test** n’est pas renseigné. Dans `Code.gs`, remplacer `REMPLACER_PAR_ID_COPIE_DE_TEST` par l’identifiant d’un classeur Google Sheets distinct, créé en faisant une copie du classeur officiel. Ne jamais mettre l’identifiant du classeur officiel dans `SHEET_ID`. Le garde-fou `PROD_SHEET_ID` contient l’identifiant officiel et interdit son ouverture lorsque `MODE_TEST = true`.
+Le code de cette branche est volontairement bloqué tant que l’identifiant d’une **copie de test** n’est pas renseigné. La copie de test a été créée. Dans cette branche, `Code.gs` est configuré avec l’identifiant de cette copie : `1k172VcvlwuLFL53JGZBTy5abEKigGa5etr6MzBJIgr8`. Ne jamais mettre l’identifiant du classeur officiel dans `SHEET_ID`. Le garde-fou `PROD_SHEET_ID` contient l’identifiant officiel et interdit son ouverture lorsque `MODE_TEST = true`.
 
 Aucune donnée ni aucun onglet du classeur officiel ne doit être utilisé pour les essais. Après configuration de la copie, autoriser les services Google Apps Script nécessaires depuis le compte propriétaire.
 
