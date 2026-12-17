@@ -267,13 +267,14 @@ function getMembersSheet_() {
   if (!sheet) {
     var prev = ss.getActiveSheet();
     sheet = ss.insertSheet("Membres");
-    sheet.appendRow(["Nom", "Clé", "Date d'ajout", "Statut", "Poste", "Profil d'accès"]);
+    sheet.appendRow(["Nom", "Clé", "Date d'ajout", "Statut", "Poste", "Profil d'accès", "Peut modifier statuts"]);
     if (prev) ss.setActiveSheet(prev);
   } else {
     // Ajout non destructif des colonnes de fonction et de profil sur les classeurs existants.
     if (sheet.getMaxColumns() < 6) sheet.insertColumnsAfter(sheet.getMaxColumns(), 6 - sheet.getMaxColumns());
     if (!sheet.getRange(1, 5).getValue()) sheet.getRange(1, 5).setValue("Poste");
     if (!sheet.getRange(1, 6).getValue()) sheet.getRange(1, 6).setValue("Profil d'accès");
+    if (!sheet.getRange(1, 7).getValue()) sheet.getRange(1, 7).setValue("Peut modifier statuts");
   }
   return sheet;
 }
@@ -345,9 +346,9 @@ function normalizeAccessProfile_(value) {
   if (v === "manager" || v === "gérant" || v === "gerant" || v === "responsable") return "manager";
   return "collaborator";
 }
-function memberAuth_(name, profile, position) {
+function memberAuth_(name, profile, position, canUpdateOrderStatus) {
   var role = normalizeAccessProfile_(profile);
-  return { valid: true, isOwner: false, role: role, accessProfile: role, position: String(position || ""), name: String(name || "") };
+  return { valid: true, isOwner: false, role: role, accessProfile: role, position: String(position || ""), name: String(name || ""), canUpdateOrderStatus: String(canUpdateOrderStatus || "").toLowerCase() === "true" };
 }
 function requireProfile_(auth, allowed) {
   return !!(auth && auth.valid && (auth.isOwner || allowed.indexOf(normalizeAccessProfile_(auth.role || auth.accessProfile)) !== -1));
@@ -360,7 +361,7 @@ function checkAuth_(key) {
   if (ownerKey && key === ownerKey) return { valid: true, isOwner: true, name: "Propriétaire" };
   var data = getMembersSheet_().getDataRange().getValues();
   for (var i = 1; i < data.length; i++) {
-    if (data[i][1] === key && data[i][3] === "Actif") return memberAuth_(data[i][0], data[i][5], data[i][4]);
+    if (data[i][1] === key && data[i][3] === "Actif") return memberAuth_(data[i][0], data[i][5], data[i][4], data[i][6]);
   }
   return { valid: false };
 }
@@ -376,7 +377,7 @@ function checkAdminSession_(token) {
     }
     var m = getMembersSheet_().getDataRange().getValues();
     for (var j = 1; j < m.length; j++) {
-      if (m[j][3] === "Actif" && sha256_(m[j][1]) === d[i][3]) return memberAuth_(m[j][0], m[j][5], m[j][4]);
+      if (m[j][3] === "Actif" && sha256_(m[j][1]) === d[i][3]) return memberAuth_(m[j][0], m[j][5], m[j][4], m[j][6]);
     }
     return { valid: false, error: "compte désactivé" };
   }
@@ -831,7 +832,7 @@ function handleAdmin_(p) {
     "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
   if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var managerActions = ["adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage",
-    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus", "updateStatus"];
+    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus"];
   if (managerActions.indexOf(p.action) !== -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
 
   // V3 : nouvelles actions (chacune contrôle ses droits côté serveur)
@@ -839,6 +840,7 @@ function handleAdmin_(p) {
   if (v3) return v3;
 
   if (p.action === "updateStatus") {
+    if (!auth.isOwner && auth.canUpdateOrderStatus !== true) return { ok: false, error: "autorisation de changement de statut requise" };
     if (STATUSES.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
     var sheet = getOrdersSheet_();
     var f = findRowByCode_(sheet, p.code);
@@ -963,8 +965,8 @@ function handleAdmin_(p) {
     var newKey = generateKey_();
     var position = clean_(p.position, 80), profile = normalizeAccessProfile_(p.accessProfile);
     if (!position) return { ok: false, error: "poste manquant" };
-    getMembersSheet_().appendRow([name, newKey, new Date(), "Actif", position, profile]);
-    return { ok: true, name: name, position: position, accessProfile: profile, key: newKey };
+    getMembersSheet_().appendRow([name, newKey, new Date(), "Actif", position, profile, String(p.canUpdateOrderStatus) === "true" ? "true" : "false"]);
+    return { ok: true, name: name, position: position, accessProfile: profile, canUpdateOrderStatus: String(p.canUpdateOrderStatus) === "true", key: newKey };
   }
 
   if (p.action === "toggleMember") {
@@ -2124,9 +2126,9 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
-var V3_ADMIN_ACTIONS = ["adminListMembersSafe", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
+var V3_ADMIN_ACTIONS = ["adminListMembersSafe", "adminSetMemberPermission", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
   "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
-var V3_OWNER_ONLY = ["adminListMembersSafe", "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+var V3_OWNER_ONLY = ["adminListMembersSafe", "adminSetMemberPermission", "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
@@ -2138,9 +2140,17 @@ function handleAdminV3_(p, auth) {
       var safeMembers = getMembersSheet_().getDataRange().getValues(), safeOut = [];
       for (var smi = 1; smi < safeMembers.length; smi++) {
         if (!safeMembers[smi][0]) continue;
-        safeOut.push({ nom: String(safeMembers[smi][0]), date: safeMembers[smi][2], statut: String(safeMembers[smi][3] || "Inactif"), poste: String(safeMembers[smi][4] || "À définir"), role: normalizeAccessProfile_(safeMembers[smi][5]) });
+        safeOut.push({ row: smi + 1, nom: String(safeMembers[smi][0]), date: safeMembers[smi][2], statut: String(safeMembers[smi][3] || "Inactif"), poste: String(safeMembers[smi][4] || "À définir"), role: normalizeAccessProfile_(safeMembers[smi][5]), canUpdateOrderStatus: String(safeMembers[smi][6] || "").toLowerCase() === "true" });
       }
       return { ok: true, members: safeOut };
+    }
+    case "adminSetMemberPermission": {
+      var memberRow = Number(p.row), memberSheet = getMembersSheet_();
+      if (!Number.isInteger(memberRow) || memberRow < 2 || memberRow > memberSheet.getLastRow()) return { ok: false, error: "membre introuvable" };
+      var permission = String(p.enabled) === "true";
+      memberSheet.getRange(memberRow, 7).setValue(permission ? "true" : "false");
+      logEvent_("INFO", "membre.permission_statut", String(memberSheet.getRange(memberRow, 1).getValue()), permission ? "accordée par " + who : "retirée par " + who);
+      return { ok: true, enabled: permission };
     }
     case "adminGetSettings": {      var map = getSettingsMap_(), list = [];
       SETTINGS_DEFAULTS.forEach(function (d) { list.push({ key: d[0], value: map[d[0]], description: d[2], modifiable: !!SETTING_VALIDATORS[d[0]] }); });
