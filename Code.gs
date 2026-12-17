@@ -2189,45 +2189,68 @@ function sendQuoteWhatsApp_(phone, pdf, order, quoteRow) {
   return { ok: false, error: "WhatsApp a refusé l'envoi (HTTP " + status + "). Vérifiez le modèle Meta et le numéro." };
 }
 
+function quoteSendPropertyKey_(id, channel) {
+  return "GE_QUOTE_SENT_" + channel.toUpperCase() + "_" + String(id).replace(/[^A-Za-z0-9_-]/g, "").substring(0, 60);
+}
+
 function sendQuote_(p, who) {
   var id = clean_(p.id, 60), sendEmail = String(p.email) === "true", sendWhatsApp = String(p.whatsapp) === "true";
   if (!id || (!sendEmail && !sendWhatsApp)) return { ok: false, error: "Sélectionnez au moins un canal d'envoi." };
-  var qsh = getAuxSheet_(QUOTES_SHEET, QUOTE_HEADERS), last = qsh.getLastRow(), quoteRow = null;
-  if (last > 1) {
-    var ids = qsh.getRange(2, 1, last - 1, 1).getValues();
-    for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) { quoteRow = qsh.getRange(i + 2, 1, 1, QUOTE_HEADERS.length).getValues()[0]; break; }
-  }
-  if (!quoteRow) return { ok: false, error: "Devis introuvable." };
-  if (String(quoteRow[14]) !== "true") return { ok: false, error: "Ce devis est incomplet : complétez-le avant l'envoi." };
-  if (String(quoteRow[15]) === "refusée") return { ok: false, error: "Ce devis a été refusé et ne peut pas être envoyé à nouveau." };
-  var code = String(quoteRow[1] || ""), order = findRowByCode_(getOrdersSheet_(), code);
-  if (!order) return { ok: false, error: "Commande associée introuvable." };
-  var pdf = quotePdf_(order, quoteRow), results = {}, successes = 0;
-  if (sendEmail) {
-    var email = quoteClientEmail_(order.row);
-    if (!email) results.email = { ok: false, error: "Adresse e-mail du client absente." };
-    else {
-      try {
-        MailApp.sendEmail({ to: email, subject: "Votre devis GREAT EXPERTIZ — " + code,
-          body: "Bonjour " + String(order.row[3] || "Client") + ", veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.",
-          htmlBody: "<p>Bonjour " + esc_(order.row[3] || "Client") + ",</p><p>Veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.</p><p><b>Référence : " + esc_(code) + "</b></p><p>Nous restons à votre disposition.</p>",
-          attachments: [pdf] });
-        results.email = { ok: true }; successes++;
-      } catch (mailErr) { results.email = { ok: false, error: "Échec de l'envoi e-mail : " + scrubForLog_(mailErr.message || "erreur") }; }
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, error: "Un envoi est déjà en cours. Patientez quelques secondes avant de réessayer." };
+  try {
+    var qsh = getAuxSheet_(QUOTES_SHEET, QUOTE_HEADERS), last = qsh.getLastRow(), quoteRow = null, ids = [];
+    if (last > 1) {
+      ids = qsh.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) { quoteRow = qsh.getRange(i + 2, 1, 1, QUOTE_HEADERS.length).getValues()[0]; break; }
     }
+    if (!quoteRow) return { ok: false, error: "Devis introuvable." };
+    if (String(quoteRow[14]) !== "true") return { ok: false, error: "Ce devis est incomplet : complétez-le avant l'envoi." };
+    if (String(quoteRow[15]) === "refusée") return { ok: false, error: "Ce devis a été refusé et ne peut pas être envoyé à nouveau." };
+    var code = String(quoteRow[1] || ""), order = findRowByCode_(getOrdersSheet_(), code);
+    if (!order) return { ok: false, error: "Commande associée introuvable." };
+    var props = PropertiesService.getScriptProperties();
+    var emailKey = quoteSendPropertyKey_(id, "email"), waKey = quoteSendPropertyKey_(id, "whatsapp");
+    var emailAlreadySent = props.getProperty(emailKey) === "sent";
+    var waAlreadySent = props.getProperty(waKey) === "sent";
+    var pdf = quotePdf_(order, quoteRow), results = {}, successes = 0, attempts = 0;
+    if (sendEmail) {
+      if (emailAlreadySent) { results.email = { ok: true, alreadySent: true, message: "Déjà envoyé précédemment : aucun doublon." }; successes++; }
+      else {
+        attempts++;
+        var email = quoteClientEmail_(order.row);
+        if (!email) results.email = { ok: false, error: "Adresse e-mail du client absente." };
+        else {
+          try {
+            MailApp.sendEmail({ to: email, subject: "Votre devis GREAT EXPERTIZ — " + code,
+              body: "Bonjour " + String(order.row[3] || "Client") + ", veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.",
+              htmlBody: "<p>Bonjour " + esc_(order.row[3] || "Client") + ",</p><p>Veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.</p><p><b>Référence : " + esc_(code) + "</b></p><p>Nous restons à votre disposition.</p>",
+              attachments: [pdf] });
+            props.setProperty(emailKey, "sent");
+            results.email = { ok: true }; successes++;
+          } catch (mailErr) { results.email = { ok: false, error: "Échec de l'envoi e-mail : " + scrubForLog_(mailErr.message || "erreur") }; }
+        }
+      }
+    }
+    if (sendWhatsApp) {
+      if (waAlreadySent) { results.whatsapp = { ok: true, alreadySent: true, message: "Déjà accepté par Meta précédemment : aucun doublon." }; successes++; }
+      else {
+        attempts++;
+        var wa = sendQuoteWhatsApp_(order.row[4], pdf, order, quoteRow);
+        results.whatsapp = wa;
+        if (wa.ok) { props.setProperty(waKey, "sent"); successes++; }
+      }
+    }
+    if (successes > 0) {
+      for (var qi = 0; qi < ids.length; qi++) if (String(ids[qi][0]) === id) { qsh.getRange(qi + 2, 16).setValue("envoyée"); break; }
+    }
+    logEvent_(successes === (Number(sendEmail) + Number(sendWhatsApp)) ? "INFO" : "ALERTE", "devis.envoi", code,
+      "email=" + (results.email ? (results.email.ok ? (results.email.alreadySent ? "déjà envoyé" : "envoyé") : "échec") : "non sélectionné") + "; whatsapp=" + (results.whatsapp ? (results.whatsapp.ok ? (results.whatsapp.alreadySent ? "déjà accepté" : "accepté par Meta") : "échec") : "non sélectionné") + "; par=" + (who || ""));
+    return { ok: successes > 0, partial: successes > 0 && successes < (Number(sendEmail) + Number(sendWhatsApp)), results: results,
+      message: successes > 0 ? "Envoi effectué ou déjà confirmé sur au moins un canal." : "Aucun canal n'a pu envoyer le devis." };
+  } finally {
+    lock.releaseLock();
   }
-  if (sendWhatsApp) {
-    var wa = sendQuoteWhatsApp_(order.row[4], pdf, order, quoteRow);
-    results.whatsapp = wa;
-    if (wa.ok) successes++;
-  }
-  if (successes > 0) {
-    for (var qi = 0; qi < ids.length; qi++) if (String(ids[qi][0]) === id) { qsh.getRange(qi + 2, 16).setValue("envoyée"); break; }
-  }
-  logEvent_(successes === (Number(sendEmail) + Number(sendWhatsApp)) ? "INFO" : "ALERTE", "devis.envoi", code,
-    "email=" + (results.email ? (results.email.ok ? "envoyé" : "échec") : "non sélectionné") + "; whatsapp=" + (results.whatsapp ? (results.whatsapp.ok ? "accepté par Meta" : "échec") : "non sélectionné") + "; par=" + (who || ""));
-  return { ok: successes > 0, partial: successes > 0 && successes < (Number(sendEmail) + Number(sendWhatsApp)), results: results,
-    message: successes > 0 ? "Envoi effectué sur au moins un canal." : "Aucun canal n'a pu envoyer le devis." };
 }
 
 var V3_ADMIN_ACTIONS = ["adminListMembersSafe", "adminSetMemberPermission", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
