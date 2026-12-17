@@ -1087,7 +1087,7 @@ function doGet(e) {
 // =====================================================================
 // ---- Sécurité de la copie de test ----
 var MODE_TEST = true;                                   // true = copie de test (garde-fous actifs)
-var PROD_SHEET_ID = ""; // aucun identifiant de production dans le dépôt ou le backend de test
+var PROD_SHEET_ID = SHEET_ID; // classeur officiel GREAT EXPERTIZ : interdit au mode test
 var LEGACY_DIRECT_ORDER_POST = false;                   // false = plus aucune commande sans code OTP validé
 
 // ---- Onglets ----
