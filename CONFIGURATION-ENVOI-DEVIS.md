@@ -9,6 +9,12 @@ Dans **Cotations**, sélectionner une ou deux cases avant de cliquer sur **Envoy
 
 Chaque canal est traité séparément. Un échec WhatsApp ne bloque pas l’e-mail et inversement. Le journal GREAT EXPERTIZ conserve le résultat de chaque canal. Une réponse API positive signifie que le fournisseur a accepté la demande d’envoi ; elle ne constitue pas à elle seule une preuve de livraison au destinataire.
 
+## Classeur Google Sheets de test obligatoire
+
+Le code de cette branche est volontairement bloqué tant que l’identifiant d’une **copie de test** n’est pas renseigné. Dans `Code.gs`, remplacer `REMPLACER_PAR_ID_COPIE_DE_TEST` par l’identifiant d’un classeur Google Sheets distinct, créé en faisant une copie du classeur officiel. Ne jamais mettre l’identifiant du classeur officiel dans `SHEET_ID`. Le garde-fou `PROD_SHEET_ID` contient l’identifiant officiel et interdit son ouverture lorsque `MODE_TEST = true`.
+
+Aucune donnée ni aucun onglet du classeur officiel ne doit être utilisé pour les essais. Après configuration de la copie, autoriser les services Google Apps Script nécessaires depuis le compte propriétaire.
+
 ## Configuration WhatsApp requise
 
 Dans Google Apps Script > **Paramètres du projet** > **Propriétés du script**, renseigner les propriétés suivantes (ne jamais mettre les secrets dans le code ni dans GitHub) :
