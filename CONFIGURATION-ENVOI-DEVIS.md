@@ -17,7 +17,7 @@ Dans Google Apps Script > **Paramètres du projet** > **Propriétés du script**
 |---|---|
 | `GE_WA_TOKEN` | Jeton permanent ou longue durée de l’application Meta autorisée |
 | `GE_WA_PHONE_NUMBER_ID` | Identifiant du numéro WhatsApp Business Cloud |
-| `GE_WA_API_VERSION` | `v21.0` (ou version Graph API active validée dans Meta) |
+| `GE_WA_API_VERSION` | `v27.0` (version Graph API documentée actuellement par Meta) |
 | `GE_WA_QUOTE_TEMPLATE_NAME` | `ge_devis` |
 | `GE_WA_QUOTE_TEMPLATE_LANG` | `fr` |
 
