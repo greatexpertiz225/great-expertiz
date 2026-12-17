@@ -832,7 +832,7 @@ function handleAdmin_(p) {
     "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
   if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var managerActions = ["adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage",
-    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus"];
+    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus", "adminSendQuote"];
   if (managerActions.indexOf(p.action) !== -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
 
   // V3 : nouvelles actions (chacune contrôle ses droits côté serveur)
@@ -2126,14 +2126,118 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
+
+function quoteClientEmail_(row) {
+  var direct = String(row[5] || "").trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(direct)) return direct;
+  var notes = String(row[13] || ""), m = notes.match(/E-mail client\s*:\s*([^\s|]+)/i);
+  return m && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m[1]) ? m[1] : "";
+}
+
+function quotePdf_(order, quoteRow) {
+  var detail = parseJsonSafe_(quoteRow[12]) || {}, lines = detail.lines || [];
+  var moneyText = function (n) { return n == null ? "À déterminer" : Number(n).toLocaleString("fr-FR") + " FCFA"; };
+  var lineHtml = lines.map(function (line) {
+    return "<tr><td style='padding:9px;border-bottom:1px solid #e5edf3'>" + esc_(line.label || line.code || "") +
+      "</td><td style='padding:9px;text-align:right;border-bottom:1px solid #e5edf3'>" + moneyText(line.montant) + "</td></tr>";
+  }).join("");
+  var code = esc_(quoteRow[1]), total = moneyText(quoteRow[13]), client = esc_(order.row[3] || "Client");
+  var html = "<html><head><meta charset='utf-8'></head><body style='font-family:Arial,sans-serif;color:#18364b;padding:28px'>"
+    + "<div style='border-bottom:4px solid #42b7e8;padding-bottom:14px'><h1 style='color:#149bd1;margin:0'>GREAT EXPERTIZ</h1><p style='margin:4px 0;color:#60798a'>TRANSPORT. LOGISTIQUE. B2B</p></div>"
+    + "<h2>DEVIS</h2><p><b>Référence commande :</b> " + code + "<br><b>Client :</b> " + client + "<br><b>Date :</b> " + Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy") + "</p>"
+    + "<table style='width:100%;border-collapse:collapse;margin-top:20px'><thead><tr style='background:#eef7fb'><th style='padding:10px;text-align:left'>Désignation</th><th style='padding:10px;text-align:right'>Montant</th></tr></thead><tbody>"
+    + lineHtml + "</tbody></table><h2 style='text-align:right;color:#087eae;margin-top:24px'>TOTAL PARTIEL : " + total + "</h2>"
+    + "<p style='font-size:12px;color:#60798a'>Ce devis est établi sur la base des informations disponibles. Les postes indiqués « à déterminer » restent à préciser avant validation définitive.</p>"
+    + "<p style='margin-top:36px'>GREAT EXPERTIZ — Abidjan, Côte d'Ivoire</p></body></html>";
+  return HtmlService.createHtmlOutput(html).getBlob().getAs(MimeType.PDF).setName("Devis-" + String(quoteRow[1]).replace(/[^A-Za-z0-9-]/g, "") + ".pdf");
+}
+
+function sendQuoteWhatsApp_(phone, pdf, order, quoteRow) {
+  var token = prop_("GE_WA_TOKEN"), phoneId = prop_("GE_WA_PHONE_NUMBER_ID");
+  var templateName = prop_("GE_WA_QUOTE_TEMPLATE_NAME", "ge_devis");
+  var lang = prop_("GE_WA_QUOTE_TEMPLATE_LANG", "fr");
+  if (!token || !phoneId || !templateName) return { ok: false, error: "API WhatsApp ou modèle de devis non configuré dans les propriétés du script." };
+  var number = String(phone || "").replace(/\D/g, "");
+  if (number.indexOf("225") === 0) number = number.substring(3);
+  if (!/^\d{10}$/.test(number)) return { ok: false, error: "Numéro WhatsApp client invalide ou absent." };
+  var version = prop_("GE_WA_API_VERSION", "v21.0");
+  var mediaResp = UrlFetchApp.fetch("https://graph.facebook.com/" + version + "/" + phoneId + "/media", {
+    method: "post", headers: { Authorization: "Bearer " + token },
+    payload: { messaging_product: "whatsapp", file: pdf }, muteHttpExceptions: true
+  });
+  var mediaStatus = mediaResp.getResponseCode(), mediaBody = parseJsonSafe_(mediaResp.getContentText());
+  var mediaId = mediaBody && mediaBody.id;
+  if (mediaStatus < 200 || mediaStatus >= 300 || !mediaId) return { ok: false, error: "Téléversement du devis refusé par WhatsApp (HTTP " + mediaStatus + ")." };
+  var total = Number(quoteRow[13] || 0).toLocaleString("fr-FR");
+  var payload = {
+    messaging_product: "whatsapp", to: number, type: "template",
+    template: { name: templateName, language: { code: lang }, components: [
+      { type: "header", parameters: [{ type: "document", document: { id: String(mediaId), filename: pdf.getName() } }] },
+      { type: "body", parameters: [
+        { type: "text", text: String(order.row[3] || "Client").substring(0, 80) },
+        { type: "text", text: String(quoteRow[1]) },
+        { type: "text", text: total }
+      ] }
+    ] }
+  };
+  var resp = UrlFetchApp.fetch("https://graph.facebook.com/" + version + "/" + phoneId + "/messages", {
+    method: "post", contentType: "application/json", headers: { Authorization: "Bearer " + token },
+    payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+  var status = resp.getResponseCode(), body = parseJsonSafe_(resp.getContentText()), messageId = body && body.messages && body.messages[0] && body.messages[0].id;
+  if (status >= 200 && status < 300 && messageId) return { ok: true, messageId: String(messageId) };
+  return { ok: false, error: "WhatsApp a refusé l'envoi (HTTP " + status + "). Vérifiez le modèle Meta et le numéro." };
+}
+
+function sendQuote_(p, who) {
+  var id = clean_(p.id, 60), sendEmail = String(p.email) === "true", sendWhatsApp = String(p.whatsapp) === "true";
+  if (!id || (!sendEmail && !sendWhatsApp)) return { ok: false, error: "Sélectionnez au moins un canal d'envoi." };
+  var qsh = getAuxSheet_(QUOTES_SHEET, QUOTE_HEADERS), last = qsh.getLastRow(), quoteRow = null;
+  if (last > 1) {
+    var ids = qsh.getRange(2, 1, last - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) { quoteRow = qsh.getRange(i + 2, 1, 1, QUOTE_HEADERS.length).getValues()[0]; break; }
+  }
+  if (!quoteRow) return { ok: false, error: "Devis introuvable." };
+  if (String(quoteRow[14]) !== "true") return { ok: false, error: "Ce devis est incomplet : complétez-le avant l'envoi." };
+  if (String(quoteRow[15]) === "refusée") return { ok: false, error: "Ce devis a été refusé et ne peut pas être envoyé à nouveau." };
+  var code = String(quoteRow[1] || ""), order = findRowByCode_(getOrdersSheet_(), code);
+  if (!order) return { ok: false, error: "Commande associée introuvable." };
+  var pdf = quotePdf_(order, quoteRow), results = {}, successes = 0;
+  if (sendEmail) {
+    var email = quoteClientEmail_(order.row);
+    if (!email) results.email = { ok: false, error: "Adresse e-mail du client absente." };
+    else {
+      try {
+        MailApp.sendEmail({ to: email, subject: "Votre devis GREAT EXPERTIZ — " + code,
+          body: "Bonjour " + String(order.row[3] || "Client") + ", veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.",
+          htmlBody: "<p>Bonjour " + esc_(order.row[3] || "Client") + ",</p><p>Veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.</p><p><b>Référence : " + esc_(code) + "</b></p><p>Nous restons à votre disposition.</p>",
+          attachments: [pdf] });
+        results.email = { ok: true }; successes++;
+      } catch (mailErr) { results.email = { ok: false, error: "Échec de l'envoi e-mail : " + scrubForLog_(mailErr.message || "erreur") }; }
+    }
+  }
+  if (sendWhatsApp) {
+    var wa = sendQuoteWhatsApp_(order.row[4], pdf, order, quoteRow);
+    results.whatsapp = wa;
+    if (wa.ok) successes++;
+  }
+  if (successes > 0) {
+    for (var qi = 0; qi < ids.length; qi++) if (String(ids[qi][0]) === id) { qsh.getRange(qi + 2, 16).setValue("envoyée"); break; }
+  }
+  logEvent_(successes === (Number(sendEmail) + Number(sendWhatsApp)) ? "INFO" : "ALERTE", "devis.envoi", code,
+    "email=" + (results.email ? (results.email.ok ? "envoyé" : "échec") : "non sélectionné") + "; whatsapp=" + (results.whatsapp ? (results.whatsapp.ok ? "envoyé" : "échec") : "non sélectionné") + "; par=" + (who || ""));
+  return { ok: successes > 0, partial: successes > 0 && successes < (Number(sendEmail) + Number(sendWhatsApp)), results: results,
+    message: successes > 0 ? "Envoi effectué sur au moins un canal." : "Aucun canal n'a pu envoyer le devis." };
+}
+
 var V3_ADMIN_ACTIONS = ["adminListMembersSafe", "adminSetMemberPermission", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
-  "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+  "adminListQuotes", "adminUpdateQuoteStatus", "adminSendQuote", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 var V3_OWNER_ONLY = ["adminListMembersSafe", "adminSetMemberPermission", "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
-  if (["adminQuote", "adminListQuotes", "adminUpdateQuoteStatus"].indexOf(p.action) > -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
+  if (["adminQuote", "adminListQuotes", "adminUpdateQuoteStatus", "adminSendQuote"].indexOf(p.action) > -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
   var who = auth.name || "";
   switch (p.action) {
     case "adminListMembersSafe": {
@@ -2188,6 +2292,7 @@ function handleAdminV3_(p, auth) {
       return { ok: true, cotations: qr.filter(function (x) { return !want || String(x.v[1]) === want; }).map(function (x) {
         return { id: x.v[0], code: x.v[1], date: x.v[2], par: x.v[3], zone: x.v[4], categorie: x.v[5], totalPartiel: x.v[13], complete: String(x.v[14]) === "true", statut: x.v[15], detail: parseJsonSafe_(x.v[12]) }; }).reverse() };
     }
+    case "adminSendQuote": return sendQuote_(p, who);
     case "adminUpdateQuoteStatus": {
       var qid = clean_(p.id, 60), next = clean_(p.status, 20);
       var allowed = ["brouillon", "envoyée", "acceptée", "refusée"];
