@@ -1058,7 +1058,7 @@ function doGet(e) {
 
   if (V3_ADMIN_ACTIONS.concat(["updateStatus", "addMember", "toggleMember", "markRead", "setFolder", "restore", "deleteForever", "listCandidates", "updateCandidateStatus", "adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage", "adminMarkMessagesRead"]).indexOf(p.action) > -1) {
     var adminResult = handleAdmin_(p);
-    if (p.action === "listCandidates") return outputJson_(adminResult && adminResult.candidates ? adminResult.candidates : { error: (adminResult && adminResult.error) || "unauthorized" }, p.callback);
+    if (p.action === "listCandidates") return outputJson_(adminResult && adminResult.ok ? { ok: true, candidates: adminResult.candidates || [] } : { ok: false, error: (adminResult && adminResult.error) || "unauthorized", candidates: [] }, p.callback);
     return outputJson_(adminResult, p.callback);
   }
 
