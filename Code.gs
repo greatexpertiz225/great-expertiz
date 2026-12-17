@@ -843,9 +843,12 @@ function handleAdmin_(p) {
     var sheet = getOrdersSheet_();
     var f = findRowByCode_(sheet, p.code);
     if (!f) return { ok: false, error: "commande introuvable" };
+    var oldStatus = String(f.row[14] || "Reçue");
+    var changedAt = nowIso_();
     sheet.getRange(f.index + 1, 15).setValue(p.status);
     if (p.status === "Livrée") sheet.getRange(f.index + 1, 18).setValue("true");
-    sheet.getRange(f.index + 1, 20).setValue(nowIso_());
+    sheet.getRange(f.index + 1, 20).setValue(changedAt);
+    logEvent_("INFO", "commande.statut", clean_(p.code, 40), oldStatus + " -> " + p.status + " ; par " + (auth.name || "?"));
     return { ok: true };
   }
 
