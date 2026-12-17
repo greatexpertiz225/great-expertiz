@@ -2146,7 +2146,7 @@ function quotePdf_(order, quoteRow) {
     + "<div style='border-bottom:4px solid #42b7e8;padding-bottom:14px'><h1 style='color:#149bd1;margin:0'>GREAT EXPERTIZ</h1><p style='margin:4px 0;color:#60798a'>TRANSPORT. LOGISTIQUE. B2B</p></div>"
     + "<h2>DEVIS</h2><p><b>Référence commande :</b> " + code + "<br><b>Client :</b> " + client + "<br><b>Date :</b> " + Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy") + "</p>"
     + "<table style='width:100%;border-collapse:collapse;margin-top:20px'><thead><tr style='background:#eef7fb'><th style='padding:10px;text-align:left'>Désignation</th><th style='padding:10px;text-align:right'>Montant</th></tr></thead><tbody>"
-    + lineHtml + "</tbody></table><h2 style='text-align:right;color:#087eae;margin-top:24px'>TOTAL PARTIEL : " + total + "</h2>"
+    + lineHtml + "</tbody></table><h2 style='text-align:right;color:#087eae;margin-top:24px'>TOTAL DU DEVIS : " + total + "</h2>"
     + "<p style='font-size:12px;color:#60798a'>Ce devis est établi sur la base des informations disponibles. Les postes indiqués « à déterminer » restent à préciser avant validation définitive.</p>"
     + "<p style='margin-top:36px'>GREAT EXPERTIZ — Abidjan, Côte d'Ivoire</p></body></html>";
   return HtmlService.createHtmlOutput(html).getBlob().getAs(MimeType.PDF).setName("Devis-" + String(quoteRow[1]).replace(/[^A-Za-z0-9-]/g, "") + ".pdf");
@@ -2225,7 +2225,7 @@ function sendQuote_(p, who) {
     for (var qi = 0; qi < ids.length; qi++) if (String(ids[qi][0]) === id) { qsh.getRange(qi + 2, 16).setValue("envoyée"); break; }
   }
   logEvent_(successes === (Number(sendEmail) + Number(sendWhatsApp)) ? "INFO" : "ALERTE", "devis.envoi", code,
-    "email=" + (results.email ? (results.email.ok ? "envoyé" : "échec") : "non sélectionné") + "; whatsapp=" + (results.whatsapp ? (results.whatsapp.ok ? "envoyé" : "échec") : "non sélectionné") + "; par=" + (who || ""));
+    "email=" + (results.email ? (results.email.ok ? "envoyé" : "échec") : "non sélectionné") + "; whatsapp=" + (results.whatsapp ? (results.whatsapp.ok ? "accepté par Meta" : "échec") : "non sélectionné") + "; par=" + (who || ""));
   return { ok: successes > 0, partial: successes > 0 && successes < (Number(sendEmail) + Number(sendWhatsApp)), results: results,
     message: successes > 0 ? "Envoi effectué sur au moins un canal." : "Aucun canal n'a pu envoyer le devis." };
 }
