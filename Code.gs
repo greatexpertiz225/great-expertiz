@@ -74,7 +74,7 @@ function showOwnerKey() {
   return k ? "ok" : "aucune clé";
 }
 
-var SHEET_ID = "1KdJDNHDj8jvvgb3Gk8rhBohcHf0eipOvRRFA8UpRlPk";   // ← identifiant de la COPIE de test du classeur (jamais la production)
+var SHEET_ID = "1k172VcvlwuLFL53JGZBTy5abEKigGa5etr6MzBJIgr8"; // ID de la copie de test GREAT EXPERTIZ, jamais le classeur officiel // ID obligatoire d’une copie de test, jamais le classeur officiel
 var ORDERS_SHEET_NAME = "Commandes";    // si l'onglet porte un autre nom, le 1er onglet est utilisé
 var NOTIFY_EMAIL = "greatexpertiz225@gmail.com";
 var TZ = "Africa/Abidjan";                 // fuseau de la Côte d'Ivoire (GMT, sans heure d'été)
@@ -267,8 +267,14 @@ function getMembersSheet_() {
   if (!sheet) {
     var prev = ss.getActiveSheet();
     sheet = ss.insertSheet("Membres");
-    sheet.appendRow(["Nom", "Clé", "Date d'ajout", "Statut"]);
+    sheet.appendRow(["Nom", "Clé", "Date d'ajout", "Statut", "Poste", "Profil d'accès", "Peut modifier statuts"]);
     if (prev) ss.setActiveSheet(prev);
+  } else {
+    // Ajout non destructif des colonnes de fonction et de profil sur les classeurs existants.
+    if (sheet.getMaxColumns() < 6) sheet.insertColumnsAfter(sheet.getMaxColumns(), 6 - sheet.getMaxColumns());
+    if (!sheet.getRange(1, 5).getValue()) sheet.getRange(1, 5).setValue("Poste");
+    if (!sheet.getRange(1, 6).getValue()) sheet.getRange(1, 6).setValue("Profil d'accès");
+    if (!sheet.getRange(1, 7).getValue()) sheet.getRange(1, 7).setValue("Peut modifier statuts");
   }
   return sheet;
 }
@@ -335,6 +341,18 @@ function revokeAdminSessions_() {
 }
 
 // Vérifie une clé brute OU un jeton de session d'administration (préfixe AS-).
+function normalizeAccessProfile_(value) {
+  var v = String(value || "").toLowerCase();
+  if (v === "manager" || v === "gérant" || v === "gerant" || v === "responsable") return "manager";
+  return "collaborator";
+}
+function memberAuth_(name, profile, position, canUpdateOrderStatus) {
+  var role = normalizeAccessProfile_(profile);
+  return { valid: true, isOwner: false, role: role, accessProfile: role, position: String(position || ""), name: String(name || ""), canUpdateOrderStatus: String(canUpdateOrderStatus || "").toLowerCase() === "true" };
+}
+function requireProfile_(auth, allowed) {
+  return !!(auth && auth.valid && (auth.isOwner || allowed.indexOf(normalizeAccessProfile_(auth.role || auth.accessProfile)) !== -1));
+}
 function checkAuth_(key) {
   if (!key) return { valid: false };
   key = String(key);
@@ -343,7 +361,7 @@ function checkAuth_(key) {
   if (ownerKey && key === ownerKey) return { valid: true, isOwner: true, name: "Propriétaire" };
   var data = getMembersSheet_().getDataRange().getValues();
   for (var i = 1; i < data.length; i++) {
-    if (data[i][1] === key && data[i][3] === "Actif") return { valid: true, isOwner: false, name: data[i][0] };
+    if (data[i][1] === key && data[i][3] === "Actif") return memberAuth_(data[i][0], data[i][5], data[i][4], data[i][6]);
   }
   return { valid: false };
 }
@@ -359,7 +377,7 @@ function checkAdminSession_(token) {
     }
     var m = getMembersSheet_().getDataRange().getValues();
     for (var j = 1; j < m.length; j++) {
-      if (m[j][3] === "Actif" && sha256_(m[j][1]) === d[i][3]) return { valid: true, isOwner: false, name: m[j][0] };
+      if (m[j][3] === "Actif" && sha256_(m[j][1]) === d[i][3]) return memberAuth_(m[j][0], m[j][5], m[j][4], m[j][6]);
     }
     return { valid: false, error: "compte désactivé" };
   }
@@ -373,7 +391,7 @@ function adminLogin_(key) {
   if (!auth.valid || String(key).indexOf("AS-") === 0) return { ok: false, error: "clé incorrecte ou compte désactivé" };
   var token = "AS-" + Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
   var now = new Date(), exp = new Date(now.getTime() + ADMIN_SESSION_DAYS * 24 * 60 * 60 * 1000);
-  getAdminSessionsSheet_().appendRow([token, auth.name, auth.isOwner ? "owner" : "member", sha256_(key), now, exp]);
+  getAdminSessionsSheet_().appendRow([token, auth.name, auth.isOwner ? "owner" : normalizeAccessProfile_(auth.role), sha256_(key), now, exp]);
   purgeAdminSessions_();
   return { ok: true, token: token, auth: auth, expires: exp.getTime() };
 }
@@ -808,26 +826,31 @@ function handleAdmin_(p) {
   if (!auth.valid) return { ok: false, error: "unauthorized" };
 
   // Contrôle des droits côté serveur : masquer les boutons HTML ne protège pas l'API.
-  // Les données personnelles des clients et les conversations sont réservées au propriétaire.
-  var ownerOnlyActions = ["adminListClients", "adminToggleClient", "adminListMessages",
-    "adminReplyMessage", "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus",
-    "addMember", "toggleMember", "deleteForever"];
-  if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) {
-    return { ok: false, error: "réservé au propriétaire" };
-  }
+  // Les données clients, conversations et changements de statut opérationnel sont réservés au propriétaire et au gérant.
+  var ownerOnlyActions = ["addMember", "toggleMember", "deleteForever", "adminListMembersSafe",
+    "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory",
+    "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+  if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
+  var managerActions = ["adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage",
+    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus", "adminSendQuote"];
+  if (managerActions.indexOf(p.action) !== -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
 
   // V3 : nouvelles actions (chacune contrôle ses droits côté serveur)
   var v3 = handleAdminV3_(p, auth);
   if (v3) return v3;
 
   if (p.action === "updateStatus") {
+    if (!auth.isOwner && auth.canUpdateOrderStatus !== true) return { ok: false, error: "autorisation de changement de statut requise" };
     if (STATUSES.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
     var sheet = getOrdersSheet_();
     var f = findRowByCode_(sheet, p.code);
     if (!f) return { ok: false, error: "commande introuvable" };
+    var oldStatus = String(f.row[14] || "Reçue");
+    var changedAt = nowIso_();
     sheet.getRange(f.index + 1, 15).setValue(p.status);
     if (p.status === "Livrée") sheet.getRange(f.index + 1, 18).setValue("true");
-    sheet.getRange(f.index + 1, 20).setValue(nowIso_());
+    sheet.getRange(f.index + 1, 20).setValue(changedAt);
+    logEvent_("INFO", "commande.statut", clean_(p.code, 40), oldStatus + " -> " + p.status + " ; par " + (auth.name || "?"));
     return { ok: true };
   }
 
@@ -903,6 +926,27 @@ function handleAdmin_(p) {
     return { ok: true, count: amn };
   }
 
+  // Gestion des candidatures : propriétaire uniquement.
+  if (p.action === "listCandidates") {
+    if (!requireProfile_(auth, ["manager"])) return { error: "unauthorized" };
+    var cs = getCandidatesSheet_(), cv = cs.getDataRange().getValues(), out = [];
+    for (var ci = 1; ci < cv.length; ci++) {
+      if (!cv[ci][0]) continue;
+      out.push({ reference: String(cv[ci][0]), date: cv[ci][1] instanceof Date ? Utilities.formatDate(cv[ci][1], TZ, "yyyy-MM-dd HH:mm") : String(cv[ci][1] || ""), profil: String(cv[ci][2] || ""), nom: String(cv[ci][3] || ""), telephone: phone_(cv[ci][4]), email: String(cv[ci][5] || ""), localisation: String(cv[ci][6] || ""), vehicule: String(cv[ci][7] || ""), capacite: String(cv[ci][8] || ""), permis: String(cv[ci][9] || ""), disponibilite: String(cv[ci][10] || ""), experience: String(cv[ci][11] || ""), message: String(cv[ci][12] || ""), statut: String(cv[ci][13] || "À étudier") });
+    }
+    return { ok: true, candidates: out };
+  }
+  if (p.action === "updateCandidateStatus") {
+    if (!requireProfile_(auth, ["manager"])) return { ok: false, error: "unauthorized" };
+    var statusAllowed = ["À étudier", "Contacté", "Accepté", "Refusé"];
+    if (statusAllowed.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
+    var candidateSheet = getCandidatesSheet_(), candidateRows = candidateSheet.getDataRange().getValues();
+    for (var cj = 1; cj < candidateRows.length; cj++) {
+      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); return { ok: true }; }
+    }
+    return { ok: false, error: "candidature introuvable" };
+  }
+
   if (!auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
 
   // Suppression définitive : propriétaire uniquement, et seulement depuis la corbeille
@@ -919,8 +963,10 @@ function handleAdmin_(p) {
     var name = clean_(p.name, 80);
     if (!name) return { ok: false, error: "nom manquant" };
     var newKey = generateKey_();
-    getMembersSheet_().appendRow([name, newKey, new Date(), "Actif"]);
-    return { ok: true, name: name, key: newKey };
+    var position = clean_(p.position, 80), profile = normalizeAccessProfile_(p.accessProfile);
+    if (!position) return { ok: false, error: "poste manquant" };
+    getMembersSheet_().appendRow([name, newKey, new Date(), "Actif", position, profile, String(p.canUpdateOrderStatus) === "true" ? "true" : "false"]);
+    return { ok: true, name: name, position: position, accessProfile: profile, canUpdateOrderStatus: String(p.canUpdateOrderStatus) === "true", key: newKey };
   }
 
   if (p.action === "toggleMember") {
@@ -930,26 +976,6 @@ function handleAdmin_(p) {
       if (md[j][1] === p.targetKey) { ms.getRange(j + 1, 4).setValue(p.newStatus); return { ok: true }; }
     }
     return { ok: false, error: "membre introuvable" };
-  }
-  // Gestion des candidatures : propriétaire uniquement.
-  if (p.action === "listCandidates") {
-    if (!auth.isOwner) return { error: "unauthorized" };
-    var cs = getCandidatesSheet_(), cv = cs.getDataRange().getValues(), out = [];
-    for (var ci = 1; ci < cv.length; ci++) {
-      if (!cv[ci][0]) continue;
-      out.push({ reference: String(cv[ci][0]), date: cv[ci][1] instanceof Date ? Utilities.formatDate(cv[ci][1], TZ, "yyyy-MM-dd HH:mm") : String(cv[ci][1] || ""), profil: String(cv[ci][2] || ""), nom: String(cv[ci][3] || ""), telephone: phone_(cv[ci][4]), email: String(cv[ci][5] || ""), localisation: String(cv[ci][6] || ""), vehicule: String(cv[ci][7] || ""), capacite: String(cv[ci][8] || ""), permis: String(cv[ci][9] || ""), disponibilite: String(cv[ci][10] || ""), experience: String(cv[ci][11] || ""), message: String(cv[ci][12] || ""), statut: String(cv[ci][13] || "À étudier") });
-    }
-    return { ok: true, candidates: out };
-  }
-  if (p.action === "updateCandidateStatus") {
-    if (!auth.isOwner) return { ok: false, error: "unauthorized" };
-    var statusAllowed = ["À étudier", "Contacté", "Accepté", "Refusé"];
-    if (statusAllowed.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
-    var candidateSheet = getCandidatesSheet_(), candidateRows = candidateSheet.getDataRange().getValues();
-    for (var cj = 1; cj < candidateRows.length; cj++) {
-      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); return { ok: true }; }
-    }
-    return { ok: false, error: "candidature introuvable" };
   }
   return { ok: false, error: "action inconnue" };
 }
@@ -1001,7 +1027,7 @@ function doGet(e) {
     var md = getMembersSheet_().getDataRange().getValues(), members = [];
     for (var j = 1; j < md.length; j++) {
       if (!md[j][0]) continue;
-      members.push({ nom: md[j][0], cle: md[j][1], date: md[j][2], statut: md[j][3] });
+      members.push({ nom: md[j][0], date: md[j][2], statut: md[j][3], poste: md[j][4] || "À définir", role: normalizeAccessProfile_(md[j][5]) });
     }
     return outputJson_(members, p.callback);
   }
@@ -1037,7 +1063,7 @@ function doGet(e) {
 
   if (V3_ADMIN_ACTIONS.concat(["updateStatus", "addMember", "toggleMember", "markRead", "setFolder", "restore", "deleteForever", "listCandidates", "updateCandidateStatus", "adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage", "adminMarkMessagesRead"]).indexOf(p.action) > -1) {
     var adminResult = handleAdmin_(p);
-    if (p.action === "listCandidates") return outputJson_(adminResult && adminResult.candidates ? adminResult.candidates : { error: (adminResult && adminResult.error) || "unauthorized" }, p.callback);
+    if (p.action === "listCandidates") return outputJson_(adminResult && adminResult.ok ? { ok: true, candidates: adminResult.candidates || [] } : { ok: false, error: (adminResult && adminResult.error) || "unauthorized", candidates: [] }, p.callback);
     return outputJson_(adminResult, p.callback);
   }
 
@@ -1066,7 +1092,7 @@ function doGet(e) {
 // =====================================================================
 // ---- Sécurité de la copie de test ----
 var MODE_TEST = true;                                   // true = copie de test (garde-fous actifs)
-var PROD_SHEET_ID = ""; // aucun identifiant de production dans le dépôt ou le backend de test
+var PROD_SHEET_ID = "1KdJDNHDj8jvvgb3Gk8rhBohcHf0eipOvRRFA8UpRlPk"; // ID du classeur officiel : interdit au mode test
 var LEGACY_DIRECT_ORDER_POST = false;                   // false = plus aucune commande sans code OTP validé
 
 // ---- Onglets ----
@@ -1513,7 +1539,7 @@ var OTP_PROVIDERS = {
     id: "whatsapp_meta", label: "WhatsApp Business (Meta Cloud API)",
     isConfigured: function () { return !!(prop_("GE_WA_TOKEN") && prop_("GE_WA_PHONE_NUMBER_ID") && prop_("GE_WA_TEMPLATE_NAME")); },
     send: function (ctx) {
-      var url = "https://graph.facebook.com/" + prop_("GE_WA_API_VERSION", "v21.0") + "/" + prop_("GE_WA_PHONE_NUMBER_ID") + "/messages";
+      var url = "https://graph.facebook.com/" + prop_("GE_WA_API_VERSION", "v27.0") + "/" + prop_("GE_WA_PHONE_NUMBER_ID") + "/messages";
       var payload = {
         messaging_product: "whatsapp", to: ctx.e164.replace("+", ""), type: "template",
         template: { name: prop_("GE_WA_TEMPLATE_NAME"), language: { code: prop_("GE_WA_TEMPLATE_LANG", "fr") }, components: [
@@ -2100,15 +2126,159 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
-var V3_ADMIN_ACTIONS = ["adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
-  "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
-var V3_OWNER_ONLY = ["adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+
+function quoteClientEmail_(row) {
+  var direct = String(row[5] || "").trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(direct)) return direct;
+  var notes = String(row[13] || ""), m = notes.match(/E-mail client\s*:\s*([^\s|]+)/i);
+  return m && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m[1]) ? m[1] : "";
+}
+
+function quotePdf_(order, quoteRow) {
+  var detail = parseJsonSafe_(quoteRow[12]) || {}, lines = detail.lines || [];
+  var moneyText = function (n) { return n == null ? "À déterminer" : Number(n).toLocaleString("fr-FR") + " FCFA"; };
+  var lineHtml = lines.map(function (line) {
+    return "<tr><td style='padding:9px;border-bottom:1px solid #e5edf3'>" + esc_(line.label || line.code || "") +
+      "</td><td style='padding:9px;text-align:right;border-bottom:1px solid #e5edf3'>" + moneyText(line.montant) + "</td></tr>";
+  }).join("");
+  var code = esc_(quoteRow[1]), total = moneyText(quoteRow[13]), client = esc_(order.row[3] || "Client");
+  var html = "<html><head><meta charset='utf-8'></head><body style='font-family:Arial,sans-serif;color:#18364b;padding:28px'>"
+    + "<div style='border-bottom:4px solid #42b7e8;padding-bottom:14px'><h1 style='color:#149bd1;margin:0'>GREAT EXPERTIZ</h1><p style='margin:4px 0;color:#60798a'>TRANSPORT. LOGISTIQUE. B2B</p></div>"
+    + "<h2>DEVIS</h2><p><b>Référence commande :</b> " + code + "<br><b>Client :</b> " + client + "<br><b>Date :</b> " + Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy") + "</p>"
+    + "<table style='width:100%;border-collapse:collapse;margin-top:20px'><thead><tr style='background:#eef7fb'><th style='padding:10px;text-align:left'>Désignation</th><th style='padding:10px;text-align:right'>Montant</th></tr></thead><tbody>"
+    + lineHtml + "</tbody></table><h2 style='text-align:right;color:#087eae;margin-top:24px'>TOTAL DU DEVIS : " + total + "</h2>"
+    + "<p style='font-size:12px;color:#60798a'>Ce devis est établi sur la base des informations disponibles. Les postes indiqués « à déterminer » restent à préciser avant validation définitive.</p>"
+    + "<p style='margin-top:36px'>GREAT EXPERTIZ — Abidjan, Côte d'Ivoire</p></body></html>";
+  return HtmlService.createHtmlOutput(html).getBlob().getAs(MimeType.PDF).setName("Devis-" + String(quoteRow[1]).replace(/[^A-Za-z0-9-]/g, "") + ".pdf");
+}
+
+function sendQuoteWhatsApp_(phone, pdf, order, quoteRow) {
+  var token = prop_("GE_WA_TOKEN"), phoneId = prop_("GE_WA_PHONE_NUMBER_ID");
+  var templateName = prop_("GE_WA_QUOTE_TEMPLATE_NAME", "ge_devis");
+  var lang = prop_("GE_WA_QUOTE_TEMPLATE_LANG", "fr");
+  if (!token || !phoneId || !templateName) return { ok: false, error: "API WhatsApp ou modèle de devis non configuré dans les propriétés du script." };
+  var number = String(phone || "").replace(/\D/g, "");
+  if (number.indexOf("225") === 0) number = number.substring(3);
+  if (!/^\d{10}$/.test(number)) return { ok: false, error: "Numéro WhatsApp client invalide ou absent." };
+  var version = prop_("GE_WA_API_VERSION", "v27.0");
+  var mediaResp = UrlFetchApp.fetch("https://graph.facebook.com/" + version + "/" + phoneId + "/media", {
+    method: "post", headers: { Authorization: "Bearer " + token },
+    payload: { messaging_product: "whatsapp", file: pdf }, muteHttpExceptions: true
+  });
+  var mediaStatus = mediaResp.getResponseCode(), mediaBody = parseJsonSafe_(mediaResp.getContentText());
+  var mediaId = mediaBody && mediaBody.id;
+  if (mediaStatus < 200 || mediaStatus >= 300 || !mediaId) return { ok: false, error: "Téléversement du devis refusé par WhatsApp (HTTP " + mediaStatus + ")." };
+  var total = Number(quoteRow[13] || 0).toLocaleString("fr-FR");
+  var payload = {
+    messaging_product: "whatsapp", to: number, type: "template",
+    template: { name: templateName, language: { code: lang }, components: [
+      { type: "header", parameters: [{ type: "document", document: { id: String(mediaId), filename: pdf.getName() } }] },
+      { type: "body", parameters: [
+        { type: "text", text: String(order.row[3] || "Client").substring(0, 80) },
+        { type: "text", text: String(quoteRow[1]) },
+        { type: "text", text: total }
+      ] }
+    ] }
+  };
+  var resp = UrlFetchApp.fetch("https://graph.facebook.com/" + version + "/" + phoneId + "/messages", {
+    method: "post", contentType: "application/json", headers: { Authorization: "Bearer " + token },
+    payload: JSON.stringify(payload), muteHttpExceptions: true
+  });
+  var status = resp.getResponseCode(), body = parseJsonSafe_(resp.getContentText()), messageId = body && body.messages && body.messages[0] && body.messages[0].id;
+  if (status >= 200 && status < 300 && messageId) return { ok: true, messageId: String(messageId) };
+  return { ok: false, error: "WhatsApp a refusé l'envoi (HTTP " + status + "). Vérifiez le modèle Meta et le numéro." };
+}
+
+function quoteSendPropertyKey_(id, channel) {
+  return "GE_QUOTE_SENT_" + channel.toUpperCase() + "_" + String(id).replace(/[^A-Za-z0-9_-]/g, "").substring(0, 60);
+}
+
+function sendQuote_(p, who) {
+  var id = clean_(p.id, 60), sendEmail = String(p.email) === "true", sendWhatsApp = String(p.whatsapp) === "true";
+  if (!id || (!sendEmail && !sendWhatsApp)) return { ok: false, error: "Sélectionnez au moins un canal d'envoi." };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, error: "Un envoi est déjà en cours. Patientez quelques secondes avant de réessayer." };
+  try {
+    var qsh = getAuxSheet_(QUOTES_SHEET, QUOTE_HEADERS), last = qsh.getLastRow(), quoteRow = null, ids = [];
+    if (last > 1) {
+      ids = qsh.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) { quoteRow = qsh.getRange(i + 2, 1, 1, QUOTE_HEADERS.length).getValues()[0]; break; }
+    }
+    if (!quoteRow) return { ok: false, error: "Devis introuvable." };
+    if (String(quoteRow[14]) !== "true") return { ok: false, error: "Ce devis est incomplet : complétez-le avant l'envoi." };
+    if (String(quoteRow[15]) === "refusée") return { ok: false, error: "Ce devis a été refusé et ne peut pas être envoyé à nouveau." };
+    var code = String(quoteRow[1] || ""), order = findRowByCode_(getOrdersSheet_(), code);
+    if (!order) return { ok: false, error: "Commande associée introuvable." };
+    var props = PropertiesService.getScriptProperties();
+    var emailKey = quoteSendPropertyKey_(id, "email"), waKey = quoteSendPropertyKey_(id, "whatsapp");
+    var emailAlreadySent = props.getProperty(emailKey) === "sent";
+    var waAlreadySent = props.getProperty(waKey) === "sent";
+    var pdf = quotePdf_(order, quoteRow), results = {}, successes = 0, attempts = 0;
+    if (sendEmail) {
+      if (emailAlreadySent) { results.email = { ok: true, alreadySent: true, message: "Déjà envoyé précédemment : aucun doublon." }; successes++; }
+      else {
+        attempts++;
+        var email = quoteClientEmail_(order.row);
+        if (!email) results.email = { ok: false, error: "Adresse e-mail du client absente." };
+        else {
+          try {
+            MailApp.sendEmail({ to: email, subject: "Votre devis GREAT EXPERTIZ — " + code,
+              body: "Bonjour " + String(order.row[3] || "Client") + ", veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.",
+              htmlBody: "<p>Bonjour " + esc_(order.row[3] || "Client") + ",</p><p>Veuillez trouver votre devis GREAT EXPERTIZ en pièce jointe.</p><p><b>Référence : " + esc_(code) + "</b></p><p>Nous restons à votre disposition.</p>",
+              attachments: [pdf] });
+            props.setProperty(emailKey, "sent");
+            results.email = { ok: true }; successes++;
+          } catch (mailErr) { results.email = { ok: false, error: "Échec de l'envoi e-mail : " + scrubForLog_(mailErr.message || "erreur") }; }
+        }
+      }
+    }
+    if (sendWhatsApp) {
+      if (waAlreadySent) { results.whatsapp = { ok: true, alreadySent: true, message: "Déjà accepté par Meta précédemment : aucun doublon." }; successes++; }
+      else {
+        attempts++;
+        var wa = sendQuoteWhatsApp_(order.row[4], pdf, order, quoteRow);
+        results.whatsapp = wa;
+        if (wa.ok) { props.setProperty(waKey, "sent"); successes++; }
+      }
+    }
+    if (successes > 0) {
+      for (var qi = 0; qi < ids.length; qi++) if (String(ids[qi][0]) === id) { qsh.getRange(qi + 2, 16).setValue("envoyée"); break; }
+    }
+    logEvent_(successes === (Number(sendEmail) + Number(sendWhatsApp)) ? "INFO" : "ALERTE", "devis.envoi", code,
+      "email=" + (results.email ? (results.email.ok ? (results.email.alreadySent ? "déjà envoyé" : "envoyé") : "échec") : "non sélectionné") + "; whatsapp=" + (results.whatsapp ? (results.whatsapp.ok ? (results.whatsapp.alreadySent ? "déjà accepté" : "accepté par Meta") : "échec") : "non sélectionné") + "; par=" + (who || ""));
+    return { ok: successes > 0, partial: successes > 0 && successes < (Number(sendEmail) + Number(sendWhatsApp)), results: results,
+      message: successes > 0 ? "Envoi effectué ou déjà confirmé sur au moins un canal." : "Aucun canal n'a pu envoyer le devis." };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+var V3_ADMIN_ACTIONS = ["adminListMembersSafe", "adminSetMemberPermission", "adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
+  "adminListQuotes", "adminUpdateQuoteStatus", "adminSendQuote", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+var V3_OWNER_ONLY = ["adminListMembersSafe", "adminSetMemberPermission", "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
+  if (["adminQuote", "adminListQuotes", "adminUpdateQuoteStatus", "adminSendQuote"].indexOf(p.action) > -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
   var who = auth.name || "";
   switch (p.action) {
+    case "adminListMembersSafe": {
+      var safeMembers = getMembersSheet_().getDataRange().getValues(), safeOut = [];
+      for (var smi = 1; smi < safeMembers.length; smi++) {
+        if (!safeMembers[smi][0]) continue;
+        safeOut.push({ row: smi + 1, nom: String(safeMembers[smi][0]), date: safeMembers[smi][2], statut: String(safeMembers[smi][3] || "Inactif"), poste: String(safeMembers[smi][4] || "À définir"), role: normalizeAccessProfile_(safeMembers[smi][5]), canUpdateOrderStatus: String(safeMembers[smi][6] || "").toLowerCase() === "true" });
+      }
+      return { ok: true, members: safeOut };
+    }
+    case "adminSetMemberPermission": {
+      var memberRow = Number(p.row), memberSheet = getMembersSheet_();
+      if (!Number.isInteger(memberRow) || memberRow < 2 || memberRow > memberSheet.getLastRow()) return { ok: false, error: "membre introuvable" };
+      var permission = String(p.enabled) === "true";
+      memberSheet.getRange(memberRow, 7).setValue(permission ? "true" : "false");
+      logEvent_("INFO", "membre.permission_statut", String(memberSheet.getRange(memberRow, 1).getValue()), permission ? "accordée par " + who : "retirée par " + who);
+      return { ok: true, enabled: permission };
+    }
     case "adminGetSettings": {      var map = getSettingsMap_(), list = [];
       SETTINGS_DEFAULTS.forEach(function (d) { list.push({ key: d[0], value: map[d[0]], description: d[2], modifiable: !!SETTING_VALIDATORS[d[0]] }); });
       return { ok: true, settings: list, providers: providersStatus_(),
@@ -2145,6 +2315,7 @@ function handleAdminV3_(p, auth) {
       return { ok: true, cotations: qr.filter(function (x) { return !want || String(x.v[1]) === want; }).map(function (x) {
         return { id: x.v[0], code: x.v[1], date: x.v[2], par: x.v[3], zone: x.v[4], categorie: x.v[5], totalPartiel: x.v[13], complete: String(x.v[14]) === "true", statut: x.v[15], detail: parseJsonSafe_(x.v[12]) }; }).reverse() };
     }
+    case "adminSendQuote": return sendQuote_(p, who);
     case "adminUpdateQuoteStatus": {
       var qid = clean_(p.id, 60), next = clean_(p.status, 20);
       var allowed = ["brouillon", "envoyée", "acceptée", "refusée"];
