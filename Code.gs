@@ -825,13 +825,13 @@ function handleAdmin_(p) {
   if (!auth.valid) return { ok: false, error: "unauthorized" };
 
   // Contrôle des droits côté serveur : masquer les boutons HTML ne protège pas l'API.
-  // Les données personnelles des clients et les conversations sont réservées au propriétaire.
+  // Les données clients, conversations et changements de statut opérationnel sont réservés au propriétaire et au gérant.
   var ownerOnlyActions = ["addMember", "toggleMember", "deleteForever", "adminListMembersSafe",
     "adminGetSettings", "adminListTarifs", "adminSetSetting", "adminSetTarif", "adminTarifsHistory",
     "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
   if (ownerOnlyActions.indexOf(p.action) !== -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var managerActions = ["adminListClients", "adminToggleClient", "adminListMessages", "adminReplyMessage",
-    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus"];
+    "adminMarkMessagesRead", "listCandidates", "updateCandidateStatus", "adminQuote", "adminUpdateQuoteStatus", "updateStatus"];
   if (managerActions.indexOf(p.action) !== -1 && !requireProfile_(auth, ["manager"])) return { ok: false, error: "droits insuffisants pour cette fonction" };
 
   // V3 : nouvelles actions (chacune contrôle ses droits côté serveur)
