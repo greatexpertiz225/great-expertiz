@@ -74,7 +74,7 @@ function showOwnerKey() {
   return k ? "ok" : "aucune clé";
 }
 
-var SHEET_ID = "1KdJDNHDj8jvvgb3Gk8rhBohcHf0eipOvRRFA8UpRlPk";   // ← identifiant de la COPIE de test du classeur (jamais la production)
+var SHEET_ID = "REMPLACER_PAR_ID_COPIE_DE_TEST"; // ID obligatoire d’une copie de test, jamais le classeur officiel
 var ORDERS_SHEET_NAME = "Commandes";    // si l'onglet porte un autre nom, le 1er onglet est utilisé
 var NOTIFY_EMAIL = "greatexpertiz225@gmail.com";
 var TZ = "Africa/Abidjan";                 // fuseau de la Côte d'Ivoire (GMT, sans heure d'été)
@@ -1092,7 +1092,7 @@ function doGet(e) {
 // =====================================================================
 // ---- Sécurité de la copie de test ----
 var MODE_TEST = true;                                   // true = copie de test (garde-fous actifs)
-var PROD_SHEET_ID = SHEET_ID; // classeur officiel GREAT EXPERTIZ : interdit au mode test
+var PROD_SHEET_ID = "1KdJDNHDj8jvvgb3Gk8rhBohcHf0eipOvRRFA8UpRlPk"; // ID du classeur officiel : interdit au mode test
 var LEGACY_DIRECT_ORDER_POST = false;                   // false = plus aucune commande sans code OTP validé
 
 // ---- Onglets ----
