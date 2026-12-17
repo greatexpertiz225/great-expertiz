@@ -921,6 +921,27 @@ function handleAdmin_(p) {
     return { ok: true, count: amn };
   }
 
+  // Gestion des candidatures : propriétaire uniquement.
+  if (p.action === "listCandidates") {
+    if (!requireProfile_(auth, ["manager"])) return { error: "unauthorized" };
+    var cs = getCandidatesSheet_(), cv = cs.getDataRange().getValues(), out = [];
+    for (var ci = 1; ci < cv.length; ci++) {
+      if (!cv[ci][0]) continue;
+      out.push({ reference: String(cv[ci][0]), date: cv[ci][1] instanceof Date ? Utilities.formatDate(cv[ci][1], TZ, "yyyy-MM-dd HH:mm") : String(cv[ci][1] || ""), profil: String(cv[ci][2] || ""), nom: String(cv[ci][3] || ""), telephone: phone_(cv[ci][4]), email: String(cv[ci][5] || ""), localisation: String(cv[ci][6] || ""), vehicule: String(cv[ci][7] || ""), capacite: String(cv[ci][8] || ""), permis: String(cv[ci][9] || ""), disponibilite: String(cv[ci][10] || ""), experience: String(cv[ci][11] || ""), message: String(cv[ci][12] || ""), statut: String(cv[ci][13] || "À étudier") });
+    }
+    return { ok: true, candidates: out };
+  }
+  if (p.action === "updateCandidateStatus") {
+    if (!requireProfile_(auth, ["manager"])) return { ok: false, error: "unauthorized" };
+    var statusAllowed = ["À étudier", "Contacté", "Accepté", "Refusé"];
+    if (statusAllowed.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
+    var candidateSheet = getCandidatesSheet_(), candidateRows = candidateSheet.getDataRange().getValues();
+    for (var cj = 1; cj < candidateRows.length; cj++) {
+      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); return { ok: true }; }
+    }
+    return { ok: false, error: "candidature introuvable" };
+  }
+
   if (!auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
 
   // Suppression définitive : propriétaire uniquement, et seulement depuis la corbeille
@@ -950,26 +971,6 @@ function handleAdmin_(p) {
       if (md[j][1] === p.targetKey) { ms.getRange(j + 1, 4).setValue(p.newStatus); return { ok: true }; }
     }
     return { ok: false, error: "membre introuvable" };
-  }
-  // Gestion des candidatures : propriétaire uniquement.
-  if (p.action === "listCandidates") {
-    if (!requireProfile_(auth, ["manager"])) return { error: "unauthorized" };
-    var cs = getCandidatesSheet_(), cv = cs.getDataRange().getValues(), out = [];
-    for (var ci = 1; ci < cv.length; ci++) {
-      if (!cv[ci][0]) continue;
-      out.push({ reference: String(cv[ci][0]), date: cv[ci][1] instanceof Date ? Utilities.formatDate(cv[ci][1], TZ, "yyyy-MM-dd HH:mm") : String(cv[ci][1] || ""), profil: String(cv[ci][2] || ""), nom: String(cv[ci][3] || ""), telephone: phone_(cv[ci][4]), email: String(cv[ci][5] || ""), localisation: String(cv[ci][6] || ""), vehicule: String(cv[ci][7] || ""), capacite: String(cv[ci][8] || ""), permis: String(cv[ci][9] || ""), disponibilite: String(cv[ci][10] || ""), experience: String(cv[ci][11] || ""), message: String(cv[ci][12] || ""), statut: String(cv[ci][13] || "À étudier") });
-    }
-    return { ok: true, candidates: out };
-  }
-  if (p.action === "updateCandidateStatus") {
-    if (!requireProfile_(auth, ["manager"])) return { ok: false, error: "unauthorized" };
-    var statusAllowed = ["À étudier", "Contacté", "Accepté", "Refusé"];
-    if (statusAllowed.indexOf(p.status) === -1) return { ok: false, error: "statut invalide" };
-    var candidateSheet = getCandidatesSheet_(), candidateRows = candidateSheet.getDataRange().getValues();
-    for (var cj = 1; cj < candidateRows.length; cj++) {
-      if (String(candidateRows[cj][0]) === String(p.reference)) { candidateSheet.getRange(cj + 1, 14).setValue(p.status); return { ok: true }; }
-    }
-    return { ok: false, error: "candidature introuvable" };
   }
   return { ok: false, error: "action inconnue" };
 }
