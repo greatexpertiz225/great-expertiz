@@ -285,7 +285,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
   <p>Accès réservé — entrez votre clé d'accès.</p>
   <label for="gateKey">Clé d'accès</label>
   <input type="password" id="gateKey" placeholder="Ex. GE2026-... ou GE-XXXXXXXX">
-  <button type="button" id="gateBtn">Accéder à la plateforme</button>
+  <button type="button" id="gateBtn" onclick="GE_GATE.login()">Accéder à la plateforme</button>
   <p class="gate-error" id="gateError">Clé incorrecte ou compte désactivé.</p>
 </div>
 
@@ -471,6 +471,71 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
 <script src="config.js"></script>
 <script src="./catalogue-admin.js"></script>
 <script>
+/* Contrôle de connexion autonome : indépendant du grand script de l'administration. */
+window.GE_GATE = (function(){
+  var pending = false;
+  function message(txt){
+    var el = document.getElementById('gateError');
+    if(!el) return;
+    el.textContent = txt;
+    el.classList.add('show');
+  }
+  function reset(){
+    var b = document.getElementById('gateBtn');
+    if(b){ b.textContent = 'Accéder à la plateforme'; b.disabled = false; }
+    pending = false;
+  }
+  function login(){
+    if(pending) return;
+    var input = document.getElementById('gateKey');
+    var btn = document.getElementById('gateBtn');
+    var err = document.getElementById('gateError');
+    if(err){ err.textContent=''; err.classList.remove('show'); }
+    var key = input ? input.value.trim() : '';
+    if(!key){ message('Veuillez saisir votre clé propriétaire ou votre clé membre.'); if(input) input.focus(); return; }
+    var base = window.GE_SCRIPT_URL || '';
+    if(!base){ message('Adresse du serveur absente. Vérifiez config.js.'); return; }
+    pending = true;
+    if(btn){ btn.disabled=true; btn.textContent='Vérification…'; }
+    var callbackName = 'geGateCallback_' + Date.now() + '_' + Math.floor(Math.random()*100000);
+    var script = document.createElement('script');
+    var finished = false;
+    var timer = setTimeout(function(){ finish(null, 'Le serveur ne répond pas. Vérifiez la connexion puis réessayez.'); }, 15000);
+    function cleanup(){
+      clearTimeout(timer);
+      try{ delete window[callbackName]; }catch(e){ window[callbackName]=undefined; }
+      if(script.parentNode) script.parentNode.removeChild(script);
+    }
+    function finish(data, errorText){
+      if(finished) return;
+      finished = true; cleanup();
+      if(errorText){ reset(); message(errorText); return; }
+      if(!data || !data.ok || !data.token){
+        reset(); message(data && data.error ? data.error : 'Clé incorrecte ou compte désactivé.'); return;
+      }
+      try{ sessionStorage.setItem('ge_admin_session', data.token); }catch(e){}
+      if(typeof window.openWithSession === 'function'){
+        window.openWithSession(data.token, function(){ reset(); message('Connexion refusée lors du chargement des commandes.'); });
+      }else{
+        reset();
+        message('Clé validée, mais le tableau de gestion ne s’est pas chargé. Rechargez la page.');
+      }
+    }
+    window[callbackName] = function(data){ finish(data, null); };
+    script.onerror = function(){ finish(null, 'Impossible de joindre le serveur. Vérifiez votre connexion.'); };
+    script.src = base + (base.indexOf('?')===-1 ? '?' : '&') +
+      'action=adminLogin&key=' + encodeURIComponent(key) +
+      '&callback=' + encodeURIComponent(callbackName) + '&_=' + Date.now();
+    document.head.appendChild(script);
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var input=document.getElementById('gateKey');
+    if(input) input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); login(); } });
+  });
+  return {login:login};
+})();
+</script>
+<script>
   var SCRIPT_URL = window.GE_SCRIPT_URL || '';
   var KEY_STORAGE = 'ge_admin_session';
   // Nettoyage de l'ancien stockage : la clé permanente ne doit plus rester dans sessionStorage.
@@ -561,8 +626,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
       showGateError('Erreur lors de la connexion. Rechargez la page puis réessayez.');
     }
   }
-  document.getElementById('gateBtn').addEventListener('click', checkKey);
-  document.getElementById('gateKey').addEventListener('keydown', function(e){ if(e.key==='Enter') checkKey(); });
+  // Le contrôle de connexion autonome GE_GATE gère le bouton et la touche Entrée.
 
   function showApp(){
     document.getElementById('gate').style.display = 'none';
