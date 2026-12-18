@@ -474,7 +474,7 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
   var SCRIPT_URL = window.GE_SCRIPT_URL || '';
   var KEY_STORAGE = 'ge_admin_session';
   // Nettoyage de l'ancien stockage : la clé permanente ne doit plus rester dans sessionStorage.
-  sessionStorage.removeItem('ge_admin_key');
+  try { sessionStorage.removeItem('ge_admin_key'); } catch(storageError) { /* stockage indisponible : l'écran de connexion doit rester utilisable */ }
   var currentAuth = null, allOrders = [], currentTab = 'inbox', selected = {}, currentFilter = 'Toutes', searchQuery = '';
   var openCodes = {};
 
