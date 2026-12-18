@@ -513,7 +513,7 @@ window.GE_GATE = (function(){
       if(!data || !data.ok || !data.token){
         reset(); message(data && data.error ? data.error : 'Clé incorrecte ou compte désactivé.'); return;
       }
-      try{ sessionStorage.setItem('ge_admin_session', data.token); }catch(e){}
+      try{ localStorage.setItem('ge_admin_session', data.token); }catch(e){}
       if(typeof window.openWithSession === 'function'){
         window.openWithSession(data.token, function(){ reset(); message('Connexion refusée lors du chargement des commandes.'); });
       }else{
@@ -538,8 +538,8 @@ window.GE_GATE = (function(){
 <script>
   var SCRIPT_URL = window.GE_SCRIPT_URL || '';
   var KEY_STORAGE = 'ge_admin_session';
-  // Nettoyage de l'ancien stockage : la clé permanente ne doit plus rester dans sessionStorage.
-  try { sessionStorage.removeItem('ge_admin_key'); } catch(storageError) { /* stockage indisponible : l'écran de connexion doit rester utilisable */ }
+  // Nettoyage de l'ancien stockage : la clé permanente ne doit plus rester dans localStorage.
+  try { localStorage.removeItem('ge_admin_key'); } catch(storageError) { /* stockage indisponible : l'écran de connexion doit rester utilisable */ }
   var currentAuth = null, allOrders = [], currentTab = 'inbox', selected = {}, currentFilter = 'Toutes', searchQuery = '';
   var openCodes = {};
 
@@ -560,12 +560,12 @@ window.GE_GATE = (function(){
     document.body.appendChild(script);
     setTimeout(function(){ if(window[cbName]){ delete window[cbName]; callback(undefined); } }, 12000);
   }
-  function getKey(){ return sessionStorage.getItem(KEY_STORAGE); }
+  function getKey(){ return localStorage.getItem(KEY_STORAGE); }
 
   function openWithSession(token, onFailure){
     jsonpRequest({ action:'list', key:token }, function(data){
       if(!data || !data.auth || !data.auth.valid){
-        sessionStorage.removeItem(KEY_STORAGE);
+        localStorage.removeItem(KEY_STORAGE);
         if(onFailure) onFailure(data);
         return;
       }
@@ -574,6 +574,7 @@ window.GE_GATE = (function(){
       showApp();
     });
   }
+  window.openWithSession = openWithSession;
 
   var gateLoginPending = false;
   function showGateError(message){
@@ -615,7 +616,7 @@ window.GE_GATE = (function(){
           return;
         }
         input.value = '';
-        sessionStorage.setItem(KEY_STORAGE, login.token);
+        localStorage.setItem(KEY_STORAGE, login.token);
         openWithSession(login.token, function(data){
           resetGateButton();
           showGateError(data ? 'Session refusée. Reconnectez-vous.' : 'Le serveur ne répond pas. Réessayez.');
@@ -645,7 +646,7 @@ window.GE_GATE = (function(){
   }
   function logout(){
     var token = getKey();
-    sessionStorage.removeItem(KEY_STORAGE);
+    localStorage.removeItem(KEY_STORAGE);
     if(token) jsonpRequest({ action:'adminLogout', token:token }, function(){ location.reload(); });
     else location.reload();
   }
