@@ -510,27 +510,56 @@ table{border-collapse:separate!important;border-spacing:0!important}thead th{bac
     });
   }
 
-  function checkKey(){
-    var key = document.getElementById('gateKey').value.trim();
-    if(!key) return;
+  var gateLoginPending = false;
+  function showGateError(message){
+    var error = document.getElementById('gateError');
+    error.textContent = message;
+    error.classList.add('show');
+  }
+  function resetGateButton(){
     var btn = document.getElementById('gateBtn');
-    btn.textContent = 'Vérification…'; btn.disabled = true;
-    jsonpRequest({ action:'adminLogin', key:key }, function(login){
-      if(!login || !login.ok || !login.token){
-        btn.textContent = 'Accéder à la plateforme'; btn.disabled = false;
-        document.getElementById('gateError').textContent = login ? 'Clé incorrecte ou compte désactivé.' : 'Connexion impossible. Vérifiez le réseau puis réessayez.';
-        document.getElementById('gateError').classList.add('show');
-        return;
-      }
-      // Seul le jeton temporaire est conservé dans le navigateur.
-      document.getElementById('gateKey').value = '';
-      sessionStorage.setItem(KEY_STORAGE, login.token);
-      openWithSession(login.token, function(data){
-        btn.textContent = 'Accéder à la plateforme'; btn.disabled = false;
-        document.getElementById('gateError').textContent = data ? 'Session refusée. Reconnectez-vous.' : 'Connexion impossible. Vérifiez le réseau puis réessayez.';
-        document.getElementById('gateError').classList.add('show');
+    btn.textContent = 'Accéder à la plateforme';
+    btn.disabled = false;
+    gateLoginPending = false;
+  }
+  function checkKey(){
+    if(gateLoginPending) return;
+    var input = document.getElementById('gateKey');
+    var key = input.value.trim();
+    var btn = document.getElementById('gateBtn');
+    var error = document.getElementById('gateError');
+    error.textContent = '';
+    error.classList.remove('show');
+    if(!key){
+      showGateError('Veuillez saisir votre clé propriétaire ou votre clé membre.');
+      input.focus();
+      return;
+    }
+    if(!SCRIPT_URL){
+      showGateError('Adresse du serveur absente. Vérifiez le fichier config.js.');
+      return;
+    }
+    gateLoginPending = true;
+    btn.textContent = 'Vérification…';
+    btn.disabled = true;
+    try {
+      jsonpRequest({ action:'adminLogin', key:key }, function(login){
+        if(!login || !login.ok || !login.token){
+          resetGateButton();
+          showGateError(login ? (login.error || 'Clé incorrecte ou compte désactivé.') : 'Aucune réponse du serveur. Vérifiez votre connexion puis réessayez.');
+          return;
+        }
+        input.value = '';
+        sessionStorage.setItem(KEY_STORAGE, login.token);
+        openWithSession(login.token, function(data){
+          resetGateButton();
+          showGateError(data ? 'Session refusée. Reconnectez-vous.' : 'Le serveur ne répond pas. Réessayez.');
+        });
       });
-    });
+    } catch(err) {
+      resetGateButton();
+      showGateError('Erreur lors de la connexion. Rechargez la page puis réessayez.');
+    }
   }
   document.getElementById('gateBtn').addEventListener('click', checkKey);
   document.getElementById('gateKey').addEventListener('keydown', function(e){ if(e.key==='Enter') checkKey(); });
