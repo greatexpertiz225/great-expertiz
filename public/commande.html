@@ -1218,6 +1218,8 @@ function setPoint(which,coords,reverse,zoom){
 }
 
 function clearPoint(which){
+ /* Invalide tout calcul en cours afin qu'une ancienne distance ne puisse pas être réutilisée. */
+ geRouteRequest++;stopGeocodeToken++;
  if(which==='start'){
   startCoords=null;
   if(map&&startMarker){map.removeLayer(startMarker);startMarker=null}
@@ -1599,7 +1601,19 @@ let timerHandle=null;
 async function requestCodeFlow(){
  if(busy)return;
  if(!formOk())return;
+ if(!startCoords||!endCoords){
+  showStep(1);showStatus('Le départ et l’arrivée doivent être positionnés sur la carte avant l’envoi.','err');return;
+ }
  $('status').style.display='none';setBusy(true);
+ /* Ne jamais transmettre une commande avec une distance vide ou une ancienne distance. */
+ if(distanceKm===null||routeDurationMinutes===null){
+  $('routeStatus').textContent='Nouvelle tentative de calcul de la distance routière…';
+  await calculateRoute();
+ }
+ if(distanceKm===null||routeDurationMinutes===null){
+  setBusy(false);showStep(1);
+  showStatus('La distance routière n’a pas pu être calculée. Votre commande n’a pas été envoyée. Vérifiez les lieux puis appuyez sur « Voir le trajet » pour réessayer.','err');return;
+ }
  const d=await callServer(Object.assign({action:'submitOrder'},getPayload()));
  if(d.ok){finishSubmit(d);return}
  setBusy(false);
