@@ -896,6 +896,19 @@ html,body{overflow:hidden!important}
 .step-tip.final{border-left-color:#c83d36;background:#fff7f6;color:#b3342d}
 .step-tip.final strong{color:#b3342d}
 
+/* Conseils toujours visibles dans la séquence active, même sur petit écran */
+#orderForm .step-tip{
+ display:block!important;position:sticky;bottom:0;z-index:12;
+ width:100%;margin:10px 0 0;padding:8px 10px;
+ background:#f2f9fc;border:1px solid #d7eaf3;border-left:3px solid #27a9e1;
+ border-radius:8px;box-shadow:0 -5px 14px rgba(15,58,87,.06);
+ font-size:11.5px;line-height:1.35;color:#41596b
+}
+#orderForm .step-tip.final{background:#fff4f2;border-color:#f2d1cc;border-left-color:#c83d36;color:#a92f29}
+#orderForm .step-tip strong{color:#0b6a99}
+#orderForm .step-tip.final strong{color:#a92f29}
+#routeStage .step-tip{display:block!important;margin:10px 0;padding:8px 10px}
+
 </style>
 <script src="config.js"></script>
 </head>
