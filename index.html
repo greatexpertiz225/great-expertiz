@@ -347,9 +347,10 @@ window.addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(road
 /* ================= Flotte : véhicules et prestations ================= */
 const PRES=['Déménagement','Transport de marchandises','Transport de matériel et équipements','Transport frigorifique','Transport exceptionnel et charges lourdes','Autres transports et prestations'];
 const VEH=[
- {k:'Fourgonnette',l:'Fourgonnette',d:'Courses rapides, petits volumes, livraisons de proximité.',img:'images/flotte-01.jpg',emo:'🚐',f:[1,2]},
- {k:'Pick-up',l:'Pick-up',d:'Petites charges et missions urgentes.',img:'https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&fm=jpg&q=85&w=1600',emo:'🛻',f:[1]},
- {k:'Camionnette',l:'Camionnette / fourgon',d:'Transport urbain, déménagement, équipements professionnels.',img:'images/flotte-03.jpg',emo:'🚚',f:[0,1,2]},
+ {k:'Pick-up',l:'Pick-up',d:'Petites charges et missions urgentes.',img:'https://images.unsplash.com/photo-1745603386392-3e84000b40a2?auto=format&fit=crop&fm=jpg&q=85&w=1600',emo:'🛻',f:[1]},
+ {k:'Fourgonnette',l:'Fourgonnette',d:'Petit utilitaire fermé pour les courses rapides, petits volumes et livraisons de proximité.',img:'https://bluesky.cdn.imgeng.in/cogstock-images/at-a298741921494cddaf6b0ac7b9b2f0bf.jpg?imgeng=%2Fw_1200%2F',emo:'🚐',f:[1,2]},
+ {k:'Camionnette',l:'Camionnette',d:'Utilitaire de livraison avec caisse de chargement, pour le transport urbain et les équipements.',img:'https://images.unsplash.com/photo-1750142133532-51de1dd9f1a2?auto=format&fit=crop&fm=jpg&q=85&w=1600',emo:'🚚',f:[0,1,2]},
+ {k:'Fourgon',l:'Fourgon',d:'Grand utilitaire fermé pour les déménagements et le transport de marchandises.',img:'https://images.unsplash.com/photo-1535655685871-dc8158ff167e?auto=format&fit=crop&fm=jpg&q=85&w=1600',emo:'🚐',f:[0,1,2]},
  {k:'Camion / poids lourd',l:'Camion porteur',d:'Distribution, transferts et chargements importants.',img:'images/flotte-05.jpg',emo:'🚛',f:[0,1,2]},
  {k:'Frigorifique',l:'Camion frigorifique',d:'Marchandises à température contrôlée.',img:'images/frigorifique.jpg',emo:'❄️',f:[3]},
  {k:'Semi-remorque',l:'Semi-remorque',d:'Palettes, matériaux et gros volumes.',img:'images/flotte-06.jpg',emo:'🚛',f:[1,2]},
