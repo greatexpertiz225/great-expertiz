@@ -1574,9 +1574,8 @@ function renderReceiptRouteMap(){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
-const GE_SPLASH_CYCLE_MS=3200;let geSplashCycleStarted=0;
-function showGESplash(){const splash=$('geSplash');if(!splash)return;const first=splash.querySelector('.splash-g'),second=splash.querySelector('.splash-e');splash.classList.remove('hide');splash.classList.add('show');function write(el,word){if(!el)return;el.textContent='';for(let i=0;i<word.length;i++){const ch=document.createElement('b');ch.textContent=word.charAt(i);ch.style.animationDelay=(i*45)+'ms';el.appendChild(ch)}}write(first,'GREAT');write(second,'EXPERTIZ');geSplashCycleStarted=Date.now()}
-function waitForGESplashCycle(){const elapsed=Date.now()-geSplashCycleStarted;const remaining=GE_SPLASH_CYCLE_MS-(elapsed%GE_SPLASH_CYCLE_MS);return new Promise(resolve=>setTimeout(resolve,remaining))}
+
+function showGESplash(){const splash=$('geSplash');if(!splash)return;const first=splash.querySelector('.splash-g'),second=splash.querySelector('.splash-e');splash.classList.remove('hide');splash.classList.add('show');function write(el,word){if(!el)return;el.textContent='';for(let i=0;i<word.length;i++){const ch=document.createElement('b');ch.textContent=word.charAt(i);ch.style.animationDelay=(i*45)+'ms';el.appendChild(ch)}}write(first,'GREAT');write(second,'EXPERTIZ');}
 function hideGESplash(delay){const splash=$('geSplash');if(!splash)return;setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},delay||0)}
 showGESplash(); // Anime aussi le chargement initial, au même rythme que la page d'accueil.
 
@@ -1606,14 +1605,13 @@ async function requestCodeFlow(){
  setBusy(false);
  showStatus(d.message||"Votre demande n’a pas pu être enregistrée. Réessayez.",'err');
 }
-async function finishSubmit(d){
+function finishSubmit(d){
  requestCode=d.code;if(timerHandle){clearInterval(timerHandle);timerHandle=null}
  const p=getPayload(),rows=[['Date et heure',new Date().toLocaleString('fr-FR')],['Client',p.nom+' · '+p.telephone],['Prestation',p.prestation],['Date souhaitée',p.dateSouhaitee||'À convenir'],['Destinataire',[p.nomDestinataire,p.telephoneDestinataire].filter(Boolean).join(' · ')||'Client'],['Enlèvement',p.enlevement],['Livraison',p.livraison],['Objets ou marchandises',p.detail],['Étage enlèvement',p.etageEnlevement+' · Ascenseur : '+p.ascenseurEnlevement],['Étage livraison',p.etageLivraison+' · Ascenseur : '+p.ascenseurLivraison],['Manutentionnaires',p.manutentionnaires==='0'?'Non':'Oui · '+p.manutentionnaires+' personne(s)'],];
  $('receiptText').textContent=requestCode;$('confirmMsg').textContent=d.message||'Un conseiller du service client vous contactera pour la suite. Veuillez conserver votre numéro de commande, il vous sera demandé pour le suivi de votre dossier.';
  renderReceiptRoute(p);
  const dl=$('rdl');dl.innerHTML='';rows.forEach(r=>{const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=r[1];dl.appendChild(t);dl.appendChild(v)});
  $('trackLink').href='./index.html?code='+encodeURIComponent(requestCode)+'#suivi';
- await waitForGESplashCycle();
  $('receipt').style.display='block';$('panel').classList.add('done');$('panelTitle').textContent='Demande enregistrée';showStep(6);expandedOnce=true;setFull(true);$('formBody').scrollTop=0;setTimeout(renderReceiptRouteMap,80);
  busy=false;const submitButton=$('submitBtn');if(submitButton)submitButton.disabled=false;
  hideGESplash(0);
