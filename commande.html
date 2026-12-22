@@ -887,30 +887,52 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 <div class="field" id="tempField" style="display:none"><label for="temperature">Température à respecter *</label><select id="temperature"><option value="">Choisir…</option><option>Frais (+2 à +8 °C)</option><option>Surgelé (−18 °C)</option><option>Autre : à préciser dans la description</option></select></div>
 </div>
 <div class="step" id="step4" data-title="Accès et manutention">
-<h3>Étages et manutention</h3>
-<div class="field">
- <label for="pickupFloor">Étage au lieu d’enlèvement</label>
- <select id="pickupFloor">
-  <option value="">Choisir…</option><option value="RDC">Rez-de-chaussée (RDC)</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option>
- </select>
- <label for="pickupLift">Ascenseur au lieu d’enlèvement ?</label>
- <select id="pickupLift"><option value="">Choisir…</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
+<h3>Accès et manutention</h3>
+<style>
+#step4 .access-card{border:1px solid var(--line);border-radius:13px;padding:11px;margin:9px 0;background:#fbfdff}
+#step4 .access-title{font-size:13px;font-weight:800;color:var(--navy);margin:0 0 8px}
+#step4 .segmented{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#step4 .segmented button{min-height:43px;border:1.5px solid #d5e2eb;background:#fff;color:var(--navy);border-radius:10px;padding:8px;font-size:13px}
+#step4 .segmented button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+#step4 .access-floor{margin:9px 0 0}
+#step4 .access-floor[hidden],#step4 .helper-count[hidden]{display:none!important}
+#step4 .helper-count{margin:9px 0 0}
+</style>
+<div class="access-card">
+ <p class="access-title">Lieu d’enlèvement</p>
+ <div class="segmented" role="group" aria-label="Accès au lieu d’enlèvement">
+  <button type="button" data-access-place="pickup" data-access-value="floor" aria-pressed="false">Étage</button>
+  <button type="button" data-access-place="pickup" data-access-value="lift" aria-pressed="false">Ascenseur</button>
+ </div>
+ <div class="field access-floor" id="pickupFloorWrap" hidden>
+  <label for="pickupFloor">Nombre d’étages</label>
+  <select id="pickupFloor"><option value="">Choisir…</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select>
+ </div>
+ <select id="pickupLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
 </div>
-<div class="field">
- <label for="deliveryFloor">Étage au lieu de livraison</label>
- <select id="deliveryFloor">
-  <option value="">Choisir…</option><option value="RDC">Rez-de-chaussée (RDC)</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option>
- </select>
- <label for="deliveryLift">Ascenseur au lieu de livraison ?</label>
- <select id="deliveryLift"><option value="">Choisir…</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
+<div class="access-card">
+ <p class="access-title">Lieu de livraison</p>
+ <div class="segmented" role="group" aria-label="Accès au lieu de livraison">
+  <button type="button" data-access-place="delivery" data-access-value="floor" aria-pressed="false">Étage</button>
+  <button type="button" data-access-place="delivery" data-access-value="lift" aria-pressed="false">Ascenseur</button>
+ </div>
+ <div class="field access-floor" id="deliveryFloorWrap" hidden>
+  <label for="deliveryFloor">Nombre d’étages</label>
+  <select id="deliveryFloor"><option value="">Choisir…</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select>
+ </div>
+ <select id="deliveryLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
 </div>
-<div class="field">
- <label for="helpersNeeded">Avez-vous besoin de manutentionnaires ?</label>
- <select id="helpersNeeded"><option value="">Choisir…</option><option value="Non">Non</option><option value="Oui">Oui</option></select>
-</div>
-<div class="field" id="helpersCountWrap" hidden>
- <label for="helpers">Combien de manutentionnaires souhaitez-vous ?</label>
- <input id="helpers" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="Ex. 2">
+<div class="access-card">
+ <p class="access-title">Manutentionnaires</p>
+ <div class="segmented" role="group" aria-label="Besoin de manutentionnaires">
+  <button type="button" data-helper-choice="Oui" aria-pressed="false">Besoin</button>
+  <button type="button" data-helper-choice="Non" aria-pressed="false">Pas besoin</button>
+ </div>
+ <select id="helpersNeeded" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
+ <div class="field helper-count" id="helpersCountWrap" hidden>
+  <label for="helpers">Nombre de manutentionnaires</label>
+  <input id="helpers" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="Ex. 2">
+ </div>
 </div>
 <div class="field"><label for="access">Autre précision sur l’accès (facultatif)</label><input id="access" maxlength="200" placeholder="Ex. escalier étroit, accès difficile…"></div>
 </div>
@@ -1355,7 +1377,14 @@ function stepOk(n){
  if(n===3){if($('need').value.trim().length<5)return stepMsg('Décrivez les objets ou marchandises à transporter.','need');
   if($('tempField').style.display!=='none'&&!$('temperature').value)return stepMsg('Choisissez la température à respecter pour le transport frigorifique.','temperature');
 }
- if(n===4){if(!$('pickupFloor').value)return stepMsg('Indiquez l’étage au lieu d’enlèvement.','pickupFloor');if(!$('pickupLift').value)return stepMsg('Indiquez si un ascenseur est disponible au lieu d’enlèvement.','pickupLift');if(!$('deliveryFloor').value)return stepMsg('Indiquez l’étage au lieu de livraison.','deliveryFloor');if(!$('deliveryLift').value)return stepMsg('Indiquez si un ascenseur est disponible au lieu de livraison.','deliveryLift');if(!$('helpersNeeded').value)return stepMsg('Indiquez si vous avez besoin de manutentionnaires.','helpersNeeded');if($('helpersNeeded').value==='Oui'){const h=Number($('helpers').value);if(!Number.isInteger(h)||h<1||h>50)return stepMsg('Indiquez un nombre de manutentionnaires entre 1 et 50.','helpers')}}
+ if(n===4){
+  if(!$('pickupLift').value)return stepMsg('Choisissez Étage ou Ascenseur au lieu d’enlèvement.','pickupFloor');
+  if($('pickupLift').value==='Non'&&!$('pickupFloor').value)return stepMsg('Précisez le nombre d’étages au lieu d’enlèvement.','pickupFloor');
+  if(!$('deliveryLift').value)return stepMsg('Choisissez Étage ou Ascenseur au lieu de livraison.','deliveryFloor');
+  if($('deliveryLift').value==='Non'&&!$('deliveryFloor').value)return stepMsg('Précisez le nombre d’étages au lieu de livraison.','deliveryFloor');
+  if(!$('helpersNeeded').value)return stepMsg('Indiquez si vous avez besoin de manutentionnaires.','helpersNeeded');
+  if($('helpersNeeded').value==='Oui'){const h=Number($('helpers').value);if(!Number.isInteger(h)||h<1||h>50)return stepMsg('Indiquez un nombre de manutentionnaires entre 1 et 50.','helpers')}
+ }
  return stepMsg('');
 }
 function formOk(){for(let n=1;n<=4;n++){if(!stepOk(n)){showStep(n);stepOk(n);return false}}return true}
@@ -1387,7 +1416,7 @@ function renderRecap(){
  box.appendChild(recapBlock('🧭 Itinéraire',1,[['Enlèvement',d.enlevement],['Livraison',d.livraison],['Distance',fmtKm()]]));
  box.appendChild(recapBlock('👤 Informations',2,[['Client',d.nom+' · '+d.telephone],['Prestation',d.prestation],['Date souhaitée',d.dateSouhaitee],['Destinataire',[d.nomDestinataire,d.telephoneDestinataire].filter(Boolean).join(' · ')],['E-mail',d.email]]));
  box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Température',d.temperature]]));
- box.appendChild(recapBlock('🧰 Accès et manutention',4,[['Enlèvement',$('pickupFloor').value+' · Ascenseur : '+$('pickupLift').value],['Livraison',$('deliveryFloor').value+' · Ascenseur : '+$('deliveryLift').value],['Manutentionnaires',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Non'],['Autre précision',$('access').value.trim()]]));
+ box.appendChild(recapBlock('🧰 Accès et manutention',4,[['Enlèvement',$('pickupLift').value==='Oui'?'Ascenseur':$('pickupFloor').value],['Livraison',$('deliveryLift').value==='Oui'?'Ascenseur':$('deliveryFloor').value],['Manutentionnaires',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Pas besoin'],['Autre précision',$('access').value.trim()]]));
 }
 function showStatus(message,type){
  $('status').className=type;
@@ -1471,7 +1500,22 @@ $('orderForm').addEventListener('submit',e=>e.preventDefault());
 $('submitBtn').addEventListener('click',requestCodeFlow);
 $('need').addEventListener('input',()=>{$('needCount').textContent=$('need').value.length+' / 3000'});
 
-$('helpersNeeded').addEventListener('change',()=>{$('helpersCountWrap').hidden=$('helpersNeeded').value!=='Oui';if($('helpersNeeded').value!=='Oui')$('helpers').value=''});
+function setAccessChoice(place,value){
+ const floor=$(place+'Floor'),lift=$(place+'Lift'),wrap=$(place+'FloorWrap');
+ const buttons=[...document.querySelectorAll('[data-access-place="'+place+'"]')];
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accessValue===value)));
+ lift.value=value==='lift'?'Oui':'Non';
+ wrap.hidden=value!=='floor';
+ if(value==='lift')floor.value='';
+}
+document.querySelectorAll('[data-access-place]').forEach(b=>b.addEventListener('click',()=>setAccessChoice(b.dataset.accessPlace,b.dataset.accessValue)));
+function setHelperChoice(value){
+ $('helpersNeeded').value=value;
+ document.querySelectorAll('[data-helper-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.helperChoice===value)));
+ $('helpersCountWrap').hidden=value!=='Oui';
+ if(value!=='Oui')$('helpers').value='';
+}
+document.querySelectorAll('[data-helper-choice]').forEach(b=>b.addEventListener('click',()=>setHelperChoice(b.dataset.helperChoice)));
 ['name','phone','recipientPhone','email','need','access','notes','date','service','pickupFloor','pickupLift','deliveryFloor','deliveryLift','helpersNeeded','helpers'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>{});});
 
 /* ---------- Suggestions de communes et villes ---------- */
