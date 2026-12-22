@@ -891,6 +891,10 @@ html,body{overflow:hidden!important}
   body.route-stage #routeStage .routeStageCard{display:block!important;visibility:visible!important}
   body.route-stage #routeStage .route-summary{display:grid!important}
 }
+.step-tip{margin:12px 0 0;padding:7px 9px;border-left:2px solid #8bbbd1;background:#f5fafc;border-radius:0 7px 7px 0;color:#617789;font-size:11.5px;line-height:1.4}
+.step-tip strong{color:#0b6a99;font-weight:700}
+.step-tip.final{border-left-color:#c83d36;background:#fff7f6;color:#b3342d}
+.step-tip.final strong{color:#b3342d}
 
 </style>
 <script src="config.js"></script>
@@ -936,7 +940,7 @@ html,body{overflow:hidden!important}
 <div class="field"><label for="dropoffExtra">Quartier, rue, numéro d’habitation</label><input id="dropoffExtra" placeholder="Ex. Zone 4, rue du Canal, lot 25"></div>
 <div id="deliveryStops" class="stop-list" aria-live="polite"></div><button type="button" class="secondary stop-add" id="addDeliveryStop">+ Ajouter un autre lieu de livraison</button></div>
 <div class="hint" id="routeStatus" aria-live="polite">Choisissez la commune de départ et celle d’arrivée.</div>
-
+<div class="step-tip"><strong>💡 Conseil :</strong> précisez les quartiers pour calculer un trajet plus précis.</div>
 </div>
 <div class="step" id="step2" data-title="Organisons votre livraison">
 <h3>Organisons votre livraison</h3>
@@ -961,6 +965,7 @@ html,body{overflow:hidden!important}
 <div class="field"><label for="email">E-mail (facultatif)</label><input id="email" type="email" placeholder="nom@entreprise.ci"></div>
 <div class="field"><label for="notes">Informations complémentaires</label><textarea id="notes" rows="2" placeholder="Accès, horaires, paiement souhaité…"></textarea></div>
 </details>
+<div class="step-tip"><strong>💡 Conseil :</strong> indiquez vos coordonnées pour être recontacté facilement.</div>
 </div>
 <div class="step" id="step3" data-title="Votre besoin">
 <h3 id="step3Title">Que souhaitez-vous transporter ?</h3>
@@ -972,6 +977,7 @@ html,body{overflow:hidden!important}
  <div class="hint" id="needCount">0 / 3000</div>
 </div>
 <div class="field" id="tempField" style="display:none"><label for="temperature">Température à respecter *</label><select id="temperature"><option value="">Choisir…</option><option>Frais (+2 à +8 °C)</option><option>Surgelé (−18 °C)</option><option>Autre : à préciser dans la description</option></select></div>
+<div class="step-tip"><strong>💡 Conseil :</strong> une description simple et précise suffit.</div>
 </div>
 <div class="step" id="step4" data-title="Accès et manutention">
 <h3>Accès et manutention</h3>
@@ -1022,6 +1028,7 @@ html,body{overflow:hidden!important}
  </div>
 </div>
 <div class="field"><label for="access">Autre précision sur l’accès (facultatif)</label><input id="access" maxlength="200" placeholder="Ex. escalier étroit, accès difficile…"></div>
+<div class="step-tip"><strong>💡 Conseil :</strong> renseignez les étages et la manutention uniquement si nécessaire.</div>
 </div>
 <div class="step" id="step5" data-title="Vérification">
 <h3>Vérifiez votre demande</h3>
@@ -1032,6 +1039,7 @@ html,body{overflow:hidden!important}
 <div id="status" role="status" aria-live="polite"></div>
 <button class="primary submit" id="submitBtn" type="button">Envoyer ma demande</button>
 </div>
+<div class="step-tip final"><strong>⚠ Dernière vérification :</strong> relisez vos informations avant l’envoi.</div>
 </div>
 <div class="step" id="step6" data-title="Confirmation">
 <div id="receipt">
@@ -1067,6 +1075,7 @@ html,body{overflow:hidden!important}
    <div class="rsline"><span>Distance</span><strong id="routeDistance">À calculer</strong></div>
    <div class="rsline"><span>Durée estimée</span><strong id="routeDuration">À calculer</strong></div>
   </div>
+  <p class="step-tip"><strong>💡 Conseil :</strong> vérifiez le départ, l’arrivée, la distance et la durée avant de continuer.</p>
   <div class="routeStageActions">
    <button type="button" class="secondary" id="routeStageBack">Modifier les lieux</button>
    <button type="button" class="primary" id="routeStageNext">Continuer →</button>
