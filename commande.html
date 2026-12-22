@@ -459,6 +459,8 @@ body.sheetfull .leaflet-control-container{display:none!important}
 
 /* Reçu : références du trajet visibles immédiatement en haut */
 /* Reçu compact : le trajet reste lisible sans masquer le coût ni le QR */
+#receiptRouteMap{grid-column:1/-1;width:100%;height:180px;min-height:180px;border-radius:9px;overflow:hidden;border:1px solid #d6e3ec}
+#receiptRoute .rr-distance{grid-column:1/-1}
 #receiptRoute{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;text-align:left;background:#f3f8fb;border:1px solid #d6e3ec;border-radius:10px;padding:8px 10px;margin:7px 0 8px}
 #receiptRoute .rrtitle{grid-column:1/-1;font-weight:800;color:#0b6a99;font-size:11px;letter-spacing:.035em;margin:0 0 2px}
 #receiptRoute .rrpoint{min-width:0;margin:0;font-size:11px;line-height:1.2;color:#18283a;overflow-wrap:anywhere}
@@ -1095,7 +1097,7 @@ const SERVER_OK = /^https:\/\/script\.google\.com\/macros\//.test(SCRIPT_URL);  
 const $ = id => document.getElementById(id);
 let map=null,startMarker=null,endMarker=null,routeLayer=null;
 let meMarker=null,meCircle=null,routeStopMarkers=[];
-let startCoords=null,endCoords=null,distanceKm=null,routeDurationMinutes=null,routeSteps=[],pickMode=null,stopGeocodeToken=0;
+let startCoords=null,endCoords=null,distanceKm=null,routeDurationMinutes=null,routeSteps=[],pickMode=null,stopGeocodeToken=0,routeGeometry=null,routePointCoords=[],receiptRouteMap=null;
 let requestCode=null,awaitingResponse=false,submitTimer=null,tileErrors=0;
 
 const money = n => Math.round(n).toLocaleString('fr-FR')+' FCFA';
@@ -1327,7 +1329,7 @@ async function calculateRoute(){
  const routeRequest=++geRouteRequest,s0=startCoords,e0=endCoords;
  if(map&&routeLayer){map.removeLayer(routeLayer);routeLayer=null}
  routeStopMarkers.forEach(m=>{if(map)map.removeLayer(m)});routeStopMarkers=[];
- distanceKm=null;routeDurationMinutes=null;routeSteps=[];
+ distanceKm=null;routeDurationMinutes=null;routeSteps=[];routeGeometry=null;routePointCoords=[];
  $('distanceLabel').textContent='Calcul en cours…';
  $('routeLabel').textContent='Calcul de l’itinéraire routier…';
  $('routeStatus').textContent='Calcul du trajet et des arrêts intermédiaires…';
@@ -1344,6 +1346,7 @@ async function calculateRoute(){
  if(routeRequest!==geRouteRequest||s0!==startCoords||e0!==endCoords)return;
  if(map&&routeLayer){map.removeLayer(routeLayer);routeLayer=null}
  if(rt){
+  routeGeometry=rt.geometry;routePointCoords=coords.map(c=>[c[0],c[1]]);
   distanceKm=rt.distance/1000;
   routeDurationMinutes=Math.round(rt.duration/60);
   routeSteps=(rt.legs||[]).flatMap(leg=>(leg.steps||[]).map(step=>{const m=step.maneuver||{},type=m.type||'continuer',mod=m.modifier||'',road=(step.name||'').trim();let action='Continuer';if(type==='turn')action='Tourner '+(mod==='left'?'à gauche':mod==='right'?'à droite':mod==='slight left'?'légèrement à gauche':mod==='slight right'?'légèrement à droite':mod==='uturn'?'faire demi-tour':'');else if(type==='roundabout'||type==='rotary')action='Prendre le rond-point';else if(type==='depart')action='Départ';else if(type==='arrive')action='Arrivée';else if(type==='merge')action='Rejoindre la voie';else if(type==='fork')action='Prendre la branche '+(mod==='left'?'de gauche':mod==='right'?'de droite':'indiquée');else if(type==='end of road')action='En fin de route, tourner '+(mod==='left'?'à gauche':'à droite');return {instruction:(action+(road?' sur '+road:'' )).trim(),distance:step.distance||0,duration:step.duration||0}})).filter(x=>x.instruction);
@@ -1534,9 +1537,18 @@ function routeDirectionsUrl(d){
 }
 function renderReceiptRoute(d){
  const box=$('receiptRoute');
- const point=(label,value,coords)=>'<div class="rrpoint"><b>'+label+'</b>'+escapeHtml(value||'Non renseigné')+(coords?'<div class="rrmeta">Référence GPS : '+escapeHtml(fmtCoords(coords))+'</div>':'')+'</div>';
+ const point=(label,value,coords)=>'<div class="rrpoint"><b>'+label+'</b>'+escapeHtml(value||'Non renseigné')+(coords?'<div class="rrmeta">Position GPS exacte : '+escapeHtml(fmtCoords(coords))+'</div>':'<div class="rrmeta">Position GPS non disponible</div>')+'</div>';
  const dist=distanceKm===null?'Distance à confirmer par GREAT EXPERTIZ': 'Distance calculée : '+distanceKm.toFixed(1).replace('.',',')+' km';
- box.innerHTML='<div class="rrtitle">🧭 RÉFÉRENCES DU TRAJET</div>'+point('Lieu d’enlèvement',d.enlevement,startCoords)+point('Lieu de livraison',d.livraison,endCoords)+'<div class="rrmeta">'+dist+'</div><a href="'+routeDirectionsUrl(d)+'" target="_blank" rel="noopener">Ouvrir le trajet dans Google Maps ↗</a>';
+ box.innerHTML='<div class="rrtitle">🧭 ITINÉRAIRE GPS DU CLIENT</div>'+point('Départ',d.enlevement,startCoords)+point('Arrivée',d.livraison,endCoords)+'<div class="rrmeta rr-distance">'+dist+'</div>'+(routeGeometry?'<div id="receiptRouteMap" role="img" aria-label="Carte de l’itinéraire routier du départ à l’arrivée"></div>':'<div class="rrmeta">Le tracé routier détaillé sera consultable dans Google Maps.</div>')+'<a href="'+routeDirectionsUrl(d)+'" target="_blank" rel="noopener">Afficher l’itinéraire routier dans Google Maps ↗</a>';
+}
+function renderReceiptRouteMap(){
+ const node=$('receiptRouteMap');if(!node||!routeGeometry||!window.L)return;
+ if(receiptRouteMap){receiptRouteMap.remove();receiptRouteMap=null}
+ receiptRouteMap=L.map(node,{zoomControl:true,scrollWheelZoom:false}).setView([5.3599,-4.0083],11);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(receiptRouteMap);
+ const line=L.geoJSON({type:'Feature',geometry:routeGeometry},{style:{color:'#087eae',weight:5,opacity:.95}}).addTo(receiptRouteMap);
+ routePointCoords.forEach((p,i)=>L.circleMarker(p,{radius:i===0||i===routePointCoords.length-1?8:6,color:'#fff',weight:2,fillColor:i===0?'#e53935':i===routePointCoords.length-1?'#168447':'#e69a19',fillOpacity:1}).addTo(receiptRouteMap));
+ receiptRouteMap.fitBounds(line.getBounds().pad(.12));setTimeout(()=>receiptRouteMap&&receiptRouteMap.invalidateSize(),120);
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
@@ -1572,7 +1584,7 @@ async function requestCodeFlow(){
  setBusy(false);
  showStatus(d.message||"Votre demande n’a pas pu être enregistrée. Réessayez.",'err');
 }
-function finishSubmit(d){
+async function finishSubmit(d){
  requestCode=d.code;if(timerHandle){clearInterval(timerHandle);timerHandle=null}
  const p=getPayload(),rows=[['Date et heure',new Date().toLocaleString('fr-FR')],['Client',p.nom+' · '+p.telephone],['Prestation',p.prestation],['Date souhaitée',p.dateSouhaitee||'À convenir'],['Destinataire',[p.nomDestinataire,p.telephoneDestinataire].filter(Boolean).join(' · ')||'Client'],['Enlèvement',p.enlevement],['Livraison',p.livraison],['Objets ou marchandises',p.detail],['Étage enlèvement',p.etageEnlevement+' · Ascenseur : '+p.ascenseurEnlevement],['Étage livraison',p.etageLivraison+' · Ascenseur : '+p.ascenseurLivraison],['Manutentionnaires',p.manutentionnaires==='0'?'Non':'Oui · '+p.manutentionnaires+' personne(s)'],];
  $('receiptText').textContent=requestCode;$('confirmMsg').textContent=d.message||'Un conseiller du service client vous contactera pour la suite. Veuillez conserver votre numéro de commande, il vous sera demandé pour le suivi de votre dossier.';
@@ -1580,7 +1592,7 @@ function finishSubmit(d){
  const dl=$('rdl');dl.innerHTML='';rows.forEach(r=>{const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=r[1];dl.appendChild(t);dl.appendChild(v)});
  $('trackLink').href='./index.html?code='+encodeURIComponent(requestCode)+'#suivi';
  await waitForGESplashCycle();
- $('receipt').style.display='block';$('panel').classList.add('done');$('panelTitle').textContent='Demande enregistrée';showStep(6);expandedOnce=true;setFull(true);$('formBody').scrollTop=0;
+ $('receipt').style.display='block';$('panel').classList.add('done');$('panelTitle').textContent='Demande enregistrée';showStep(6);expandedOnce=true;setFull(true);$('formBody').scrollTop=0;setTimeout(renderReceiptRouteMap,80);
  busy=false;const submitButton=$('submitBtn');if(submitButton)submitButton.disabled=false;
  hideGESplash(0);
 }
