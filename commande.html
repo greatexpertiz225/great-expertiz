@@ -486,8 +486,8 @@ body.sheetfull .leaflet-control-container{display:none!important}
 .splashName{font:800 clamp(30px,8vw,52px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:3px;display:flex;justify-content:center;gap:.4em;white-space:nowrap}
 .splashName .splash-g,.splashName .splash-e{display:inline-flex}
 .splashName .splash-g{color:#8fa814}.splashName .splash-e{color:#0b6a99}
-.splashName b{opacity:0;transform:translateY(10px);animation:splashLetter .45s ease forwards}
-@keyframes splashLetter{to{opacity:1;transform:none}}
+.splashName b{opacity:0;transform:translateY(10px);animation:splashLetterCycle 3200ms ease-in-out infinite}
+@keyframes splashLetterCycle{0%,12%{opacity:0;transform:translateY(10px)}24%,60%{opacity:1;transform:translateY(0)}78%,100%{opacity:0;transform:translateY(-7px)}}
 .splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
 @keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
 #geSplash.show{display:flex;opacity:1;visibility:visible;pointer-events:auto}
@@ -1540,7 +1540,9 @@ function renderReceiptRoute(d){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
-function showGESplash(finalWrite=false){const splash=$('geSplash');if(!splash)return;const first=splash.querySelector('.splash-g'),second=splash.querySelector('.splash-e');splash.classList.remove('hide');splash.classList.add('show');function write(el,word,start){if(!el)return;el.textContent='';for(let i=0;i<word.length;i++){const ch=document.createElement('b');ch.textContent=word.charAt(i);ch.style.animationDelay=(start+i*70)+'ms';el.appendChild(ch)}}write(first,'GREAT',250);write(second,'EXPERTIZ',700)}
+const GE_SPLASH_CYCLE_MS=3200;let geSplashCycleStarted=0;
+function showGESplash(){const splash=$('geSplash');if(!splash)return;const first=splash.querySelector('.splash-g'),second=splash.querySelector('.splash-e');splash.classList.remove('hide');splash.classList.add('show');function write(el,word){if(!el)return;el.textContent='';for(let i=0;i<word.length;i++){const ch=document.createElement('b');ch.textContent=word.charAt(i);ch.style.animationDelay=(i*45)+'ms';el.appendChild(ch)}}write(first,'GREAT');write(second,'EXPERTIZ');geSplashCycleStarted=Date.now()}
+function waitForGESplashCycle(){const elapsed=Date.now()-geSplashCycleStarted;const remaining=GE_SPLASH_CYCLE_MS-(elapsed%GE_SPLASH_CYCLE_MS);return new Promise(resolve=>setTimeout(resolve,remaining))}
 function hideGESplash(delay){const splash=$('geSplash');if(!splash)return;setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},delay||0)}
 showGESplash(); // Anime aussi le chargement initial, au même rythme que la page d'accueil.
 
@@ -1577,6 +1579,7 @@ function finishSubmit(d){
  renderReceiptRoute(p);
  const dl=$('rdl');dl.innerHTML='';rows.forEach(r=>{const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=r[1];dl.appendChild(t);dl.appendChild(v)});
  $('trackLink').href='./index.html?code='+encodeURIComponent(requestCode)+'#suivi';
+ await waitForGESplashCycle();
  $('receipt').style.display='block';$('panel').classList.add('done');$('panelTitle').textContent='Demande enregistrée';showStep(6);expandedOnce=true;setFull(true);$('formBody').scrollTop=0;
  busy=false;const submitButton=$('submitBtn');if(submitButton)submitButton.disabled=false;
  hideGESplash(0);
