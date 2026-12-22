@@ -42,7 +42,7 @@ h1 em:after{content:"";display:block;height:8px;margin-top:12px;width:min(100%,3
 .qwrap{position:relative;z-index:5;margin-top:-22px}
 .qbar{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 22px 60px #0f3a5726;padding:20px 24px}
 .qbar h2{margin:0 0 12px;font:800 19px "Segoe UI",Arial,sans-serif;color:var(--navy);letter-spacing:0}.qbar h2:after{display:none}
-.qf{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:14px;align-items:end}
+.qf{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:14px;align-items:end}
 .qf label{display:block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6a7f91;margin:0 0 5px}
 .qbar .hint{margin:10px 0 0}
 .feats{margin-top:26px}.feats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -195,7 +195,7 @@ s.className='on';setTimeout(hide,1550);window.addEventListener('load',function()
 <div class="qwrap"><div class="wrap">
  <form class="qbar" id="quote">
   <h2>Votre trajet en 10 secondes</h2>
-  <div class="qf"><div><label for="qFrom">De</label><select id="qFrom"></select></div><div><label for="qTo">À</label><select id="qTo"></select></div><div><label for="qSvc">Prestation</label><select id="qSvc"></select></div><button type="submit" class="btn btn-g">Commander ce trajet →</button></div>
+  <div class="qf"><div><label for="qFrom">Commune de départ</label><select id="qFrom" required></select></div><div><label for="qFromDetail">Quartier / adresse de départ</label><input id="qFromDetail" placeholder="Ex. Angré 8e tranche, rue L100" required></div><div><label for="qTo">Commune d’arrivée</label><select id="qTo" required></select></div><div><label for="qToDetail">Quartier / adresse d’arrivée</label><input id="qToDetail" placeholder="Ex. Zone 4, rue du Canal" required></div><div><label for="qSvc">Prestation</label><select id="qSvc"></select></div><button type="submit" class="btn btn-g">Voir mon trajet →</button></div>
   <p class="hint">Vous décrivez ensuite votre besoin ; GREAT EXPERTIZ vous adresse un devis.</p>
  </form>
 </div></div>
@@ -388,7 +388,7 @@ function fillLoc(){opts($('localisation'),tr('Choisir une commune ou une ville�
 /* ================= Commande : la page commande.html s'ouvre par-dessus (même page) ================= */
 function openOrder(p){
  const q=new URLSearchParams();q.set('embed','1');q.set('lang',lang);
- let has=false;if(p)['prestation','depart','arrivee'].forEach(k=>{if(p[k]){q.set(k,p[k]);has=true}});
+ let has=false;if(p)['prestation','depart','arrivee','departDetail','arriveeDetail'].forEach(k=>{if(p[k]){q.set(k,p[k]);has=true}});
  const f=$('orderFrame');if(has||!f.getAttribute('src'))f.src='commande.html?'+q.toString();
  $('orderOverlay').hidden=false;document.body.classList.add('lock');
  try{history.pushState({ge:'order'},'','#commande')}catch(e){}
@@ -406,7 +406,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('faqOverlay')
 document.addEventListener('click',e=>{const fq=e.target.closest&&e.target.closest('[data-faq]');if(fq){e.preventDefault();openFaq();return}
  const b=e.target.closest&&e.target.closest('[data-order]');if(!b)return;e.preventDefault();if(!$('faqOverlay').hidden){$('faqOverlay').hidden=true;document.body.classList.remove('lock')}
  openOrder({prestation:b.getAttribute('data-svc')})});
-$('quote').addEventListener('submit',e=>{e.preventDefault();openOrder({prestation:$('qSvc').value,depart:$('qFrom').value,arrivee:$('qTo').value})});
+$('quote').addEventListener('submit',e=>{e.preventDefault();if(!$('qFrom').value||!$('qFromDetail').value.trim()||!$('qTo').value||!$('qToDetail').value.trim()){alert('Renseignez les deux communes et les quartiers ou adresses de départ et d’arrivée.');return}openOrder({prestation:$('qSvc').value,depart:$('qFrom').value,arrivee:$('qTo').value,departDetail:$('qFromDetail').value.trim(),arriveeDetail:$('qToDetail').value.trim()})});
 /* La confirmation du serveur arrive à cette page : on la transmet à la commande ouverte par-dessus */
 window.addEventListener('message',e=>{const d=e.data;if(d&&typeof d==='object'&&(d.type==='GE_ORDER_RESULT'||d.type==='GE_OTP_RESULT')){const f=$('orderFrame');if(f&&f.contentWindow)f.contentWindow.postMessage(d,'*')}});
 
