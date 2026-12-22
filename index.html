@@ -154,14 +154,22 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
 
 #firstGuide[hidden]{display:none!important}
 #firstGuide{position:fixed;inset:0;z-index:12000;background:rgba(7,31,51,.62);display:flex;align-items:center;justify-content:center;padding:18px}
-#firstGuide .guidebox{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 22px 70px #071f3350}
-#firstGuide h2{font-size:23px;margin:0 0 10px}
+#firstGuide .guidebox{width:min(100%,390px);max-height:calc(100dvh - 36px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 54px #071f3350}
+#firstGuide h2{font-size:20px;line-height:1.2;margin:0 0 8px}
 #firstGuide h2:after{display:none}
-#firstGuide p{color:#52677a;margin:0 0 18px}
-#firstGuide .guideprogress{font-size:12px;color:#6a7f91;margin-bottom:10px}
-#firstGuide .guidecheck{display:flex;align-items:center;gap:9px;font-size:12px;color:#5b6e80;margin:16px 0}
-#firstGuide .guidecheck input{width:17px;height:17px;flex:none}
-#firstGuide .guideactions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#firstGuide p{color:#52677a;font-size:16px;line-height:1.45;margin:0 0 12px}
+#firstGuide .guideprogress{font-size:11px;color:#6a7f91;margin-bottom:7px}
+#firstGuide .guidecheck{display:flex;align-items:center;gap:8px;font-size:12px;color:#5b6e80;margin:10px 0}
+#firstGuide .guidecheck input{width:16px;height:16px;flex:none}
+#firstGuide .guideactions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#firstGuide .guideactions .btn{padding:10px 17px;font-size:14px}
+#firstGuide .guideactions .lnk{font-size:14px;padding:8px 0}
+@media(max-width:679px){
+ #firstGuide{padding:14px}
+ #firstGuide .guidebox{width:min(100%,360px);padding:17px;border-radius:16px}
+ #firstGuide h2{font-size:19px}
+ #firstGuide p{font-size:15px;line-height:1.42}
+}
 .guidebtn{border:1.5px solid var(--blue);border-radius:999px;background:#fff;color:var(--blue-d);font-weight:700;padding:7px 12px;cursor:pointer;margin-bottom:calc((var(--hh) - 34px)/2)}
 @media(max-width:679px){.guidebtn{order:2;margin:0;padding:6px 10px;font-size:12px}}
 </style>
