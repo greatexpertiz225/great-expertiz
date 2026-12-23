@@ -1722,9 +1722,24 @@ $('service').addEventListener('change',()=>{
 try{
  const qs=new URLSearchParams(window.location.search);
  const setSel=(id,val)=>{const e=$(id);if(val&&[...e.options].some(o=>o.value===val))e.value=val};
- /* Les types de transport et véhicules ne sont jamais pré-sélectionnés : choix explicite du client. */
- setSel('pickupCommune',qs.get('depart'));setSel('dropoffCommune',qs.get('arrivee'));if(qs.get('departDetail'))$('pickupExtra').value=qs.get('departDetail');if(qs.get('arriveeDetail'))$('dropoffExtra').value=qs.get('arriveeDetail');
+ /* Les types de transport et véhicules ne sont jamais pré-sélectionnés pour une nouvelle demande.
+    Une reprise explicite depuis l'espace client peut restaurer la prestation précédente. */
+ setSel('pickupCommune',qs.get('depart'));setSel('dropoffCommune',qs.get('arrivee'));
+ if(qs.get('departDetail'))$('pickupExtra').value=qs.get('departDetail');
+ if(qs.get('arriveeDetail'))$('dropoffExtra').value=qs.get('arriveeDetail');
+ if(qs.get('repeat')==='1')$('routeStatus').textContent='Préparation de la reprise de votre demande précédente…';
 }catch(e){}
+window.addEventListener('message',e=>{
+ if(e.origin!==window.location.origin||!e.data||e.data.type!=='GE_REPEAT_ORDER')return;
+ const p=e.data.payload||{},setSel=(id,val)=>{const el=$(id);if(val&&[...el.options].some(o=>o.value===val))el.value=val};
+ setSel('service',p.prestation||'');setSel('pickupCommune',p.depart||'');setSel('dropoffCommune',p.arrivee||'');
+ $('pickupExtra').value=p.departDetail||'';$('dropoffExtra').value=p.arriveeDetail||'';
+ $('need').value=p.detail||'';
+ (Array.isArray(p.pickupStop)?p.pickupStop:[]).slice(0,5).forEach(v=>{addExtraStop('pickupStops','Autre lieu d’enlèvement','Autre lieu d’enlèvement');const a=$('pickupStops').querySelectorAll('input[data-stop-address]');a[a.length-1].value=v;});
+ (Array.isArray(p.deliveryStop)?p.deliveryStop:[]).slice(0,5).forEach(v=>{addExtraStop('deliveryStops','Autre lieu de livraison','Autre lieu de livraison');const a=$('deliveryStops').querySelectorAll('input[data-stop-address]');a[a.length-1].value=v;});
+ $('routeStatus').textContent='Ancienne demande reprise : vérifiez les lieux, actualisez la date et vos coordonnées avant l’envoi.';
+ if($('pickupCommune').value)locate('start');if($('dropoffCommune').value)locate('end');
+});
 if($('pickupCommune').value)locate('start');
 if($('dropoffCommune').value)locate('end');
 
