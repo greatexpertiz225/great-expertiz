@@ -1730,8 +1730,8 @@ try{
  if(qs.get('repeat')==='1'){
   setSel('service',qs.get('prestation'));
   if(qs.get('detail'))$('need').value=qs.get('detail');
-  qs.getAll('pickupStop').slice(0,5).forEach(v=>addExtraStop('pickupStops',v,'Autre lieu d’enlèvement'));
-  qs.getAll('deliveryStop').slice(0,5).forEach(v=>addExtraStop('deliveryStops',v,'Autre lieu de livraison'));
+  qs.getAll('pickupStop').slice(0,5).forEach(v=>{addExtraStop('pickupStops','Autre lieu d’enlèvement','Autre lieu d’enlèvement');const a=$('pickupStops').querySelectorAll('input[data-stop-address]');a[a.length-1].value=v;});
+  qs.getAll('deliveryStop').slice(0,5).forEach(v=>{addExtraStop('deliveryStops','Autre lieu de livraison','Autre lieu de livraison');const a=$('deliveryStops').querySelectorAll('input[data-stop-address]');a[a.length-1].value=v;});
   $('routeStatus').textContent='Ancienne demande reprise : vérifiez les lieux, actualisez la date et vos coordonnées avant l’envoi.';
  }
 }catch(e){}
