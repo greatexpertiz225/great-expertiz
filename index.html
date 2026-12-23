@@ -422,12 +422,17 @@ function fillLoc(){opts($('localisation'),tr('Choisir une commune ou une villeâ€
 /* ================= Commande : la page commande.html s'ouvre par-dessus (mÃªme page) ================= */
 function openOrder(p){
  const q=new URLSearchParams();q.set('embed','1');q.set('lang',lang);
- let has=false;
- if(p){
-  ['prestation','depart','arrivee','departDetail','arriveeDetail','detail','repeat'].forEach(k=>{if(p[k]){q.set(k,p[k]);has=true}});
-  ['pickupStop','deliveryStop'].forEach(k=>(Array.isArray(p[k])?p[k]:[]).forEach(v=>{if(v){q.append(k,v);has=true}}));
+ let has=false,repeatPayload=null;
+ if(p&&p.repeat==='1'){
+  q.set('repeat','1');has=true;repeatPayload=p;
+ }else if(p){
+  ['prestation','depart','arrivee','departDetail','arriveeDetail'].forEach(k=>{if(p[k]){q.set(k,p[k]);has=true}});
  }
- const f=$('orderFrame');if(has||!f.getAttribute('src'))f.src='commande.html?'+q.toString();
+ const f=$('orderFrame');
+ if(has||!f.getAttribute('src')){
+  if(repeatPayload)f.addEventListener('load',()=>{if(f.contentWindow)f.contentWindow.postMessage({type:'GE_REPEAT_ORDER',payload:repeatPayload},location.origin)},{once:true});
+  f.src='commande.html?'+q.toString();
+ }
  $('orderOverlay').hidden=false;document.body.classList.add('lock');
  try{history.pushState({ge:'order'},'','#commande')}catch(e){}
 }
