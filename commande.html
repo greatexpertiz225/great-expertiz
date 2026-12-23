@@ -1722,8 +1722,18 @@ $('service').addEventListener('change',()=>{
 try{
  const qs=new URLSearchParams(window.location.search);
  const setSel=(id,val)=>{const e=$(id);if(val&&[...e.options].some(o=>o.value===val))e.value=val};
- /* Les types de transport et véhicules ne sont jamais pré-sélectionnés : choix explicite du client. */
- setSel('pickupCommune',qs.get('depart'));setSel('dropoffCommune',qs.get('arrivee'));if(qs.get('departDetail'))$('pickupExtra').value=qs.get('departDetail');if(qs.get('arriveeDetail'))$('dropoffExtra').value=qs.get('arriveeDetail');
+ /* Les types de transport et véhicules ne sont jamais pré-sélectionnés pour une nouvelle demande.
+    Une reprise explicite depuis l'espace client peut restaurer la prestation précédente. */
+ setSel('pickupCommune',qs.get('depart'));setSel('dropoffCommune',qs.get('arrivee'));
+ if(qs.get('departDetail'))$('pickupExtra').value=qs.get('departDetail');
+ if(qs.get('arriveeDetail'))$('dropoffExtra').value=qs.get('arriveeDetail');
+ if(qs.get('repeat')==='1'){
+  setSel('service',qs.get('prestation'));
+  if(qs.get('detail'))$('need').value=qs.get('detail');
+  qs.getAll('pickupStop').slice(0,5).forEach(v=>addExtraStop('pickupStops',v,'Autre lieu d’enlèvement'));
+  qs.getAll('deliveryStop').slice(0,5).forEach(v=>addExtraStop('deliveryStops',v,'Autre lieu de livraison'));
+  $('routeStatus').textContent='Ancienne demande reprise : vérifiez les lieux, actualisez la date et vos coordonnées avant l’envoi.';
+ }
 }catch(e){}
 if($('pickupCommune').value)locate('start');
 if($('dropoffCommune').value)locate('end');
