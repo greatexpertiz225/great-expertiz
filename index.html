@@ -520,12 +520,12 @@ function parseSavedPlace(raw){
  const candidates=VILLES.slice().sort((a,b)=>b.length-a.length);
  const city=candidates.find(v=>value===v||value.toLowerCase().endsWith(', '+v.toLowerCase()));
  if(!city)return {commune:'',detail:value};
- const detail=value===city?'':value.slice(0,-city.length-1).replace(/,\\s*$/,'').trim();
+ const detail=value===city?'':value.slice(0,-city.length-1).replace(/,\s*$/,'').trim();
  return {commune:city,detail:detail};
 }
 function makeRepeatOrder(o){
- const pickups=String(o.enlevement||'').split(/\\s*;\\s*/).filter(Boolean);
- const deliveries=String(o.livraison||'').split(/\\s*;\\s*/).filter(Boolean);
+ const pickups=String(o.enlevement||'').split(/\s*;\s*/).filter(Boolean);
+ const deliveries=String(o.livraison||'').split(/\s*;\s*/).filter(Boolean);
  const from=parseSavedPlace(pickups.shift()||'');
  const to=parseSavedPlace(deliveries.shift()||'');
  return {
