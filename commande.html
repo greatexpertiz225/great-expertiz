@@ -483,15 +483,17 @@ body.sheetfull .leaflet-control-container{display:none!important}
 @media(max-width:380px){#receiptRoute{gap:4px 7px;padding:7px}#receipt .rdl{grid-template-columns:72px minmax(0,1fr);font-size:9px}#receipt .rcode{font-size:17px}}
 
 /* ===== Correctifs ciblés : vérification, CBM libre, démarrage et reçu ===== */
-#geSplash{position:fixed;inset:0;z-index:5000;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s ease}
-#geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain}
-.splashName{font:800 clamp(30px,8vw,52px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:3px;display:flex;justify-content:center;gap:.4em;white-space:nowrap}
+#geSplash{position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 42%,#155477 0%,#0b2d46 48%,#061827 100%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,30px);transition:opacity .65s ease,visibility .65s ease;overflow:hidden}
+#geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain;filter:drop-shadow(0 5px 16px #0007)}
+.splashName{font:900 clamp(38px,11vw,76px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:clamp(1px,.6vw,5px);display:flex;justify-content:center;gap:.22em;white-space:nowrap;text-shadow:0 5px 24px #0008}
 .splashName .splash-g,.splashName .splash-e{display:inline-flex}
-.splashName .splash-g{color:#8fa814}.splashName .splash-e{color:#0b6a99}
-.splashName b{opacity:0;transform:translateY(10px);animation:splashLetterCycle 3200ms ease-in-out infinite}
-@keyframes splashLetterCycle{0%,12%{opacity:0;transform:translateY(10px)}24%,60%{opacity:1;transform:translateY(0)}78%,100%{opacity:0;transform:translateY(-7px)}}
-.splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
-@keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
+.splashName .splash-g{color:#b7d334}.splashName .splash-e{color:#fff}
+.splashName b{opacity:0;transform:translateY(12px);animation:splashLetterCycle 3200ms ease-in-out infinite}
+@keyframes splashLetterCycle{0%,12%{opacity:0;transform:translateY(12px)}24%,60%{opacity:1;transform:translateY(0)}78%,100%{opacity:0;transform:translateY(-7px)}}
+.splashTag{font-size:clamp(11px,2.8vw,15px);letter-spacing:clamp(1px,.5vw,4px);font-weight:800;color:#fff;text-align:center}
+#geSplash:after{content:"";position:absolute;bottom:15vh;left:12%;width:76%;height:7px;border-radius:99px;background:linear-gradient(90deg,#27a9e1,#b7d334,#27a9e1);background-size:220% 100%;box-shadow:0 0 20px #27a9e188;animation:geSplashBar 1.5s linear infinite}
+#geSplash:before{content:"CHARGEMENT EN COURS…";position:absolute;bottom:calc(15vh + 20px);color:#bdeaff;font:700 11px Arial,sans-serif;letter-spacing:3px}
+@keyframes geSplashBar{to{background-position:220% 0}}
 #geSplash.show{display:flex;opacity:1;visibility:visible;pointer-events:auto}
 #geSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
 #finalQr canvas,#finalQr img{width:140px!important;height:140px!important;max-width:100%}
@@ -920,7 +922,7 @@ html,body{overflow:hidden!important}
 </div>
 <script>(function(){var s=document.getElementById('geSplash');if(!s)return;var began=Date.now(),closed=false;
 function hide(){if(closed)return;closed=true;s.classList.remove('show');s.classList.add('hide');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},550)}
-function afterLoad(){setTimeout(hide,Math.max(0,900-(Date.now()-began)))}
+function afterLoad(){setTimeout(hide,Math.max(0,2200-(Date.now()-began)))}
 if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad,{once:true});
 setTimeout(hide,15000);})();</script>
 <div id="map" aria-label="Carte GPS de l’itinéraire"></div>
