@@ -479,11 +479,8 @@ body.sheetfull .leaflet-control-container{display:none!important}
 #finalQr{padding:4px!important;margin:3px auto!important;line-height:0}
 #geSplash{position:fixed;inset:0;z-index:5000;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s ease}
 #geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain}
-.splashName{font:800 clamp(30px,8vw,52px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:3px;display:flex;justify-content:center;gap:.4em;white-space:nowrap}
-.splashName .splash-g,.splashName .splash-e{display:inline-flex}
-.splashName .splash-g{color:#8fa814}.splashName .splash-e{color:#0b6a99}
-.splashName b{opacity:0;transform:translateY(10px);animation:splashLetterCycle 3200ms ease-in-out infinite}
-@keyframes splashLetterCycle{0%,12%{opacity:0;transform:translateY(10px)}24%,60%{opacity:1;transform:translateY(0)}78%,100%{opacity:0;transform:translateY(-7px)}}
+.splashName{font-size:clamp(25px,6vw,38px);font-weight:900;letter-spacing:1px;color:var(--blue-d);overflow:hidden;white-space:nowrap}
+.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 2.8s steps(14,end) .2s forwards}
 .splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
 @keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
 #geSplash.show{display:flex;opacity:1;visibility:visible;pointer-events:auto}
@@ -914,7 +911,9 @@ html,body{overflow:hidden!important}
 <body>
 <div id="geSplash" class="show" role="status" aria-label="Chargement GREAT EXPERTIZ">
  <img id="geSplashLogo" alt="Logo GREAT EXPERTIZ">
- <div class="splashName"><span class="splash-g"></span><span class="splash-e"></span></div>
+ <div class="splashName"><span>GREAT EXPERTIZ</span></div>
+ <div class="splashTag">TRANSPORT. LOGISTIQUE. B2B</div>
+</div>
  <div class="splashTag">TRANSPORT. LOGISTIQUE. B2B</div>
 </div>
 <div id="map" aria-label="Carte GPS de l’itinéraire"></div>
@@ -1157,10 +1156,10 @@ function initMap(){
   maxZoom:19,attribution:'© OpenStreetMap'
  }).addTo(map);
  const bootStarted=Date.now();
- const hideBootSplash=()=>{const splash=$('geSplash');if(splash&&!splash.dataset.bootHidden){splash.dataset.bootHidden='1';const wait=Math.max(0,1550-(Date.now()-bootStarted));setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},wait)}};
+ const hideBootSplash=()=>{const splash=$('geSplash');if(splash&&!splash.dataset.bootHidden){splash.dataset.bootHidden='1';const wait=Math.max(0,3600-(Date.now()-bootStarted));setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},wait)}};
  tiles.once('load',hideBootSplash);
- /* Animation courte : l’interface apparaît dès que la carte est prête, sans attente artificielle. */
- window.setTimeout(hideBootSplash,3200);
+ /* Même si les tuiles sont rapides, toutes les lettres restent visibles au moins 3,6 s. */
+ window.setTimeout(hideBootSplash,7000);
  tiles.on('tileerror',()=>{ if(tileErrors===0)window.setTimeout(hideBootSplash,1200);
   tileErrors++;
   if(tileErrors===5) $('routeStatus').textContent='Certaines tuiles de la carte ne se chargent pas. Vérifiez votre connexion.';
@@ -1578,81 +1577,8 @@ function renderReceiptRouteMap(){
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
 
-function showGESplash(){const splash=$('geSplash');if(!splash)return;const first=splash.querySelector('.splash-g'),second=splash.querySelector('.splash-e');splash.classList.remove('hide');splash.classList.add('show');function write(el,word){if(!el)return;el.textContent='';for(let i=0;i<word.length;i++){const ch=document.createElement('b');ch.textContent=word.charAt(i);ch.style.animationDelay=(i*45)+'ms';el.appendChild(ch)}}write(first,'GREAT');write(second,'EXPERTIZ');}
+function showGESplash(finalWrite=false){const splash=$('geSplash');if(!splash)return;const letters=splash.querySelector('.splashName span');splash.classList.remove('hide');splash.classList.add('show');if(letters){letters.style.animation='none';letters.style.clipPath='inset(0 100% 0 0)';void letters.offsetWidth;letters.style.animation=finalWrite?'splashWrite 2.8s steps(14,end) .15s forwards':'splashWrite 2.8s steps(14,end) .15s infinite'}}
 function hideGESplash(delay){const splash=$('geSplash');if(!splash)return;setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},delay||0)}
-showGESplash(); // Animation historique du 22 décembre.
- 
-/* ---------- Envoi de la demande client sans code OTP (réponse GE_ORDER_RESULT) ---------- */
-let busy=false;
-const rid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function callServer(data){
- return new Promise(resolve=>{
-  if(!SERVER_OK){resolve({ok:false,error:'CONFIG',message:'Configuration manquante : l’adresse du serveur n’est pas renseignée (fichier config.js).'});return}
-  const id=rid();data.rid=id;let done=false;
-  const f=document.createElement('form');f.method='POST';f.action=SCRIPT_URL;f.target='geOrderFrame';f.style.display='none';
-  Object.keys(data).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=data[k];f.appendChild(i)});
-  const onMsg=e=>{const d=e.data;if(!d||typeof d!=='object'||(d.type!=='GE_ORDER_RESULT'&&d.type!=='GE_OTP_RESULT')||d.rid!==id)return;finish(d)};
-  const t=setTimeout(()=>finish({ok:false,error:'TIMEOUT',message:'Le délai de réponse du serveur est dépassé. Votre demande a peut-être été enregistrée : ne la renvoyez pas tout de suite. Vérifiez d’abord auprès de GREAT EXPERTIZ.'}),30000);
-  function finish(d){if(done)return;done=true;clearTimeout(t);window.removeEventListener('message',onMsg);f.remove();resolve(d)}
-  window.addEventListener('message',onMsg);document.body.appendChild(f);f.submit();
- });
-}
-function setBusy(on){busy=on;['submitBtn'].forEach(id=>{const b=$(id);if(b)b.disabled=on});if(on)showGESplash();else hideGESplash(0)}
-let timerHandle=null;
-async function requestCodeFlow(){
- if(busy)return;
- if(!formOk())return;
- if(!startCoords||!endCoords){
-  showStep(1);showStatus('Le départ et l’arrivée doivent être positionnés sur la carte avant l’envoi.','err');return;
- }
- $('status').style.display='none';setBusy(true);
- /* Ne jamais transmettre une commande avec une distance vide ou une ancienne distance. */
- if(distanceKm===null||routeDurationMinutes===null){
-  $('routeStatus').textContent='Nouvelle tentative de calcul de la distance routière…';
-  await calculateRoute();
- }
- if(distanceKm===null||routeDurationMinutes===null){
-  setBusy(false);showStep(1);
-  showStatus('La distance routière n’a pas pu être calculée. Votre commande n’a pas été envoyée. Vérifiez les lieux puis appuyez sur « Voir le trajet » pour réessayer.','err');return;
- }
- const d=await callServer(Object.assign({action:'submitOrder'},getPayload()));
- if(d.ok){finishSubmit(d);return}
- setBusy(false);
- showStatus(d.message||"Votre demande n’a pas pu être enregistrée. Réessayez.",'err');
-}
-function finishSubmit(d){
- requestCode=d.code;if(timerHandle){clearInterval(timerHandle);timerHandle=null}
- const p=getPayload(),rows=[['Date et heure',new Date().toLocaleString('fr-FR')],['Client',p.nom+' · '+p.telephone],['Prestation',p.prestation],['Date souhaitée',p.dateSouhaitee||'À convenir'],['Destinataire',[p.nomDestinataire,p.telephoneDestinataire].filter(Boolean).join(' · ')||'Client'],['Enlèvement',p.enlevement],['Livraison',p.livraison],['Objets ou marchandises',p.detail],['Poids total',weightText()||'Non communiqué'],['Étage enlèvement',p.etageEnlevement+' · Ascenseur : '+p.ascenseurEnlevement],['Étage livraison',p.etageLivraison+' · Ascenseur : '+p.ascenseurLivraison],['Manutentionnaires',p.manutentionnaires==='0'?'Non':'Oui · '+p.manutentionnaires+' personne(s)'],];
- $('receiptText').textContent=requestCode;$('confirmMsg').textContent=d.message||'Un conseiller du service client vous contactera pour la suite. Veuillez conserver votre numéro de commande, il vous sera demandé pour le suivi de votre dossier.';
- renderReceiptRoute(p);
- const dl=$('rdl');dl.innerHTML='';rows.forEach(r=>{const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=r[1];dl.appendChild(t);dl.appendChild(v)});
- $('trackLink').href='./index.html?code='+encodeURIComponent(requestCode)+'#suivi';
- $('receipt').style.display='block';$('panel').classList.add('done');$('panelTitle').textContent='Demande enregistrée';showStep(6);expandedOnce=true;setFull(true);$('formBody').scrollTop=0;setTimeout(renderReceiptRouteMap,80);
- busy=false;const submitButton=$('submitBtn');if(submitButton)submitButton.disabled=false;
- hideGESplash(0);
-}
-$('orderForm').addEventListener('submit',e=>e.preventDefault());
-$('submitBtn').addEventListener('click',requestCodeFlow);
-$('need').addEventListener('input',()=>{$('needCount').textContent=$('need').value.length+' / 3000'});
-$('weightUnknown').addEventListener('change',()=>{const f=$('weight');f.disabled=$('weightUnknown').checked;if(f.disabled)f.value='';});
-
-function setAccessChoice(place,value){
- const floor=$(place+'Floor'),lift=$(place+'Lift'),wrap=$(place+'FloorWrap');
- const buttons=[...document.querySelectorAll('[data-access-place="'+place+'"]')];
- buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accessValue===value)));
- lift.value=value==='lift'?'Oui':'Non';
- wrap.hidden=value!=='floor';
- if(value==='lift')floor.value='';
-}
-document.querySelectorAll('[data-access-place]').forEach(b=>b.addEventListener('click',()=>setAccessChoice(b.dataset.accessPlace,b.dataset.accessValue)));
-function setHelperChoice(value){
- $('helpersNeeded').value=value;
- document.querySelectorAll('[data-helper-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.helperChoice===value)));
- $('helpersCountWrap').hidden=value!=='Oui';
- if(value!=='Oui')$('helpers').value='';
-}
-document.querySelectorAll('[data-helper-choice]').forEach(b=>b.addEventListener('click',()=>setHelperChoice(b.dataset.helperChoice)));
-['name','phone','recipientPhone','email','need','access','notes','date','service','pickupFloor','pickupLift','deliveryFloor','deliveryLift','helpersNeeded','helpers','weight'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',()=>{});});
 
 /* ---------- Suggestions de communes et villes ---------- */
 const ABIDJAN='Abobo|Adjamé|Anyama|Attécoubé|Bingerville|Cocody|Koumassi|Marcory|Plateau|Port-Bouët|Songon|Treichville|Yopougon|Abidjan';
