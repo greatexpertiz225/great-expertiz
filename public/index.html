@@ -148,16 +148,14 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
  footer .fg{grid-template-columns:1fr 1fr}.hero{padding:34px 0 60px}.stage .pic{min-height:230px}.g2{grid-template-columns:1fr}
 }
 @media(max-width:560px){footer .fg{grid-template-columns:1fr}.tbox{flex-direction:column}.thumbs{grid-template-columns:repeat(3,1fr)}.nav .wrap{gap:8px}.lang button{padding:5px 9px}}
-#splash{display:none}#splash.on,#splash.out{display:flex}
-#splash{position:fixed;inset:0;z-index:9999;background:#fff;align-items:center;justify-content:center;transition:opacity .5s}
-#splash.out{opacity:0;pointer-events:none}.sp-in{text-align:center;padding:20px}
-#spLogo{display:block;margin:0 auto 14px;width:120px;height:auto;animation:spPop .7s ease both}
-.sp-word{font:800 clamp(30px,8vw,52px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:3px;display:flex;justify-content:center;gap:.4em;flex-wrap:wrap}
-.sp-g{color:#8fa814;display:inline-flex}.sp-e{color:#0b6a99;display:inline-flex}
-.sp-word b{opacity:0;transform:translateY(10px);animation:spIn .45s ease forwards}
-.sp-line{display:block;height:4px;width:0;max-width:260px;margin:14px auto 10px;border-radius:4px;background:#27a9e1;animation:spLine .6s .5s ease forwards}
-.sp-tag{font-size:12px;letter-spacing:3px;font-weight:700;color:#5b6e80;opacity:0;animation:spIn .4s .75s ease forwards}
-@keyframes spIn{to{opacity:1;transform:none}}@keyframes spLine{to{width:70%}}@keyframes spPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+/* Même écran de chargement que la page Commande */
+#geSplash{position:fixed;inset:0;z-index:5000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s ease}
+#geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain}
+.splashName{font-size:clamp(25px,6vw,38px);font-weight:900;letter-spacing:1px;color:var(--blue-d);overflow:hidden;white-space:nowrap}
+.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 2.8s steps(14,end) .2s infinite}
+.splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
+@keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
+#geSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
 
 #firstGuide[hidden]{display:none!important}
 #firstGuide{position:fixed;inset:0;z-index:12000;background:rgba(7,31,51,.62);display:flex;align-items:center;justify-content:center;padding:18px}
@@ -193,14 +191,31 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-in"><img id="spLogo" alt="" width="120" height="120"><div class="sp-word"><span class="sp-g"></span><span class="sp-e"></span></div><i class="sp-line"></i><div class="sp-tag">TRANSPORT. LOGISTIQUE. B2B</div></div></div>
-<script>(function(){var s=document.getElementById('splash');if(!s)return;
-function hide(){s.classList.add('out');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},600)}
-try{if(sessionStorage.getItem('geSplash')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){s.parentNode.removeChild(s);return}sessionStorage.setItem('geSplash','1')}catch(e){}
-document.addEventListener('DOMContentLoaded',function(){var lg=document.querySelector('header img'),sl=document.getElementById('spLogo');if(lg&&sl)sl.src=lg.src});
-function letters(el,t,d0){for(var i=0;i<t.length;i++){var x=document.createElement('b');x.textContent=t.charAt(i);x.style.animationDelay=(d0+i*70)+'ms';el.appendChild(x)}}
-letters(s.querySelector('.sp-g'),'GREAT',250);letters(s.querySelector('.sp-e'),'EXPERTIZ',700);
-s.className='on';setTimeout(hide,1550);window.addEventListener('load',function(){setTimeout(hide,1200)});})();</script>
+<div id="geSplash" class="show" role="status" aria-label="Chargement GREAT EXPERTIZ">
+ <img id="geSplashLogo" alt="Logo GREAT EXPERTIZ">
+ <div class="splashName"><span>GREAT EXPERTIZ</span></div>
+ <div class="splashTag">TRANSPORT. LOGISTIQUE. B2B</div>
+</div>
+<script>(function(){
+ const splash=document.getElementById('geSplash');
+ if(!splash)return;
+ const started=Date.now();
+ const logo=document.getElementById('geSplashLogo');
+ function setLogo(){const brand=document.querySelector('.logo img');if(brand&&logo)logo.src=brand.src}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setLogo,{once:true});else setLogo();
+ let hidden=false;
+ function hideWhenReady(){
+  if(hidden)return;
+  hidden=true;
+  const wait=Math.max(0,3000-(Date.now()-started));
+  setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   splash.classList.remove('show');
+   splash.classList.add('hide');
+  })),wait);
+ }
+ window.addEventListener('load',hideWhenReady,{once:true});
+ setTimeout(hideWhenReady,7000);
+})();</script>
 
 <div class="road" aria-hidden="true"><i class="truck" id="truck">🚚</i></div>
 <header class="nav" id="nav"><div class="wrap">
