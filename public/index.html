@@ -110,6 +110,13 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
 .copy{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;text-align:center;font-size:13px}
 #orderOverlay{position:fixed;inset:0;z-index:1000;background:#fff}#orderOverlay[hidden]{display:none}
 #orderOverlay iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#e5edf3}
+#orderLoading{position:absolute;inset:0;z-index:3;background:#fff;display:flex;align-items:center;justify-content:center}
+#orderLoading[hidden]{display:none}
+.orderLoadingName{display:flex;gap:clamp(8px,2vw,18px);font:900 clamp(25px,8vw,52px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:clamp(1px,.5vw,4px);white-space:nowrap;color:#27a9e1}
+.orderLoadingName span{animation:orderLetters 1.5s ease both}
+.orderLoadingName span:nth-child(2){animation-delay:.28s}
+@keyframes orderLetters{0%{opacity:0;transform:translateY(9px)}65%,100%{opacity:1;transform:translateY(0)}}
+
 .oclose{position:absolute;top:12px;right:12px;z-index:2;background:#fff;color:var(--navy);border:0;border-radius:999px;padding:10px 16px;font:800 14px "Segoe UI",Arial,sans-serif;box-shadow:0 6px 18px #0006;cursor:pointer}
 @media(max-width:1279px){
  :root{--lh:48px;--hh:76px}
@@ -317,7 +324,7 @@ if(document.readyState==='complete')afterLoad();else window.addEventListener('lo
 </div></footer>
 
 <div id="faqOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="faqTitle"><button type="button" class="oclose" id="faqClose">✕ Fermer</button><div class="wrap faqwrap"><div class="kick">Aide</div><h2 id="faqTitle">Questions fréquentes</h2><p class="sub">Des réponses simples pour découvrir GREAT EXPERTIZ et passer votre première commande.</p><div id="faqList"><details><summary>Comment passer une commande ?</summary><p>Touchez « Passer une commande ». Indiquez le lieu d’enlèvement et de livraison, votre type de transport, vos coordonnées et décrivez simplement ce que vous souhaitez transporter. Touchez « Envoyer ma demande ». Une fois l’enregistrement confirmé, votre numéro de commande s’affiche ; GREAT EXPERTIZ étudie votre demande et vous adresse un devis.</p></details><details><summary>Comment renseigner l’adresse de départ et l’adresse d’arrivée ?</summary><p>Choisissez d’abord la commune ou la ville dans le menu, puis précisez le quartier, la rue et le numéro dans la case en dessous. Le point se place sur la carte et le trajet se trace automatiquement.</p></details><details><summary>Comment utiliser la géolocalisation ?</summary><p>Touchez « Ma position GPS » et autorisez l’accès à votre position quand votre navigateur le demande : votre position devient le lieu d’enlèvement. Si vous refusez, choisissez le lieu dans les menus. Si rien ne se passe, activez la localisation du téléphone et ouvrez le site dans Chrome ou Safari (pas dans une application de messagerie).</p></details><details><summary>Dois-je choisir un véhicule ?</summary><p>Non. GREAT EXPERTIZ détermine le véhicule adapté après analyse de votre demande, du volume, du poids et des contraintes de la marchandise. Vous décrivez simplement votre besoin.</p></details><details><summary>Que dois-je décrire ?</summary><p>Ce que vous souhaitez transporter, avec des mots simples (par exemple « 2 canapés, 1 réfrigérateur, 8 cartons »). Vous pouvez ajouter un poids estimé si vous le connaissez ; sinon, cochez « Je ne sais pas ». GREAT EXPERTIZ évalue le volume et le poids.</p></details><details><summary>Qui fournit l’emballage ?</summary><p>Les cartons, films, papiers bulle, rubans et housses ne sont ni fournis ni inclus dans le transport. Vous indiquez si vos marchandises sont déjà emballées, si vous souhaitez une protection supplémentaire ou si vous avez besoin de conseils. Toute prestation d’emballage fait l’objet d’une cotation séparée.</p></details><details><summary>Comment obtenir mon numéro de commande ?</summary><p>Votre numéro de commande s’affiche dès que le serveur confirme l’enregistrement de votre demande. Notez-le : il sert au suivi. Si aucune confirmation n’apparaît, contactez GREAT EXPERTIZ avant de renvoyer votre demande.</p></details><details><summary>Reçois-je un reçu ?</summary><p>À la fin de la demande, vous pouvez télécharger un récapitulatif. Ce n’est pas un reçu définitif : GREAT EXPERTIZ vous transmet d’abord un devis. Si vous l’acceptez, le reçu définitif est établi avec le même numéro de commande.</p></details><details><summary>Comment suivre une commande ?</summary><p>Dans la section « Suivre ma commande » de l’accueil, saisissez votre numéro de commande (par exemple GE-261124-AB3K). Vous voyez le statut et les communes de départ et d’arrivée.</p></details><details><summary>Comment contacter GREAT EXPERTIZ en cas de problème ?</summary><p>Appelez le +225 07 48 11 03 35 ou écrivez sur WhatsApp. Si vous avez un compte, vous pouvez aussi écrire depuis la messagerie de « Mon espace ».</p></details></div><p style="text-align:center;margin:28px 0 8px"><button type="button" class="btn btn-g" data-order>Passer une commande →</button></p></div></div>
-<div id="orderOverlay" hidden><button type="button" class="oclose" id="oclose">✕ Fermer</button><iframe id="orderFrame" title="Commande de transport" allow="geolocation"></iframe></div>
+<div id="orderOverlay" hidden><div id="orderLoading" aria-label="Chargement GREAT EXPERTIZ"><!-- GE: ancien chargement blanc avant ouverture de Commande --><div class="orderLoadingName"><span>GREAT</span><span>EXPERTIZ</span></div></div><button type="button" class="oclose" id="oclose">✕ Fermer</button><iframe id="orderFrame" title="Commande de transport" allow="geolocation"></iframe></div>
 <div id="firstGuide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
  <div class="guidebox">
   <div class="guideprogress" id="guideProgress">GUIDE DE DÉCOUVERTE · 1/6</div>
@@ -422,7 +429,11 @@ function fillLoc(){opts($('localisation'),tr('Choisir une commune ou une ville�
 function openOrder(p){
  const q=new URLSearchParams();q.set('embed','1');q.set('lang',lang);
  let has=false;if(p)['prestation','depart','arrivee','departDetail','arriveeDetail'].forEach(k=>{if(p[k]){q.set(k,p[k]);has=true}});
- const f=$('orderFrame');if(has||!f.getAttribute('src'))f.src='commande.html?'+q.toString();
+ const f=$('orderFrame'),loader=$('orderLoading'),nextSrc='commande.html?'+q.toString();
+ const needsLoad=has||!f.getAttribute('src')||f.getAttribute('src')!==nextSrc;
+ loader.hidden=false;
+ if(needsLoad){f.addEventListener('load',()=>{loader.hidden=true},{once:true});f.src=nextSrc;}
+ else{setTimeout(()=>{loader.hidden=true},1100);}
  $('orderOverlay').hidden=false;document.body.classList.add('lock');
  try{history.pushState({ge:'order'},'','#commande')}catch(e){}
 }
