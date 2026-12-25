@@ -477,6 +477,17 @@ body.sheetfull .leaflet-control-container{display:none!important}
 #receipt .rdl dt,#receipt .rdl dd{overflow-wrap:anywhere}
 #receipt .rdl dt:nth-of-type(9),#receipt .rdl dd:nth-of-type(9){font-size:12px;font-weight:900;color:#075985;background:#eaf5fb;padding:5px;border-radius:5px}
 #finalQr{padding:4px!important;margin:3px auto!important;line-height:0}
+#geSplash{position:fixed;inset:0;z-index:5000;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s ease}
+#geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain}
+.splashName{font:800 clamp(30px,8vw,52px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:3px;display:flex;justify-content:center;gap:.4em;white-space:nowrap}
+.splashName .splash-g,.splashName .splash-e{display:inline-flex}
+.splashName .splash-g{color:#8fa814}.splashName .splash-e{color:#0b6a99}
+.splashName b{opacity:0;transform:translateY(10px);animation:splashLetterCycle 3200ms ease-in-out infinite}
+@keyframes splashLetterCycle{0%,12%{opacity:0;transform:translateY(10px)}24%,60%{opacity:1;transform:translateY(0)}78%,100%{opacity:0;transform:translateY(-7px)}}
+.splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
+@keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
+#geSplash.show{display:flex;opacity:1;visibility:visible;pointer-events:auto}
+#geSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
 #finalQr canvas,#finalQr img{width:104px!important;height:104px!important;max-width:100%}
 #receipt>.hint{font-size:9px;line-height:1.2;margin:3px auto;max-width:330px}
 @media(min-width:700px){#receipt{max-width:760px;margin:8px auto!important;padding:14px!important}#receiptRoute{padding:10px 14px}#receipt .rdl{grid-template-columns:130px 1fr;font-size:12px}#finalQr canvas,#finalQr img{width:116px!important;height:116px!important}}
@@ -993,12 +1004,6 @@ html,body{overflow:hidden!important}
 #step4 .access-floor[hidden],#step4 .helper-count[hidden]{display:none!important}
 #step4 .helper-count{margin:9px 0 0}
 
-/* GE: chargement habituel restauré — fond blanc, lettres uniquement */
-#geSplash{background:#fff!important;gap:0!important}
-#geSplash img,.splashTag{display:none!important}
-#geSplash:before,#geSplash:after{display:none!important;content:none!important}
-.splashName{ text-shadow:none!important }
-.splashName .splash-g,.splashName .splash-e{color:#27a9e1!important}
 </style>
 <div class="access-card">
  <p class="access-title">Lieu d’enlèvement</p>
