@@ -141,21 +141,18 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
  footer .fg{grid-template-columns:1fr 1fr}.hero{padding:34px 0 60px}.stage .pic{min-height:230px}.g2{grid-template-columns:1fr}
 }
 @media(max-width:560px){footer .fg{grid-template-columns:1fr}.tbox{flex-direction:column}.thumbs{grid-template-columns:repeat(3,1fr)}.nav .wrap{gap:8px}.lang button{padding:5px 9px}}
-#splash{display:flex;position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 42%,#155477 0%,#0b2d46 48%,#061827 100%);align-items:center;justify-content:center;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+#splash{position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 42%,#155477 0%,#0b2d46 48%,#061827 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,30px);transition:opacity .65s ease,visibility .65s ease;overflow:hidden}
 #splash.out{opacity:0;visibility:hidden;pointer-events:none}
-.sp-in{position:relative;text-align:center;width:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none}
-#spLogo{display:none}
-.sp-word{font:900 clamp(38px,11vw,76px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:clamp(1px,.6vw,5px);display:flex;justify-content:center;gap:.22em;flex-wrap:nowrap;text-shadow:0 5px 24px #0008}
-.sp-g{color:#b7d334;display:inline-flex}.sp-e{color:#fff;display:inline-flex}
-.sp-word b{opacity:0;transform:translateY(12px);animation:spIn .45s ease forwards}
-.sp-line{display:block;position:relative;overflow:hidden;height:7px;width:min(76vw,390px);margin:28px auto 16px;border-radius:99px;background:#ffffff35}
-.sp-line:after{content:"";position:absolute;inset:0;width:38%;border-radius:99px;background:linear-gradient(90deg,#27a9e1,#b7d334,#27a9e1);box-shadow:0 0 18px #27a9e1;animation:spProgress 1.35s ease-in-out infinite}
-.sp-tag{font-size:clamp(11px,2.8vw,15px);letter-spacing:clamp(1px,.5vw,4px);font-weight:800;color:#fff;opacity:1;animation:none}
-.sp-tag:after{content:"CHARGEMENT EN COURS…";display:block;margin-top:18px;color:#bdeaff;font-size:11px;letter-spacing:3px;font-weight:700}
-@keyframes spIn{to{opacity:1;transform:none}}@keyframes spPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
-@keyframes spProgress{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
-@keyframes spBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
-
+.splashName{font:900 clamp(38px,11vw,76px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:clamp(1px,.6vw,5px);display:flex;justify-content:center;gap:.22em;white-space:nowrap;text-shadow:0 5px 24px #0008}
+.splashName .splash-g,.splashName .splash-e{display:inline-flex}
+.splashName .splash-g{color:#b7d334}.splashName .splash-e{color:#fff}
+.splashName b{opacity:0;transform:translateY(12px);animation:splashLetterCycle 3200ms ease-in-out infinite}
+@keyframes splashLetterCycle{0%,12%{opacity:0;transform:translateY(12px)}24%,60%{opacity:1;transform:translateY(0)}78%,100%{opacity:0;transform:translateY(-7px)}}
+.splashTag{font-size:clamp(11px,2.8vw,15px);letter-spacing:clamp(1px,.5vw,4px);font-weight:800;color:#fff;text-align:center}
+#splash:after{content:"";position:absolute;bottom:15vh;left:12%;width:76%;height:7px;border-radius:99px;background:linear-gradient(90deg,#27a9e1,#b7d334,#27a9e1);background-size:220% 100%;box-shadow:0 0 20px #27a9e188;animation:geSplashBar 1.5s linear infinite}
+#splash:before{content:"CHARGEMENT EN COURS…";position:absolute;bottom:calc(15vh + 20px);color:#bdeaff;font:700 11px Arial,sans-serif;letter-spacing:3px}
+@keyframes geSplashBar{to{background-position:220% 0}}
+@media(prefers-reduced-motion:reduce){.splashName b,#splash:after{animation:none;opacity:1;transform:none}}
 #firstGuide[hidden]{display:none!important}
 #firstGuide{position:fixed;inset:0;z-index:12000;background:rgba(7,31,51,.62);display:flex;align-items:center;justify-content:center;padding:18px}
 #firstGuide .guidebox{width:min(100%,390px);max-height:calc(100dvh - 36px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 54px #071f3350}
@@ -190,14 +187,16 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-in"><img id="spLogo" alt="" width="120" height="120"><div class="sp-word"><span class="sp-g"></span><span class="sp-e"></span></div><i class="sp-line"></i><div class="sp-tag">TRANSPORT. LOGISTIQUE. B2B</div></div></div>
+<div id="splash" role="status" aria-label="Chargement GREAT EXPERTIZ">
+ <div class="splashName"><span class="splash-g"></span><span class="splash-e"></span></div>
+ <div class="splashTag">TRANSPORT. LOGISTIQUE. B2B</div>
+</div>
 <script>(function(){var s=document.getElementById('splash');if(!s)return;var began=Date.now(),closed=false;
 function hide(){if(closed)return;closed=true;s.classList.add('out');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},550)}
-function afterLoad(){setTimeout(hide,Math.max(0,2400-(Date.now()-began)))}
-document.addEventListener('DOMContentLoaded',function(){var lg=document.querySelector('header img'),sl=document.getElementById('spLogo');if(lg&&sl)sl.src=lg.src});
+function afterLoad(){setTimeout(hide,Math.max(0,2200-(Date.now()-began)))}
 function letters(el,t,d0){for(var i=0;i<t.length;i++){var x=document.createElement('b');x.textContent=t.charAt(i);x.style.animationDelay=(d0+i*70)+'ms';el.appendChild(x)}}
-letters(s.querySelector('.sp-g'),'GREAT',250);letters(s.querySelector('.sp-e'),'EXPERTIZ',700);
-s.classList.add('on');if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad,{once:true});setTimeout(hide,15000);})();</script>
+letters(s.querySelector('.splash-g'),'GREAT',250);letters(s.querySelector('.splash-e'),'EXPERTIZ',700);
+if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad,{once:true});setTimeout(hide,15000);})();</script>
 
 <div class="road" aria-hidden="true"><i class="truck" id="truck">🚚</i></div>
 <header class="nav" id="nav"><div class="wrap">
