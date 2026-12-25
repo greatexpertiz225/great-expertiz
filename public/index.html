@@ -210,11 +210,12 @@ body.ge-loading > *:not(#geSplash){visibility:hidden!important}
  function finishWhenReady(){
   if(hidden||!pageReady||!lettersComplete)return;
   hidden=true;
+  const remaining=Math.max(0,3600-(Date.now()-started));
   setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
    splash.classList.remove('show');
    splash.classList.add('hide');
    setTimeout(()=>document.body.classList.remove('ge-loading'),500);
-  })),850);
+  })),remaining);
  }
  function markLettersComplete(){
   if(lettersComplete)return;
