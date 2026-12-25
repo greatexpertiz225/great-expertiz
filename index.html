@@ -148,15 +148,17 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
  footer .fg{grid-template-columns:1fr 1fr}.hero{padding:34px 0 60px}.stage .pic{min-height:230px}.g2{grid-template-columns:1fr}
 }
 @media(max-width:560px){footer .fg{grid-template-columns:1fr}.tbox{flex-direction:column}.thumbs{grid-template-columns:repeat(3,1fr)}.nav .wrap{gap:8px}.lang button{padding:5px 9px}}
-#splash{position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 42%,#155477 0%,#0b2d46 48%,#061827 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,30px);transition:opacity .65s ease,visibility .65s ease;overflow:hidden}
-#splash.out{opacity:0;visibility:hidden;pointer-events:none}
-.splashName{font:900 clamp(38px,11vw,76px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:clamp(1px,.6vw,5px);display:flex;justify-content:center;gap:.22em;white-space:nowrap;text-shadow:0 5px 24px #0008;animation:splashBreath 2s ease-in-out 1.5s infinite}
-.splashName .splash-g,.splashName .splash-e{display:inline-flex}
-.splashName .splash-g{color:#b7d334}.splashName .splash-e{color:#fff}
-.splashName b{opacity:0;transform:translateY(10px);animation:splashLetterIn .48s ease-out forwards}
-@keyframes splashLetterIn{to{opacity:1;transform:translateY(0)}}
-@keyframes splashBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-@media(prefers-reduced-motion:reduce){.splashName,.splashName b{animation:none;opacity:1;transform:none}}
+#splash{display:none}#splash.on,#splash.out{display:flex}
+#splash{position:fixed;inset:0;z-index:9999;background:#fff;align-items:center;justify-content:center;transition:opacity .5s}
+#splash.out{opacity:0;pointer-events:none}.sp-in{text-align:center;padding:20px}
+#spLogo{display:block;margin:0 auto 14px;width:120px;height:auto;animation:spPop .7s ease both}
+.sp-word{font:800 clamp(30px,8vw,52px)/1 "Segoe UI",Arial,sans-serif;letter-spacing:3px;display:flex;justify-content:center;gap:.4em;flex-wrap:wrap}
+.sp-g{color:#8fa814;display:inline-flex}.sp-e{color:#0b6a99;display:inline-flex}
+.sp-word b{opacity:0;transform:translateY(10px);animation:spIn .45s ease forwards}
+.sp-line{display:block;height:4px;width:0;max-width:260px;margin:14px auto 10px;border-radius:4px;background:#27a9e1;animation:spLine .6s .5s ease forwards}
+.sp-tag{font-size:12px;letter-spacing:3px;font-weight:700;color:#5b6e80;opacity:0;animation:spIn .4s .75s ease forwards}
+@keyframes spIn{to{opacity:1;transform:none}}@keyframes spLine{to{width:70%}}@keyframes spPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
 #firstGuide[hidden]{display:none!important}
 #firstGuide{position:fixed;inset:0;z-index:12000;background:rgba(7,31,51,.62);display:flex;align-items:center;justify-content:center;padding:18px}
 #firstGuide .guidebox{width:min(100%,390px);max-height:calc(100dvh - 36px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 54px #071f3350}
@@ -191,15 +193,14 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Chargement GREAT EXPERTIZ">
- <div class="splashName"><span class="splash-g"></span><span class="splash-e"></span></div>
-</div>
-<script>(function(){var s=document.getElementById('splash');if(!s)return;var began=Date.now(),closed=false;
-function hide(){if(closed)return;closed=true;s.classList.add('out');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},550)}
-function afterLoad(){setTimeout(hide,Math.max(0,2200-(Date.now()-began)))}
+<div id="splash" aria-hidden="true"><div class="sp-in"><img id="spLogo" alt="" width="120" height="120"><div class="sp-word"><span class="sp-g"></span><span class="sp-e"></span></div><i class="sp-line"></i><div class="sp-tag">TRANSPORT. LOGISTIQUE. B2B</div></div></div>
+<script>(function(){var s=document.getElementById('splash');if(!s)return;
+function hide(){s.classList.add('out');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},600)}
+try{if(sessionStorage.getItem('geSplash')||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){s.parentNode.removeChild(s);return}sessionStorage.setItem('geSplash','1')}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){var lg=document.querySelector('header img'),sl=document.getElementById('spLogo');if(lg&&sl)sl.src=lg.src});
 function letters(el,t,d0){for(var i=0;i<t.length;i++){var x=document.createElement('b');x.textContent=t.charAt(i);x.style.animationDelay=(d0+i*70)+'ms';el.appendChild(x)}}
-letters(s.querySelector('.splash-g'),'GREAT',0);letters(s.querySelector('.splash-e'),'EXPERTIZ',350);
-if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad,{once:true});setTimeout(hide,15000);})();</script>
+letters(s.querySelector('.sp-g'),'GREAT',250);letters(s.querySelector('.sp-e'),'EXPERTIZ',700);
+s.className='on';setTimeout(hide,1550);window.addEventListener('load',function(){setTimeout(hide,1200)});})();</script>
 
 <div class="road" aria-hidden="true"><i class="truck" id="truck">🚚</i></div>
 <header class="nav" id="nav"><div class="wrap">
