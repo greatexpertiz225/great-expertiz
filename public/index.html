@@ -152,7 +152,7 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
 #geSplash{position:fixed;inset:0;z-index:5000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s ease}
 #geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain}
 .splashName{font-size:clamp(25px,6vw,38px);font-weight:900;letter-spacing:1px;color:var(--blue-d);overflow:hidden;white-space:nowrap}
-.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 2.8s steps(14,end) .2s infinite}
+.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 2.8s steps(14,end) .2s forwards}
 .splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
 @keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
 #geSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -203,18 +203,31 @@ footer img{height:54px;width:auto;display:block;margin-bottom:12px}
  const logo=document.getElementById('geSplashLogo');
  function setLogo(){const brand=document.querySelector('.logo img');if(brand&&logo)logo.src=brand.src}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setLogo,{once:true});else setLogo();
+ let pageReady=document.readyState==='complete';
+ let lettersComplete=false;
  let hidden=false;
- function hideWhenReady(){
-  if(hidden)return;
+ function finishWhenReady(){
+  if(hidden||!pageReady||!lettersComplete)return;
   hidden=true;
-  const wait=Math.max(0,3000-(Date.now()-started));
   setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
    splash.classList.remove('show');
    splash.classList.add('hide');
-  })),wait);
+  })),850);
  }
- window.addEventListener('load',hideWhenReady,{once:true});
- setTimeout(hideWhenReady,7000);
+ function markLettersComplete(){
+  if(lettersComplete)return;
+  lettersComplete=true;
+  finishWhenReady();
+ }
+ const letters=splash.querySelector('.splashName span');
+ if(letters){
+  letters.addEventListener('animationend',markLettersComplete,{once:true});
+  setTimeout(markLettersComplete,3300);
+ }else{
+  markLettersComplete();
+ }
+ window.addEventListener('load',()=>{pageReady=true;finishWhenReady()},{once:true});
+ if(pageReady)finishWhenReady();
 })();</script>
 
 <div class="road" aria-hidden="true"><i class="truck" id="truck">🚚</i></div>
