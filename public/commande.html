@@ -1832,8 +1832,6 @@ function downloadSummary(){
 $('dlBtn').addEventListener('click',downloadSummary);
 $('rLogo').src=LOGO_URI;
 $('geSplashLogo').src=LOGO_URI;
-/* À l'ouverture : terminer l'écriture complète de GREAT EXPERTIZ avant de révéler la commande. */
-showGESplash(true);afterSplashWrite(()=>hideGESplash(0));
 try{const today=new Date().toISOString().slice(0,10);['date'].forEach(id=>{if($(id))$(id).min=today})}catch(e){}
 $('routeBtn').addEventListener('click',goMap);
 showStep(1);
