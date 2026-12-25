@@ -918,6 +918,11 @@ html,body{overflow:hidden!important}
  <div class="splashName"><span class="splash-g"></span><span class="splash-e"></span></div>
  <div class="splashTag">TRANSPORT. LOGISTIQUE. B2B</div>
 </div>
+<script>(function(){var s=document.getElementById('geSplash');if(!s)return;var began=Date.now(),closed=false;
+function hide(){if(closed)return;closed=true;s.classList.remove('show');s.classList.add('hide');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},550)}
+function afterLoad(){setTimeout(hide,Math.max(0,900-(Date.now()-began)))}
+if(document.readyState==='complete')afterLoad();else window.addEventListener('load',afterLoad,{once:true});
+setTimeout(hide,15000);})();</script>
 <div id="map" aria-label="Carte GPS de l’itinéraire"></div>
 <header id="topbar">
   <a class="brand" href="./index.html" target="_top" aria-label="GREAT EXPERTIZ, accueil"><span class="g">GREAT</span> <span class="b">EXPERTIZ</span></a>
