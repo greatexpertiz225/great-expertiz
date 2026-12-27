@@ -1183,8 +1183,15 @@ window.GE_GATE = (function(){
     }
   }
 
+  function geNoteVal_(o,re){var m=re.exec(String((o&&o.notes)||''));return m?m[1].trim():'';}
+  function geOrderKm_(o){
+    if(!o)return '';
+    if(parseFloat(String(o.distanceKm||'').replace(',','.'))>0)return o.distanceKm;
+    var m=/Distance routi[èe]re\s*:\s*([0-9]+(?:[.,][0-9]+)?)\s*km/i.exec(String(o.notes||''));
+    return m?m[1]:'';
+  }
   function geKmText(o){
-    var el=document.getElementById('quoteDistance'),v=(el&&el.value)||(o&&o.distanceKm)||'';
+    var el=document.getElementById('quoteDistance'),v=(el&&el.value)||geOrderKm_(o);
     var n=parseFloat(String(v).replace(',','.'));
     return n>0?n.toLocaleString('fr-FR')+' km':'Non renseignée';
   }
@@ -1369,10 +1376,14 @@ window.GE_GATE = (function(){
   function geRenderOrderPreview(o){
     var b=document.getElementById('quoteOrderPreview');
     if(!o){b.hidden=true;b.innerHTML='';return;}
-    var rows=[['Référence',o.code],['Date',o.date],['Prestation',o.prestation],['Client',o.nom],['Téléphone',o.telephone],['Destinataire',o.contact],['Tél. destinataire',o.telephoneDestinataire],['Enlèvement',o.enlevement],['Livraison',o.livraison],['Distance à parcourir',geKmText(o)],['Date souhaitée',o.dateSouhaitee],['Fréquence',o.frequence],['Paiement',o.paiement],['Statut',o.statut]];
+    var rows=[['Référence',o.code],['Date',o.date],['Prestation',o.prestation],['Client',o.nom],['Téléphone',o.telephone],['Destinataire',o.contact],['Tél. destinataire',o.telephoneDestinataire],['Enlèvement',o.enlevement],['Livraison',o.livraison],['Distance à parcourir',geKmText(o)],['Durée estimée',o.dureeMin?o.dureeMin+' min':''],['E-mail du client',geNoteVal_(o,/E-mail client\s*:\s*([^\s|]+)/i)],['Communes',geNoteVal_(o,/Communes\s*:\s*([^|]+)/i)],['Date souhaitée',o.dateSouhaitee],['Fréquence',o.frequence],['Emballage',o.emballage],['Température',o.temperature],['Poids déclaré',o.poidsKg?o.poidsKg+' kg':''],['Manutentionnaires',geNoteVal_(o,/Manutentionnaires souhaités\s*:\s*([^|]+)/i)],['Accès enlèvement / livraison',geNoteVal_(o,/(Enlèvement\s*:[^|]*\|\s*Livraison\s*:[^|]*)/i)],['Autre précision accès',geNoteVal_(o,/Autre précision accès\s*:\s*([^|]+)/i)],['Paiement',o.paiement],['Statut',o.statut],['Zone',o.zone],['Téléphone vérifié le',o.verifieLe],['Canal de vérification',o.canalOtp]];
     var h='<h3 style="margin:0 0 10px">Aperçu de la commande</h3><div class="order-grid">';
     rows.forEach(function(r){h+='<div><span>'+geEscHtml(r[0])+'</span>'+geEscHtml(r[1]||'—')+'</div>';});
-    h+='</div><p><strong>Objets / marchandises :</strong> '+geEscHtml(o.detail||'—')+'</p><p><strong>Notes du client :</strong> '+geEscHtml(o.notes||'—')+'</p>';
+    h+='</div>';
+    var gp=[['GPS enlèvement',o.gpsEnlevement,o.lienEnlevement],['GPS livraison',o.gpsLivraison,o.lienLivraison]].filter(function(g){return g[1]||g[2];});
+    gp.forEach(function(g){h+='<p><strong>'+g[0]+' :</strong> '+geEscHtml(g[1]||'—')+(/^https:\/\/www\.google\.com\/maps\?q=/.test(g[2]||'')?' — <a href="'+geEscHtml(g[2])+'" target="_blank" rel="noopener">Ouvrir la carte</a>':'')+'</p>';});
+    if(/^https:\/\//.test(o.photoUrl||''))h+='<p><strong>Photo de l’objet :</strong> <a href="'+geEscHtml(o.photoUrl)+'" target="_blank" rel="noopener">Voir la photo</a></p>';
+    h+='<p><strong>Objets / marchandises :</strong> '+geEscHtml(o.detail||'—')+'</p><p><strong>Notes du client :</strong> '+geEscHtml(o.notes||'—')+'</p>';
     b.innerHTML=h;b.hidden=false;
   }
   function gePrintProforma(order,q,cotationId){
@@ -1478,7 +1489,7 @@ window.GE_GATE = (function(){
   document.getElementById('quoteOrder').addEventListener('change',function(){
     var o=allOrders.find(function(x){return x.code===document.getElementById('quoteOrder').value;});geRenderOrderPreview(o);if(!o){geAdminLines=[];document.getElementById('quoteCbm').value='';document.getElementById('quoteHelpers').value='0';geAdminRender();return;}
     if(o.zone)document.getElementById('quoteZone').value=o.zone;
-    if(o.distanceKm)document.getElementById('quoteDistance').value=o.distanceKm;
+    if(geOrderKm_(o))document.getElementById('quoteDistance').value=geOrderKm_(o);
     document.getElementById('quoteCbm').value=o.cbm||'';
     var hm=String(o.notes||'').match(/Manutentionnaires souhaités\s*:\s*(\d+)/i);if(hm)document.getElementById('quoteHelpers').value=hm[1];
     var fm=String(o.notes||'').match(/[ÉE]tages?[^:\d]{0,30}:\s*(\d+)/i);if(fm)document.getElementById('quoteFloors').value=fm[1];
