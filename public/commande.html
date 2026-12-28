@@ -1594,7 +1594,7 @@ function getPayload(){
   dateSouhaitee:$('date').value,detail:detailText,cbm:'',emballage:'',notes:notes,
   distanceKm:distanceKm===null?'':distanceKm.toFixed(1),dureeMin:routeDurationMinutes===null?'':String(Math.round(routeDurationMinutes)),
   gpsEnlevement:fmtCoords(startCoords),gpsLivraison:fmtCoords(endCoords),lienEnlevement:mapsLink(startCoords),lienLivraison:mapsLink(endCoords),
-  poidsKg:($('weightUnknown').checked?'':$('weight').value.trim()),manutentionnaires:helpers,interventionManutention:helperTask,etageEnlevement:$('pickupFloorQuestion').value==='Non'?'Aucun étage':$('pickupFloor').value,ascenseurEnlevement:$('pickupFloorQuestion').value==='Non'?'Non':$('pickupLift').value,etageLivraison:$('deliveryFloorQuestion').value==='Non'?'Aucun étage':$('deliveryFloor').value,ascenseurLivraison:$('deliveryFloorQuestion').value==='Non'?'Non':$('deliveryLift').value,temperature:$('tempField').style.display!=='none'?$('temperature').value:'',hp:$('website').value};
+  poidsKg:($('weightUnknown').checked?'':$('weight').value.trim()),manutentionnaires:helpers,interventionManutention:helperTask,etageEnlevement:$('floorsQuestion').value==='Non'?'Aucun étage':$('pickupFloor').value,ascenseurEnlevement:$('floorsQuestion').value==='Non'?'Non':$('pickupLift').value,etageLivraison:$('floorsQuestion').value==='Non'?'Aucun étage':$('deliveryFloor').value,ascenseurLivraison:$('floorsQuestion').value==='Non'?'Non':$('deliveryLift').value,temperature:$('tempField').style.display!=='none'?$('temperature').value:'',hp:$('website').value};
  try{const t=localStorage.getItem('geClientToken');if(t)p.clientToken=t}catch(e){}
  return p;
 }
