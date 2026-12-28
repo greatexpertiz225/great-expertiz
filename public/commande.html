@@ -930,6 +930,18 @@ html,body{overflow:hidden!important}
  #panel.full #step5 .rrow{font-size:13px}
 }
 </style>
+
+<style>
+/* Parcours commande : informations tarifaires et accès explicites */
+.route-charge-note,.access-pricing-note{display:grid;gap:4px;padding:10px 12px;margin:9px 0;border:1px solid #b9dff0;border-left:4px solid #159bd2;border-radius:10px;background:#eff9fe;color:#24445a;font-size:12px;line-height:1.4}
+.route-charge-note strong,.access-pricing-note strong{font-size:13px;color:#075985}
+.route-charge-note span{color:#526779}
+#step4 .segmented{grid-template-columns:repeat(3,minmax(0,1fr))}
+#step4 .segmented button{font-size:12px;padding:8px 5px;min-width:0}
+#step4 .access-pricing-note{border-color:#f0d7a4;border-left-color:#d28a19;background:#fff9ed;color:#725018}
+#step4 .access-pricing-note strong{color:#8a5810}
+@media(max-width:390px){#step4 .segmented button{font-size:11px;padding:7px 3px}}
+</style>
 </head>
 <body>
 <div id="geSplash" class="show" role="status" aria-label="Chargement GREAT EXPERTIZ">
@@ -975,7 +987,8 @@ html,body{overflow:hidden!important}
 <div class="field"><label for="dropoffExtra">Quartier, rue, numéro d’habitation</label><input id="dropoffExtra" placeholder="Ex. Zone 4, rue du Canal, lot 25"></div>
 <div id="deliveryStops" class="stop-list" aria-live="polite"></div><button type="button" class="secondary stop-add" id="addDeliveryStop">+ Ajouter un autre lieu de livraison</button></div>
 <div class="hint" id="routeStatus" aria-live="polite">Choisissez la commune de départ et celle d’arrivée.</div>
-<div class="step-tip"><strong>💡 Conseil :</strong> précisez les quartiers pour calculer un trajet plus précis.</div>
+<div class="route-charge-note"><strong>La distance est prise en compte dans votre devis.</strong><span>Le kilométrage et la durée estimée sont affichés après le calcul du trajet. Le montant final sera confirmé par GREAT EXPERTIZ dans son devis.</span></div>
+<div class="step-tip"><strong>💡 Conseil :</strong> précisez les quartiers, rues et numéros pour calculer un trajet plus précis.</div>
 </div>
 <div class="step" id="step2" data-title="Organisons votre livraison">
 <h3>Organisons votre livraison</h3>
@@ -1012,7 +1025,7 @@ html,body{overflow:hidden!important}
  <div class="hint" id="needCount">0 / 3000</div>
 </div>
 <div class="field" id="tempField" style="display:none"><label for="temperature">Température à respecter *</label><select id="temperature"><option value="">Choisir…</option><option>Frais (+2 à +8 °C)</option><option>Surgelé (−18 °C)</option><option>Autre : à préciser dans la description</option></select></div>
-<div class="field weight-field"><label for="weight">Poids total approximatif (kg) — facultatif</label><input id="weight" type="number" min="0.1" max="220000" step="0.1" inputmode="decimal" placeholder="Ex. 250"><label class="weight-unknown" for="weightUnknown"><input id="weightUnknown" type="checkbox"> <span>Je ne connais pas le poids</span></label><div class="hint">Le poids est facultatif. Ne l’estimez pas à partir du volume.</div></div>
+<div class="field weight-field"><label for="weight">Poids total approximatif (kg) — facultatif</label><input id="weight" type="number" min="0.1" max="220000" step="0.1" inputmode="decimal" placeholder="Ex. 250"><label class="weight-unknown" for="weightUnknown"><input id="weightUnknown" type="checkbox"> <span>Je ne connais pas le poids</span></label><div class="hint">Le poids est facultatif. Si vous ne le connaissez pas, cochez simplement la case. N’essayez pas de le déduire du volume.</div></div>
 <div class="step-tip"><strong>💡 Conseil :</strong> une description simple et précise suffit.</div>
 </div>
 <div class="step" id="step4" data-title="Accès et manutention">
@@ -1031,6 +1044,7 @@ html,body{overflow:hidden!important}
 <div class="access-card">
  <p class="access-title">Lieu d’enlèvement</p>
  <div class="segmented" role="group" aria-label="Accès au lieu d’enlèvement">
+  <button type="button" data-access-place="pickup" data-access-value="ground" aria-pressed="false">Rez-de-chaussée</button>
   <button type="button" data-access-place="pickup" data-access-value="floor" aria-pressed="false">Étage</button>
   <button type="button" data-access-place="pickup" data-access-value="lift" aria-pressed="false">Ascenseur</button>
  </div>
@@ -1043,6 +1057,7 @@ html,body{overflow:hidden!important}
 <div class="access-card">
  <p class="access-title">Lieu de livraison</p>
  <div class="segmented" role="group" aria-label="Accès au lieu de livraison">
+  <button type="button" data-access-place="delivery" data-access-value="ground" aria-pressed="false">Rez-de-chaussée</button>
   <button type="button" data-access-place="delivery" data-access-value="floor" aria-pressed="false">Étage</button>
   <button type="button" data-access-place="delivery" data-access-value="lift" aria-pressed="false">Ascenseur</button>
  </div>
@@ -1065,7 +1080,8 @@ html,body{overflow:hidden!important}
  </div>
 </div>
 <div class="field"><label for="access">Autre précision sur l’accès (facultatif)</label><input id="access" maxlength="200" placeholder="Ex. escalier étroit, accès difficile…"></div>
-<div class="step-tip"><strong>💡 Conseil :</strong> renseignez les étages et la manutention uniquement si nécessaire.</div>
+<div class="access-pricing-note"><strong>À savoir sur les accès :</strong> le rez-de-chaussée et l’ascenseur utilisable ne déclenchent pas de supplément d’étage. Le barème prévoit 5 000 FCFA par étage au-delà du 1er. Les besoins en manutention sont intégrés séparément au devis.</div>
+<div class="step-tip"><strong>💡 Conseil :</strong> indiquez les conditions réelles d’accès aux deux adresses. Cela évite une mauvaise estimation du devis.</div>
 </div>
 <div class="step" id="step5" data-title="Vérification">
 <h3>Vérifiez votre demande</h3>
@@ -1106,7 +1122,8 @@ html,body{overflow:hidden!important}
 <div id="routeStage" aria-live="polite">
  <section class="routeStageCard" id="routeStageCard">
   <h2 id="routeStageTitle">Votre trajet</h2>
-  <div class="route-summary" id="routeSummary">
+  <div class="route-charge-note"><strong>La distance est prise en compte dans le devis.</strong><span>Le kilométrage est un élément du calcul tarifaire. Le prix définitif est confirmé par GREAT EXPERTIZ après étude de votre demande.</span></div>
+<div class="route-summary" id="routeSummary">
    <div class="rsline"><span>Départ</span><strong id="routeDeparture">À confirmer</strong></div>
    <div class="rsline"><span>Arrivée</span><strong id="routeArrival">À confirmer</strong></div>
    <div class="rsline"><span>Distance</span><strong id="routeDistance">À calculer</strong></div>
@@ -1549,7 +1566,7 @@ function weightText(){const unknown=$('weightUnknown'),field=$('weight');if(!unk
 function packText(){const o=$('packaging');return o&&o.value?o.options[o.selectedIndex].text:''}
 function renderRecap(){
  const d=getPayload(),box=$('recap');box.innerHTML='';
- box.appendChild(recapBlock('🧭 Itinéraire',1,[['Enlèvement',d.enlevement],['Livraison',d.livraison],['Distance',fmtKm()]]));
+ box.appendChild(recapBlock('🧭 Itinéraire',1,[['Enlèvement',d.enlevement],['Livraison',d.livraison],['Distance',fmtKm()],['Durée estimée',routeDurationMinutes===null?'À confirmer':(routeDurationMinutes<60?routeDurationMinutes+' min':Math.floor(routeDurationMinutes/60)+' h '+(routeDurationMinutes%60)+' min')],['Facturation','Distance prise en compte dans le devis']]));
  box.appendChild(recapBlock('👤 Informations',2,[['Client',d.nom+' · '+d.telephone],['Prestation',d.prestation],['Date souhaitée',d.dateSouhaitee],['Destinataire',[d.nomDestinataire,d.telephoneDestinataire].filter(Boolean).join(' · ')],['E-mail',d.email]]));
  box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Poids',weightText()||'Non communiqué'],['Température',d.temperature]]));
  box.appendChild(recapBlock('🧰 Accès et manutention',4,[['Enlèvement',$('pickupLift').value==='Oui'?'Ascenseur':$('pickupFloor').value],['Livraison',$('deliveryLift').value==='Oui'?'Ascenseur':$('deliveryFloor').value],['Manutentionnaires',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Pas besoin'],['Autre précision',$('access').value.trim()]]));
@@ -1668,7 +1685,9 @@ function setAccessChoice(place,value){
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accessValue===value)));
  lift.value=value==='lift'?'Oui':'Non';
  wrap.hidden=value!=='floor';
- if(value==='lift')floor.value='';
+ if(value==='ground'){floor.value='Rez-de-chaussée';wrap.hidden=true;}
+ else if(value==='lift'){floor.value='';}
+ else if(value==='floor'){floor.value='';}
 }
 document.querySelectorAll('[data-access-place]').forEach(b=>b.addEventListener('click',()=>setAccessChoice(b.dataset.accessPlace,b.dataset.accessValue)));
 function setHelperChoice(value){
