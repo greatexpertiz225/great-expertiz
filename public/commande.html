@@ -1002,7 +1002,7 @@ html,body{overflow:hidden!important}
 <div class="field"><label for="name">Nom / entreprise *</label><input id="name" required autocomplete="name" placeholder="Votre nom ou société"></div>
 <div class="field"><label for="phone">Téléphone *</label><input id="phone" required type="tel" autocomplete="tel" placeholder="Ex. 07 48 11 03 35" autocomplete="tel"><div class="hint">Ce numéro permettra à GREAT EXPERTIZ de vous recontacter au sujet de votre demande.</div></div>
 <div class="recipient-block"><strong>Personne qui reçoit la livraison</strong><div class="recipient-grid"><div class="field"><label for="recipientName">Nom du destinataire</label><input id="recipientName" autocomplete="name" placeholder="Nom du réceptionnaire"></div><div class="field"><label for="recipientPhone">Téléphone du destinataire</label><input id="recipientPhone" type="tel" autocomplete="tel" placeholder="+225…"></div></div></div>
-<div class="date-compact"><label for="date">Date souhaitée de la prestation</label><input id="date" type="date" aria-label="Date souhaitée de la prestation"></div>
+<div class="date-compact"><label for="date">Date souhaitée de la prestation *</label><input id="date" type="date" required aria-label="Date souhaitée de la prestation" aria-required="true"></div>
 
 <details class="more"><summary>➕ Plus de précisions (facultatif)</summary>
 <div class="field"><label for="email">E-mail (facultatif)</label><input id="email" type="email" placeholder="nom@entreprise.ci"></div>
@@ -1167,6 +1167,8 @@ let startCoords=null,endCoords=null,distanceKm=null,routeDurationMinutes=null,ro
 let requestCode=null,awaitingResponse=false,submitTimer=null,tileErrors=0;
 
 const money = n => Math.round(n).toLocaleString('fr-FR')+' FCFA';
+function localDateToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+$('date').min=localDateToday();
 const fmtCoords = c => c ? c[0].toFixed(6)+', '+c[1].toFixed(6) : '';
 const mapsLink = c => c ? 'https://www.google.com/maps?q='+c[0].toFixed(6)+','+c[1].toFixed(6) : '';
 /* ---------- Carte : toujours affichée ---------- */
@@ -1525,8 +1527,9 @@ function normPhone(raw){let s=String(raw||'').replace(/\D/g,'');if(s.indexOf('00
  return{ok:true,e164:'+225'+s,national:s}}
 const SPECIAL=['Transport frigorifique','Transport exceptionnel et charges lourdes','Autres transports et prestations'];
 function stepOk(n){
+ const stepEl=$('step'+n);if(stepEl){for(const field of stepEl.querySelectorAll('input[required],select[required],textarea[required]')){if(field.disabled||!field.getClientRects().length)continue;if(!String(field.value||'').trim()){const label=stepEl.querySelector('label[for="'+field.id+'"]');return stepMsg('Ce champ est obligatoire : '+(label?label.textContent.replace('*','').trim():'veuillez le renseigner')+'.',field.id)}}}
  if(n===1){if(!$('pickupCommune').value)return stepMsg('Choisissez la commune ou la ville d’enlèvement.','pickupCommune');if(!$('dropoffCommune').value)return stepMsg('Choisissez la commune ou la ville de livraison.','dropoffCommune')}
- if(n===2){if(!$('service').value)return stepMsg('Sélectionnez un type de transport avant de continuer.','service');if(!$('name').value.trim())return stepMsg('Indiquez votre nom ou celui de votre société.','name');
+ if(n===2){if(!$('service').value)return stepMsg('Sélectionnez un type de transport avant de continuer.','service');if(!$('name').value.trim())return stepMsg('Indiquez votre nom ou celui de votre société.','name');if(!$('date').value)return stepMsg('Choisissez la date souhaitée de votre prestation.','date');if($('date').value<localDateToday())return stepMsg('La date souhaitée ne peut pas être dans le passé.','date');
   const p=normPhone($('phone').value);if(!p.ok)return stepMsg(p.msg,'phone');
   if($('recipientPhone').value.trim()){const r=normPhone($('recipientPhone').value);if(!r.ok)return stepMsg('Téléphone du destinataire : '+r.msg,'recipientPhone')}
   const em=$('email').value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return stepMsg('Adresse e-mail invalide.','email')}
