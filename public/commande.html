@@ -912,7 +912,23 @@ html,body{overflow:hidden!important}
 <style>
 /* Case poids inconnue : affichage compact et adapté aux écrans tactiles */
 .weight-unknown{display:inline-flex!important;align-items:center;gap:8px;margin:9px 0 0!important;font-size:13px!important;font-weight:500!important;line-height:1.35;cursor:pointer;color:#42566c}
-.weight-unknown input#weightUnknown{appearance:auto;-webkit-appearance:checkbox;width:17px!important;height:17px!important;min-width:17px;padding:0!important;margin:0!important;flex:0 0 17px;accent-color:#27a9e1;cursor:pointer}
+.weight-unknown input#weightUnknown{appearance:auto;-webkit-appearance:checkbox;width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;max-width:17px!important;max-height:17px!important;padding:0!important;margin:0!important;flex:0 0 17px;background:transparent!important;border:0!important;accent-color:#27a9e1;cursor:pointer}
+</style>
+
+<style>
+/* Correctifs de confort mobile et de lisibilité du récapitulatif (structure actuelle : étape 5). */
+#panel.full .formbody{min-height:0!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#panel.full .step.on{scroll-padding-top:10px;scrollbar-width:thin}
+#panel.full #step5 #recap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+#panel.full #step5 .rblk{min-width:0;margin:0;padding:9px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#panel.full #step5 .rbh{gap:6px;padding:4px 2px 7px;font-size:12px}
+#panel.full #step5 .rmod{flex:none;padding:6px 9px;font-size:11px}
+#panel.full #step5 .rrow{padding:4px 2px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:520px){
+ #panel.full #step5 #recap{grid-template-columns:minmax(0,1fr);gap:7px}
+ #panel.full #step5 .rblk{padding:8px 10px}
+ #panel.full #step5 .rrow{font-size:13px}
+}
 </style>
 </head>
 <body>
