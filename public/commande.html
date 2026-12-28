@@ -688,7 +688,7 @@ body.route-stage #routeStage .routeStageCard{box-shadow:0 5px 22px #102f4530}
 @keyframes receiptPulse{0%,100%{background:#fff}50%{background:#fee2e2;box-shadow:0 0 0 3px #fecaca}}
 #helpFloat{position:fixed;z-index:2500;right:14px;bottom:22px;display:none;align-items:center;gap:7px;padding:11px 15px;border-radius:999px;background:#168a52;color:#fff;box-shadow:0 5px 18px #0003;touch-action:none;user-select:none;cursor:grab;font-size:13px}
 #helpFloat.show{display:flex}#helpFloat:active{cursor:grabbing}#helpFloat .grip{font-size:15px;opacity:.8}
-@media(max-width:520px){#step4 .packitem{padding:7px 8px}#step4 .packitem label{font-size:11px}#step4 .packqty input{width:48px}#helpFloat{right:10px;bottom:14px;padding:10px 12px}}
+@media(max-width:520px){#step4 .packitem{padding:7px 8px}#step4 .packitem label{font-size:11px}#step4 .packqty input{width:48px}#helpFloat{right:10px;bottom:calc(104px + env(safe-area-inset-bottom,0px));padding:10px 12px}}
 
 
 /* V21 — parcours de protection structuré et menu transport compact */
@@ -1517,7 +1517,7 @@ const normS=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLower
 let mview=false,expandedOnce=false;
 function setFull(on){$('panel').classList.toggle('full',on);document.body.classList.toggle('sheetfull',on);$('expandBtn').setAttribute('aria-pressed',String(!!on))}
 const STEPS=['Itinéraire','Informations','Votre besoin','Accès et manutention','Vérification','Confirmation'],LAST=6;let step=1;
-function stepMsg(t,focusId){$('stepMsg').textContent=t||'';if(focusId){const e=$(focusId);if(e){try{if(e.focus)e.focus({preventScroll:true})}catch(x){}if(e.scrollIntoView)e.scrollIntoView({behavior:'smooth',block:'center'})}}return !t}
+function stepMsg(t,focusId){$('stepMsg').textContent=t||'';if(focusId){let e=$(focusId);if(focusId==='floorsQuestion')e=document.querySelector('[data-floor-answer]');if(focusId==='helpersNeeded')e=document.querySelector('[data-helper-choice]');if(focusId==='pickupFloor'&&!e?.getClientRects().length)e=document.querySelector('[data-access-place="pickup"]');if(focusId==='deliveryFloor'&&!e?.getClientRects().length)e=document.querySelector('[data-access-place="delivery"]');if(e){setTimeout(()=>{try{e.focus({preventScroll:true})}catch(x){}const body=$('formBody'),r=e.getBoundingClientRect(),br=body.getBoundingClientRect();if(r.top<br.top+24||r.bottom>br.bottom-24)body.scrollBy({top:r.top-br.top-(br.height-r.height)/2,behavior:'smooth'});else e.scrollIntoView({behavior:'smooth',block:'center'})},80)}}return !t}
 function normPhone(raw){let s=String(raw||'').replace(/\D/g,'');if(s.indexOf('00225')===0)s=s.slice(5);else if(s.indexOf('225')===0&&s.length===13)s=s.slice(3);
  if(s.length===8||s.length===9)return{ok:false,msg:'Les numéros ivoiriens comportent 10 chiffres (ex. 07 48 11 03 35).'};
  if(s.length!==10)return{ok:false,msg:'Numéro invalide : indiquez 10 chiffres.'};
@@ -1571,8 +1571,8 @@ function packText(){const o=$('packaging');return o&&o.value?o.options[o.selecte
 function renderRecap(){
  const d=getPayload(),box=$('recap');box.innerHTML='';
  box.appendChild(recapBlock('🧭 Itinéraire',1,[['Enlèvement',d.enlevement],['Livraison',d.livraison],['Distance',fmtKm()],['Durée estimée',routeDurationMinutes===null?'À confirmer':(routeDurationMinutes<60?routeDurationMinutes+' min':Math.floor(routeDurationMinutes/60)+' h '+(routeDurationMinutes%60)+' min')],['Facturation','Distance prise en compte dans le devis']]));
- box.appendChild(recapBlock('👤 Informations',2,[['Client',d.nom+' · '+d.telephone],['Prestation',d.prestation],['Date souhaitée',d.dateSouhaitee],['Destinataire',[d.nomDestinataire,d.telephoneDestinataire].filter(Boolean).join(' · ')],['E-mail',d.email]]));
- box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Poids',weightText()||'Non communiqué'],['Température',d.temperature]]));
+ box.appendChild(recapBlock('👤 Informations',2,[['Client',d.nom],['Téléphone',d.telephone],['E-mail',d.email],['Prestation',d.prestation],['Date souhaitée',d.dateSouhaitee||'À convenir'],['Destinataire',[d.nomDestinataire,d.telephoneDestinataire].filter(Boolean).join(' · ')]]));
+ box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Poids',weightText()||'Non communiqué'],['Température',d.temperature],['Emballage',packText()]]));
  box.appendChild(recapBlock('🧰 Accès et manutention',4,[['Enlèvement',$('floorsQuestion').value==='Non'?'Aucun étage':($('pickupLift').value==='Oui'?'Ascenseur':$('pickupFloor').value)],['Livraison',$('floorsQuestion').value==='Non'?'Aucun étage':($('deliveryLift').value==='Oui'?'Ascenseur':$('deliveryFloor').value)],['Manutentionnaires',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Pas besoin'],['Autre précision',$('access').value.trim()]]));
 }
 function showStatus(message,type){
@@ -1665,18 +1665,17 @@ async function requestCodeFlow(){
  showStatus(d.message||"Votre demande n’a pas pu être enregistrée. Réessayez.",'err');
 }
 function finishSubmit(d){
- /* Le reçu attend la fin complète de l’écriture du nom de marque. */
- showGESplash(true);
+ /* Afficher immédiatement le reçu : l’animation de marque ne doit plus retarder la confirmation. */
  requestCode=d.code;if(timerHandle){clearInterval(timerHandle);timerHandle=null}
- const p=getPayload(),rows=[['Date et heure',new Date().toLocaleString('fr-FR')],['Client',p.nom+' · '+p.telephone],['Prestation',p.prestation],['Date souhaitée',p.dateSouhaitee||'À convenir'],['Destinataire',[p.nomDestinataire,p.telephoneDestinataire].filter(Boolean).join(' · ')||'Client'],['Enlèvement',p.enlevement],['Livraison',p.livraison],['Objets ou marchandises',p.detail],['Poids total',weightText()||'Non communiqué'],['Étage enlèvement',p.etageEnlevement+' · Ascenseur : '+p.ascenseurEnlevement],['Étage livraison',p.etageLivraison+' · Ascenseur : '+p.ascenseurLivraison],['Manutentionnaires',p.manutentionnaires==='0'?'Non':'Oui · '+p.manutentionnaires+' personne(s)'],];
+ const p=getPayload(),rows=[['Date et heure',new Date().toLocaleString('fr-FR')],['Client',p.nom],['Téléphone',p.telephone],['E-mail',p.email||'Non renseigné'],['Prestation',p.prestation],['Date souhaitée',p.dateSouhaitee||'À convenir'],['Destinataire',[p.nomDestinataire,p.telephoneDestinataire].filter(Boolean).join(' · ')||'Client'],['Enlèvement',p.enlevement],['Livraison',p.livraison],['Distance routière',fmtKm()],['Durée estimée',routeDurationMinutes===null?'À confirmer':(routeDurationMinutes<60?routeDurationMinutes+' min':Math.floor(routeDurationMinutes/60)+' h '+(routeDurationMinutes%60)+' min')],['Objets ou marchandises',p.detail],['Poids total',weightText()||'Non communiqué'],['Température',p.temperature||'Non applicable'],['Étage enlèvement',p.etageEnlevement+' · Ascenseur : '+p.ascenseurEnlevement],['Étage livraison',p.etageLivraison+' · Ascenseur : '+p.ascenseurLivraison],['Manutentionnaires',p.manutentionnaires==='0'?'Non':'Oui · '+p.manutentionnaires+' personne(s)'],['Autres précisions',p.notes||'Aucune']];
  $('receiptText').textContent=requestCode;$('confirmMsg').textContent=d.message||'Un conseiller du service client vous contactera pour la suite. Veuillez conserver votre numéro de commande, il vous sera demandé pour le suivi de votre dossier.';
  renderReceiptRoute(p);
  const dl=$('rdl');dl.innerHTML='';rows.forEach(r=>{const t=document.createElement('dt'),v=document.createElement('dd');t.textContent=r[0];v.textContent=r[1];dl.appendChild(t);dl.appendChild(v)});
  $('trackLink').href='./index.html?code='+encodeURIComponent(requestCode)+'#suivi';
  $('receipt').style.display='none';$('panel').classList.add('done');$('panelTitle').textContent='Demande enregistrée';showStep(6);expandedOnce=true;setFull(true);$('formBody').scrollTop=0;
  busy=false;const submitButton=$('submitBtn');if(submitButton)submitButton.disabled=false;
- /* Afficher le reçu uniquement après la dernière lettre, puis retirer le splash. */
- afterSplashWrite(()=>{ $('receipt').style.display='block';requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(renderReceiptRouteMap,80);hideGESplash(0)})); });
+ /* Confirmation immédiate ; la carte du trajet se dessine ensuite sans bloquer le reçu. */
+ $('receipt').style.display='block';hideGESplash(0);requestAnimationFrame(()=>requestAnimationFrame(()=>{setTimeout(renderReceiptRouteMap,80)}));
 }
 $('orderForm').addEventListener('submit',e=>e.preventDefault());
 $('submitBtn').addEventListener('click',requestCodeFlow);
