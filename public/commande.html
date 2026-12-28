@@ -1531,9 +1531,9 @@ function stepOk(n){
   if($('tempField').style.display!=='none'&&!$('temperature').value)return stepMsg('Choisissez la température à respecter pour le transport frigorifique.','temperature');
 }
  if(n===4){
-  if(!$('pickupLift').value)return stepMsg('Choisissez Étage ou Ascenseur au lieu d’enlèvement.','pickupFloor');
+  if(!$('pickupLift').value)return stepMsg('Choisissez Rez-de-chaussée, Étage ou Ascenseur au lieu d’enlèvement.','pickupFloor');
   if($('pickupLift').value==='Non'&&!$('pickupFloor').value)return stepMsg('Précisez le nombre d’étages au lieu d’enlèvement.','pickupFloor');
-  if(!$('deliveryLift').value)return stepMsg('Choisissez Étage ou Ascenseur au lieu de livraison.','deliveryFloor');
+  if(!$('deliveryLift').value)return stepMsg('Choisissez Rez-de-chaussée, Étage ou Ascenseur au lieu de livraison.','deliveryFloor');
   if($('deliveryLift').value==='Non'&&!$('deliveryFloor').value)return stepMsg('Précisez le nombre d’étages au lieu de livraison.','deliveryFloor');
   if(!$('helpersNeeded').value)return stepMsg('Indiquez si vous avez besoin de manutentionnaires.','helpersNeeded');
   if($('helpersNeeded').value==='Oui'){const h=Number($('helpers').value);if(!Number.isInteger(h)||h<1||h>50)return stepMsg('Indiquez un nombre de manutentionnaires entre 1 et 50.','helpers')}
