@@ -1049,33 +1049,29 @@ html,body{overflow:hidden!important}
 <div class="access-card">
  <p class="access-title">Lieu d’enlèvement</p>
  <div class="segmented access-options" role="group" aria-label="Type de logement au lieu d’enlèvement">
-  <button type="button" data-access-place="pickup" data-access-value="house" aria-pressed="false">Maison basse / cour</button>
-  <button type="button" data-access-place="pickup" data-access-value="floor" aria-pressed="false">Immeuble avec étage</button>
-  <button type="button" data-access-place="pickup" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur</button>
+  <button type="button" data-access-place="pickup" data-access-value="house" aria-pressed="false">Maison (plain-pied ou cour)</button>
+  <button type="button" data-access-place="pickup" data-access-value="floor" aria-pressed="false">Immeuble sans ascenseur</button>
+  <button type="button" data-access-place="pickup" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur utilisable</button>
  </div>
  <div class="field access-floor" id="pickupFloorWrap" hidden>
-  <label for="pickupFloor">À quel étage se trouve le logement ?</label>
+  <label for="pickupFloor">À quel étage se trouve le logement sans ascenseur ?</label>
   <select id="pickupFloor"><option value="">Choisir l’étage…</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select>
  </div>
  <input id="pickupAccessType" type="hidden" value="">
- <select id="pickupLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select></select>
- </div>
  <select id="pickupLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
 </div>
 <div class="access-card">
  <p class="access-title">Lieu de livraison</p>
  <div class="segmented access-options" role="group" aria-label="Type de logement au lieu de livraison">
-  <button type="button" data-access-place="delivery" data-access-value="house" aria-pressed="false">Maison basse / cour</button>
-  <button type="button" data-access-place="delivery" data-access-value="floor" aria-pressed="false">Immeuble avec étage</button>
-  <button type="button" data-access-place="delivery" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur</button>
+  <button type="button" data-access-place="delivery" data-access-value="house" aria-pressed="false">Maison (plain-pied ou cour)</button>
+  <button type="button" data-access-place="delivery" data-access-value="floor" aria-pressed="false">Immeuble sans ascenseur</button>
+  <button type="button" data-access-place="delivery" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur utilisable</button>
  </div>
  <div class="field access-floor" id="deliveryFloorWrap" hidden>
-  <label for="deliveryFloor">À quel étage se trouve le logement ?</label>
+  <label for="deliveryFloor">À quel étage se trouve le logement sans ascenseur ?</label>
   <select id="deliveryFloor"><option value="">Choisir l’étage…</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select>
  </div>
  <input id="deliveryAccessType" type="hidden" value="">
- <select id="deliveryLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select></select>
- </div>
  <select id="deliveryLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
 </div>
 <div class="access-card">
@@ -1692,9 +1688,9 @@ $('weightUnknown').addEventListener('change',()=>{const f=$('weight');f.disabled
 
 function accessLabel(place){
  const type=$(place+'AccessType').value;
- if(type==='house')return 'Maison basse / cour';
- if(type==='lift')return 'Immeuble avec ascenseur (utilisable)';
- if(type==='floor')return 'Immeuble — '+$(place+'Floor').value;
+ if(type==='house')return 'Maison (plain-pied ou cour)';
+ if(type==='lift')return 'Immeuble avec ascenseur utilisable';
+ if(type==='floor')return 'Immeuble sans ascenseur — '+$(place+'Floor').value;
  return 'Non renseigné';
 }
 function setAccessChoice(place,value){
