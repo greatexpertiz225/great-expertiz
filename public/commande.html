@@ -1714,6 +1714,8 @@ fillCommunes();
 /* ---------- Saisie libre des objets : précisions recueillies par GREAT EXPERTIZ au contact ---------- */
 /* Mode intégré : commande.html?embed=1 (affichée dans un cadre sur une autre page) */
 if(/[?&]embed=1/.test(window.location.search))document.body.classList.add('embed');
+/* En mode intégré, l'accueil assure le chargement initial ; conserver le splash pour le reçu provisoire. */
+if(document.body.classList.contains('embed')){const bootSplash=document.getElementById('geSplash');if(bootSplash){bootSplash.classList.remove('show');bootSplash.classList.add('hide');}}
 
 
 function updateTemp(){$('tempField').style.display=$('service').value==='Transport frigorifique'?'block':'none'}
