@@ -1648,6 +1648,18 @@ function setBusy(on){busy=on;['submitBtn'].forEach(id=>{const b=$(id);if(b)b.dis
 let timerHandle=null;
 async function requestCodeFlow(){
  if(busy)return;
+ /* Verrou final : aucune commande ne part sans date souhaitée valide. */
+ const requestedDate=$('date').value;
+ if(!requestedDate){
+  showStep(2);
+  stepMsg('La date souhaitée est obligatoire. Choisissez une date avant de continuer.','date');
+  return;
+ }
+ if(requestedDate<localDateToday()){
+  showStep(2);
+  stepMsg('La date souhaitée ne peut pas être dans le passé. Choisissez une date valide.','date');
+  return;
+ }
  if(!formOk())return;
  if(!startCoords||!endCoords){
   showStep(1);showStatus('Le départ et l’arrivée doivent être positionnés sur la carte avant l’envoi.','err');return;
