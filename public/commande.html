@@ -1050,10 +1050,10 @@ html,body{overflow:hidden!important}
 <div class="access-card"><p class="access-title">Configuration du lieu de livraison</p><div class="segmented access-options" role="group" aria-label="Configuration du lieu de livraison"><button type="button" data-access-place="delivery" data-access-value="house" aria-pressed="false">Maison</button><button type="button" data-access-place="delivery" data-access-value="floor" aria-pressed="false">Immeuble sans ascenseur</button><button type="button" data-access-place="delivery" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur</button></div><div class="field access-floor" id="deliveryFloorWrap" hidden><label for="deliveryFloor">Étage du logement</label><select id="deliveryFloor"><option value="">Sélectionner l’étage</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select></div><input id="deliveryAccessType" type="hidden" value=""><select id="deliveryLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select></div><div class="access-pricing-note"><strong>Informations de déménagement :</strong> les éventuels frais liés aux étages et à la manutention sont intégrés au devis selon les conditions déclarées.</div></div>
 <div id="generalAccessBlock"><p class="access-title">Conditions d’accès aux adresses</p><p class="hint">Précisez les conditions d’approche du véhicule, au départ comme à l’arrivée.</p><div class="access-card"><p class="access-title">Lieu d’enlèvement</p><label for="pickupAccessCondition">Accès pour le véhicule</label><select id="pickupAccessCondition"><option value="">Sélectionner</option><option value="Accès direct au véhicule">Accès direct au véhicule</option><option value="Accès limité ou difficile">Accès limité ou difficile</option><option value="Distance de portage à prévoir">Distance de portage à prévoir</option></select></div><div class="access-card"><p class="access-title">Lieu de livraison</p><label for="deliveryAccessCondition">Accès pour le véhicule</label><select id="deliveryAccessCondition"><option value="">Sélectionner</option><option value="Accès direct au véhicule">Accès direct au véhicule</option><option value="Accès limité ou difficile">Accès limité ou difficile</option><option value="Distance de portage à prévoir">Distance de portage à prévoir</option></select></div></div>
 <div class="access-card">
- <p class="access-title">Manutentionnaires</p>
- <div class="segmented" role="group" aria-label="Besoin de manutentionnaires">
-  <button type="button" data-helper-choice="Oui" aria-pressed="false">Besoin</button>
-  <button type="button" data-helper-choice="Non" aria-pressed="false">Pas besoin</button>
+ <p class="access-title">Assistance à la manutention</p>
+ <div class="segmented" role="group" aria-label="Besoin d’assistance à la manutention">
+  <button type="button" data-helper-choice="Oui" aria-pressed="false">Oui, nécessaire</button>
+  <button type="button" data-helper-choice="Non" aria-pressed="false">Non, non nécessaire</button>
  </div>
  <select id="helpersNeeded" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
  <div class="field helper-count" id="helpersCountWrap" hidden>
@@ -1061,8 +1061,8 @@ html,body{overflow:hidden!important}
   <input id="helpers" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="Ex. 2">
  </div>
 </div>
-<div class="field"><label for="access">Autre précision sur l’accès (facultatif)</label><input id="access" maxlength="200" placeholder="Ex. escalier étroit, accès difficile…"></div>
-<div class="access-pricing-note"><strong>À savoir sur les accès :</strong> une maison basse ou une cour, un logement au rez-de-chaussée et un ascenseur utilisable ne déclenchent pas de supplément d’étage. Pour un immeuble sans ascenseur, le barème prévoit 5 000 FCFA par étage au-delà du 1er. Les besoins en manutention sont intégrés séparément au devis.</div></div>
+<div class="field"><label for="access">Précisions complémentaires (facultatif)</label><input id="access" maxlength="200" placeholder="Ex. portail étroit, quai, accès réglementé…"></div>
+<div class="access-pricing-note"><strong>À savoir :</strong> signalez toute contrainte d’accès ou distance de portage afin de permettre une estimation adaptée.</div></div>
 <div class="step-tip"><strong>💡 Conseil :</strong> indiquez les conditions réelles d’accès aux deux adresses. Cela évite une mauvaise estimation du devis.</div>
 </div>
 <div class="step" id="step5" data-title="Vérification">
@@ -1556,7 +1556,8 @@ function renderRecap(){
  box.appendChild(recapBlock('🧭 Itinéraire',1,[['Enlèvement',d.enlevement],['Livraison',d.livraison],['Distance',fmtKm()],['Durée estimée',routeDurationMinutes===null?'À confirmer':(routeDurationMinutes<60?routeDurationMinutes+' min':Math.floor(routeDurationMinutes/60)+' h '+(routeDurationMinutes%60)+' min')],['Facturation','Distance prise en compte dans le devis']]));
  box.appendChild(recapBlock('👤 Informations',2,[['Client',d.nom+' · '+d.telephone],['Prestation',d.prestation],['Date souhaitée',d.dateSouhaitee],['Destinataire',[d.nomDestinataire,d.telephoneDestinataire].filter(Boolean).join(' · ')],['E-mail',d.email]]));
  box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Poids',weightText()||'Non communiqué'],['Température',d.temperature]]));
- box.appendChild(recapBlock('🧰 Accès et manutention',4,[['Enlèvement',accessLabel('pickup')],['Livraison',accessLabel('delivery')],['Manutentionnaires',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Pas besoin'],['Autre précision',$('access').value.trim()]]));
+ const moving=$('service').value==='Déménagement';
+  box.appendChild(recapBlock('🧰 Accès et manutention',4,[[ 'Enlèvement',moving?accessLabel('pickup'):$('pickupAccessCondition').value ],[ 'Livraison',moving?accessLabel('delivery'):$('deliveryAccessCondition').value ],['Assistance à la manutention',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Non nécessaire'],['Autre précision',$('access').value.trim()]]));
 }
 function showStatus(message,type){
  $('status').className=type;
