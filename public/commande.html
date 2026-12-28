@@ -486,7 +486,7 @@ body.sheetfull .leaflet-control-container{display:none!important}
 #geSplash{position:fixed;inset:0;z-index:5000;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s ease}
 #geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain}
 .splashName{font-size:clamp(25px,6vw,38px);font-weight:900;letter-spacing:1px;color:var(--blue-d);overflow:hidden;white-space:nowrap}
-.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 2.8s steps(14,end) .2s forwards}
+.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 1.4s steps(14,end) .2s forwards}
 .splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
 @keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
 #geSplash.show{display:flex;opacity:1;visibility:visible;pointer-events:auto}
@@ -1158,7 +1158,7 @@ function initMap(){
   maxZoom:19,attribution:'© OpenStreetMap'
  }).addTo(map);
  const bootStarted=Date.now();
- const hideBootSplash=()=>{const splash=$('geSplash');if(splash&&!splash.dataset.bootHidden){splash.dataset.bootHidden='1';const wait=Math.max(0,3600-(Date.now()-bootStarted));setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},wait)}};
+ const hideBootSplash=()=>{const splash=$('geSplash');if(splash&&!splash.dataset.bootHidden){splash.dataset.bootHidden='1';const wait=Math.max(0,1900-(Date.now()-bootStarted));setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},wait)}};
  tiles.once('load',hideBootSplash);
  /* Même si les tuiles sont rapides, toutes les lettres restent visibles au moins 3,6 s. */
  window.setTimeout(hideBootSplash,7000);
@@ -1579,7 +1579,7 @@ function renderReceiptRouteMap(){
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 
 
-function showGESplash(finalWrite=false){const splash=$('geSplash');if(!splash)return;const letters=splash.querySelector('.splashName span');splash.classList.remove('hide');splash.classList.add('show');if(letters){letters.style.animation='none';letters.style.clipPath='inset(0 100% 0 0)';void letters.offsetWidth;letters.style.animation=finalWrite?'splashWrite 2.8s steps(14,end) .15s forwards':'splashWrite 2.8s steps(14,end) .15s infinite'}}
+function showGESplash(finalWrite=false){const splash=$('geSplash');if(!splash)return;const letters=splash.querySelector('.splashName span');splash.classList.remove('hide');splash.classList.add('show');if(letters){letters.style.animation='none';letters.style.clipPath='inset(0 100% 0 0)';void letters.offsetWidth;letters.style.animation=finalWrite?'splashWrite 1.4s steps(14,end) .15s forwards':'splashWrite 1.4s steps(14,end) .15s infinite'}}
 function hideGESplash(delay){const splash=$('geSplash');if(!splash)return;setTimeout(()=>{splash.classList.remove('show');splash.classList.add('hide')},delay||0)}
 function afterSplashWrite(callback){const splash=$('geSplash'),letters=splash&&splash.querySelector('.splashName span');let done=false;const finish=()=>{if(done)return;done=true;if(letters)letters.removeEventListener('animationend',onEnd);clearTimeout(fallback);callback()};const onEnd=e=>{if(e.target===letters&&e.animationName==='splashWrite')finish()};if(!letters){callback();return}letters.addEventListener('animationend',onEnd);const fallback=setTimeout(finish,3400)}
 
