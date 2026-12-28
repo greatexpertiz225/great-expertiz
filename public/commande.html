@@ -830,8 +830,8 @@ html,body{overflow:hidden!important}
  #panel.full{inset:0!important}
  #panel>.cardhead{display:none!important}
  #panel .progress{flex:none;padding:7px 14px 6px}
- #panel .formbody{flex:1 1 auto;min-height:0;padding:9px 12px!important;overflow:hidden!important}
- #panel .step.on{display:block;max-height:100%;overflow:hidden}
+ #panel .formbody{flex:1 1 auto;min-height:0;padding:9px 12px!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch}
+ #panel .step.on{display:block;max-height:none;overflow:visible}
  #panel .step>h3:first-child{font-size:17px;line-height:1.15;margin:2px 0 8px}
  #panel .field{margin-bottom:6px}
  #panel label{font-size:11px;line-height:1.15;margin:0 0 3px}
@@ -1868,6 +1868,8 @@ $('expandBtn').addEventListener('click',()=>{
  },120);
 });
 $('formBody').addEventListener('focusin',expand);$('formBody').addEventListener('click',expand);
+ /* La date devient directement visible après la saisie du contact destinataire. */
+ $('recipientPhone').addEventListener('blur',()=>{if($('recipientName').value.trim()||$('recipientPhone').value.trim()){setTimeout(()=>$('date').scrollIntoView({behavior:'smooth',block:'center'}),120)}});
 $('prevBtn').addEventListener('click',()=>{if(mview){leaveMapView(true);return}if(step>1)showStep(step-1)});
 $('nextBtn').addEventListener('click',async()=>{
  if(mview){leaveMapView(false);showStep(2);return}
