@@ -155,7 +155,7 @@ body.ge-loading > *:not(#geSplash){visibility:hidden!important}
 #geSplash{position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .45s ease,visibility .45s ease}
 #geSplash img{width:min(190px,42vw);max-height:110px;object-fit:contain}
 .splashName{font-size:clamp(25px,6vw,38px);font-weight:900;letter-spacing:1px;color:var(--blue-d);overflow:hidden;white-space:nowrap}
-.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 2.8s steps(14,end) .15s forwards}
+.splashName span{display:inline-block;clip-path:inset(0 100% 0 0);animation:splashWrite 1.4s steps(14,end) .15s forwards}
 .splashTag{font-size:11px;letter-spacing:2px;font-weight:700;color:#607487}
 @keyframes splashWrite{to{clip-path:inset(0 0 0 0)}}
 #geSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
@@ -212,7 +212,7 @@ body.ge-loading > *:not(#geSplash){visibility:hidden!important}
  function finishWhenReady(){
   if(hidden||!pageReady||!lettersComplete)return;
   hidden=true;
-  const remaining=Math.max(0,3600-(Date.now()-started));
+  const remaining=Math.max(0,1900-(Date.now()-started));
   setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
    splash.classList.remove('show');
    splash.classList.add('hide');
@@ -227,7 +227,7 @@ body.ge-loading > *:not(#geSplash){visibility:hidden!important}
  const letters=splash.querySelector('.splashName span');
  if(letters){
   letters.addEventListener('animationend',markLettersComplete,{once:true});
-  setTimeout(markLettersComplete,1500);
+  setTimeout(markLettersComplete,1700);
  }else{
   markLettersComplete();
  }
@@ -472,7 +472,7 @@ function fillLoc(){opts($('localisation'),tr('Choisir une commune ou une villeâ€
   loader.hidden=false;
   if(letters){
    letters.style.animation='none';letters.style.clipPath='inset(0 100% 0 0)';void letters.offsetWidth;
-   letters.style.animation='splashWrite 2.8s steps(14,end) .15s forwards';
+   letters.style.animation='splashWrite 1.4s steps(14,end) .15s forwards';
    const onEnd=e=>{if(e.target===letters&&e.animationName==='splashWrite'){letters.removeEventListener('animationend',onEnd);lettersReady=true;revealOrder()}};
    letters.addEventListener('animationend',onEnd);
   }else lettersReady=true;
