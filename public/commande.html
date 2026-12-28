@@ -1046,43 +1046,14 @@ html,body{overflow:hidden!important}
 #step4 .access-options button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 @media(max-width:390px){#step4 .access-options{grid-template-columns:1fr}#step4 .access-options button{min-height:40px;text-align:left;padding:9px 12px;font-size:13px}}
 </style>
+<div id="movingAccessBlock" hidden><div class="access-card"><p class="access-title">Configuration du lieu d’enlèvement</p><div class="segmented access-options" role="group" aria-label="Configuration du lieu d’enlèvement"><button type="button" data-access-place="pickup" data-access-value="house" aria-pressed="false">Maison</button><button type="button" data-access-place="pickup" data-access-value="floor" aria-pressed="false">Immeuble sans ascenseur</button><button type="button" data-access-place="pickup" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur</button></div><div class="field access-floor" id="pickupFloorWrap" hidden><label for="pickupFloor">Étage du logement</label><select id="pickupFloor"><option value="">Sélectionner l’étage</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select></div><input id="pickupAccessType" type="hidden" value=""><select id="pickupLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select></div>
+<div class="access-card"><p class="access-title">Configuration du lieu de livraison</p><div class="segmented access-options" role="group" aria-label="Configuration du lieu de livraison"><button type="button" data-access-place="delivery" data-access-value="house" aria-pressed="false">Maison</button><button type="button" data-access-place="delivery" data-access-value="floor" aria-pressed="false">Immeuble sans ascenseur</button><button type="button" data-access-place="delivery" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur</button></div><div class="field access-floor" id="deliveryFloorWrap" hidden><label for="deliveryFloor">Étage du logement</label><select id="deliveryFloor"><option value="">Sélectionner l’étage</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select></div><input id="deliveryAccessType" type="hidden" value=""><select id="deliveryLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select></div><div class="access-pricing-note"><strong>Informations de déménagement :</strong> les éventuels frais liés aux étages et à la manutention sont intégrés au devis selon les conditions déclarées.</div></div>
+<div id="generalAccessBlock"><p class="access-title">Conditions d’accès aux adresses</p><p class="hint">Précisez les conditions d’approche du véhicule, au départ comme à l’arrivée.</p><div class="access-card"><p class="access-title">Lieu d’enlèvement</p><label for="pickupAccessCondition">Accès pour le véhicule</label><select id="pickupAccessCondition"><option value="">Sélectionner</option><option value="Accès direct au véhicule">Accès direct au véhicule</option><option value="Accès limité ou difficile">Accès limité ou difficile</option><option value="Distance de portage à prévoir">Distance de portage à prévoir</option></select></div><div class="access-card"><p class="access-title">Lieu de livraison</p><label for="deliveryAccessCondition">Accès pour le véhicule</label><select id="deliveryAccessCondition"><option value="">Sélectionner</option><option value="Accès direct au véhicule">Accès direct au véhicule</option><option value="Accès limité ou difficile">Accès limité ou difficile</option><option value="Distance de portage à prévoir">Distance de portage à prévoir</option></select></div></div>
 <div class="access-card">
- <p class="access-title">Lieu d’enlèvement</p>
- <div class="segmented access-options" role="group" aria-label="Type de logement au lieu d’enlèvement">
-  <button type="button" data-access-place="pickup" data-access-value="house" aria-pressed="false">Maison basse / cour</button>
-  <button type="button" data-access-place="pickup" data-access-value="floor" aria-pressed="false">Immeuble avec étage</button>
-  <button type="button" data-access-place="pickup" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur</button>
- </div>
- <div class="field access-floor" id="pickupFloorWrap" hidden>
-  <label for="pickupFloor">À quel étage se trouve le logement ?</label>
-  <select id="pickupFloor"><option value="">Choisir l’étage…</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select>
- </div>
- <input id="pickupAccessType" type="hidden" value="">
- <select id="pickupLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select></select>
- </div>
- <select id="pickupLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
-</div>
-<div class="access-card">
- <p class="access-title">Lieu de livraison</p>
- <div class="segmented access-options" role="group" aria-label="Type de logement au lieu de livraison">
-  <button type="button" data-access-place="delivery" data-access-value="house" aria-pressed="false">Maison basse / cour</button>
-  <button type="button" data-access-place="delivery" data-access-value="floor" aria-pressed="false">Immeuble avec étage</button>
-  <button type="button" data-access-place="delivery" data-access-value="lift" aria-pressed="false">Immeuble avec ascenseur</button>
- </div>
- <div class="field access-floor" id="deliveryFloorWrap" hidden>
-  <label for="deliveryFloor">À quel étage se trouve le logement ?</label>
-  <select id="deliveryFloor"><option value="">Choisir l’étage…</option><option value="1er étage">1er étage</option><option value="2e étage">2e étage</option><option value="3e étage">3e étage</option><option value="4e étage">4e étage</option><option value="5e étage">5e étage</option><option value="6e étage ou plus">6e étage ou plus</option></select>
- </div>
- <input id="deliveryAccessType" type="hidden" value="">
- <select id="deliveryLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select></select>
- </div>
- <select id="deliveryLift" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
-</div>
-<div class="access-card">
- <p class="access-title">Manutentionnaires</p>
- <div class="segmented" role="group" aria-label="Besoin de manutentionnaires">
-  <button type="button" data-helper-choice="Oui" aria-pressed="false">Besoin</button>
-  <button type="button" data-helper-choice="Non" aria-pressed="false">Pas besoin</button>
+ <p class="access-title">Assistance à la manutention</p>
+ <div class="segmented" role="group" aria-label="Besoin d’assistance à la manutention">
+  <button type="button" data-helper-choice="Oui" aria-pressed="false">Oui, nécessaire</button>
+  <button type="button" data-helper-choice="Non" aria-pressed="false">Non, non nécessaire</button>
  </div>
  <select id="helpersNeeded" hidden aria-hidden="true"><option value="">Non renseigné</option><option value="Oui">Oui</option><option value="Non">Non</option></select>
  <div class="field helper-count" id="helpersCountWrap" hidden>
@@ -1090,8 +1061,8 @@ html,body{overflow:hidden!important}
   <input id="helpers" type="number" min="1" max="50" step="1" inputmode="numeric" placeholder="Ex. 2">
  </div>
 </div>
-<div class="field"><label for="access">Autre précision sur l’accès (facultatif)</label><input id="access" maxlength="200" placeholder="Ex. escalier étroit, accès difficile…"></div>
-<div class="access-pricing-note"><strong>À savoir sur les accès :</strong> une maison basse ou une cour, un logement au rez-de-chaussée et un ascenseur utilisable ne déclenchent pas de supplément d’étage. Pour un immeuble sans ascenseur, le barème prévoit 5 000 FCFA par étage au-delà du 1er. Les besoins en manutention sont intégrés séparément au devis.</div></div>
+<div class="field"><label for="access">Précisions complémentaires (facultatif)</label><input id="access" maxlength="200" placeholder="Ex. portail étroit, quai, accès réglementé…"></div>
+<div class="access-pricing-note"><strong>À savoir :</strong> signalez toute contrainte d’accès ou distance de portage afin de permettre une estimation adaptée.</div></div>
 <div class="step-tip"><strong>💡 Conseil :</strong> indiquez les conditions réelles d’accès aux deux adresses. Cela évite une mauvaise estimation du devis.</div>
 </div>
 <div class="step" id="step5" data-title="Vérification">
@@ -1542,14 +1513,19 @@ function stepOk(n){
   if($('tempField').style.display!=='none'&&!$('temperature').value)return stepMsg('Choisissez la température à respecter pour le transport frigorifique.','temperature');
 }
  if(n===4){
-  if(!$('pickupAccessType').value)return stepMsg('Précisez le type de logement au lieu d’enlèvement.','pickupFloor');
-  if($('pickupAccessType').value==='floor'&&!$('pickupFloor').value)return stepMsg('Choisissez l’étage du logement au lieu d’enlèvement.','pickupFloor');
-  if(!$('deliveryAccessType').value)return stepMsg('Précisez le type de logement au lieu de livraison.','deliveryFloor');
-  if($('deliveryAccessType').value==='floor'&&!$('deliveryFloor').value)return stepMsg('Choisissez l’étage du logement au lieu de livraison.','deliveryFloor');
-  if(!$('helpersNeeded').value)return stepMsg('Indiquez si vous avez besoin de manutentionnaires.','helpersNeeded');
-  if($('helpersNeeded').value==='Oui'){const h=Number($('helpers').value);if(!Number.isInteger(h)||h<1||h>50)return stepMsg('Indiquez un nombre de manutentionnaires entre 1 et 50.','helpers')}
- }
- return stepMsg('');
+   if($('service').value==='Déménagement'){
+    if(!$('pickupAccessType').value)return stepMsg('Précisez la configuration du lieu d’enlèvement.','pickupFloor');
+    if($('pickupAccessType').value==='floor'&&!$('pickupFloor').value)return stepMsg('Sélectionnez l’étage du lieu d’enlèvement.','pickupFloor');
+    if(!$('deliveryAccessType').value)return stepMsg('Précisez la configuration du lieu de livraison.','deliveryFloor');
+    if($('deliveryAccessType').value==='floor'&&!$('deliveryFloor').value)return stepMsg('Sélectionnez l’étage du lieu de livraison.','deliveryFloor');
+   }else{
+    if(!$('pickupAccessCondition').value)return stepMsg('Précisez les conditions d’accès au lieu d’enlèvement.','pickupAccessCondition');
+    if(!$('deliveryAccessCondition').value)return stepMsg('Précisez les conditions d’accès au lieu de livraison.','deliveryAccessCondition');
+   }
+   if(!$('helpersNeeded').value)return stepMsg('Indiquez si vous avez besoin d’une aide à la manutention.','helpersNeeded');
+   if($('helpersNeeded').value==='Oui'){const h=Number($('helpers').value);if(!Number.isInteger(h)||h<1||h>50)return stepMsg('Indiquez un nombre de manutentionnaires entre 1 et 50.','helpers')}
+  }
+  return stepMsg('');
 }
 function formOk(){for(let n=1;n<=4;n++){if(!stepOk(n)){showStep(n);stepOk(n);return false}}return true}
 function showStep(n){
@@ -1580,7 +1556,8 @@ function renderRecap(){
  box.appendChild(recapBlock('🧭 Itinéraire',1,[['Enlèvement',d.enlevement],['Livraison',d.livraison],['Distance',fmtKm()],['Durée estimée',routeDurationMinutes===null?'À confirmer':(routeDurationMinutes<60?routeDurationMinutes+' min':Math.floor(routeDurationMinutes/60)+' h '+(routeDurationMinutes%60)+' min')],['Facturation','Distance prise en compte dans le devis']]));
  box.appendChild(recapBlock('👤 Informations',2,[['Client',d.nom+' · '+d.telephone],['Prestation',d.prestation],['Date souhaitée',d.dateSouhaitee],['Destinataire',[d.nomDestinataire,d.telephoneDestinataire].filter(Boolean).join(' · ')],['E-mail',d.email]]));
  box.appendChild(recapBlock('📦 Votre besoin',3,[['Description',d.detail],['Poids',weightText()||'Non communiqué'],['Température',d.temperature]]));
- box.appendChild(recapBlock('🧰 Accès et manutention',4,[['Enlèvement',accessLabel('pickup')],['Livraison',accessLabel('delivery')],['Manutentionnaires',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Pas besoin'],['Autre précision',$('access').value.trim()]]));
+ const moving=$('service').value==='Déménagement';
+  box.appendChild(recapBlock('🧰 Accès et manutention',4,[[ 'Enlèvement',moving?accessLabel('pickup'):$('pickupAccessCondition').value ],[ 'Livraison',moving?accessLabel('delivery'):$('deliveryAccessCondition').value ],['Assistance à la manutention',$('helpersNeeded').value==='Oui'?$('helpers').value+' personne(s)':'Non nécessaire'],['Autre précision',$('access').value.trim()]]));
 }
 function showStatus(message,type){
  $('status').className=type;
@@ -1593,7 +1570,8 @@ function getPayload(){
  const helpers=$('helpersNeeded').value==='Oui'?String($('helpers').value||'0'):'0';
  const detailText=$('need').value.trim().slice(0,3000);
  const helperTask='';
- const accessText='Accès enlèvement : '+accessLabel('pickup')+' | Accès livraison : '+accessLabel('delivery');
+ const isMoving=$('service').value==='Déménagement';
+  const accessText=isMoving?'Configuration déménagement — enlèvement : '+accessLabel('pickup')+' | livraison : '+accessLabel('delivery'):'Accès enlèvement : '+$('pickupAccessCondition').value+' | accès livraison : '+$('deliveryAccessCondition').value;
  const notes=['Manutentionnaires souhaités : '+($('helpersNeeded').value==='Oui'?'Oui, '+helpers:'Non'),accessText,$('access').value.trim()?'Autre précision accès : '+$('access').value.trim():'',$('notes')?$('notes').value.trim():''].filter(Boolean).join(' | ');
  const p={prestation:$('service').value,nom:$('name').value.trim(),telephone:$('phone').value.trim(),email:$('email').value.trim(),
   nomDestinataire:$('recipientName').value.trim(),telephoneDestinataire:$('recipientPhone').value.trim(),
@@ -1692,7 +1670,7 @@ $('weightUnknown').addEventListener('change',()=>{const f=$('weight');f.disabled
 
 function accessLabel(place){
  const type=$(place+'AccessType').value;
- if(type==='house')return 'Maison basse / cour';
+ if(type==='house')return 'Maison';
  if(type==='lift')return 'Immeuble avec ascenseur (utilisable)';
  if(type==='floor')return 'Immeuble — '+$(place+'Floor').value;
  return 'Non renseigné';
@@ -1777,8 +1755,14 @@ if(document.body.classList.contains('embed')){const bootSplash=document.getEleme
 
 
 function updateTemp(){$('tempField').style.display=$('service').value==='Transport frigorifique'?'block':'none'}
+function updateAccessMode(){
+ const moving=$('service').value==='Déménagement';
+ $('movingAccessBlock').hidden=!moving;$('generalAccessBlock').hidden=moving;
+ if(!moving){$('pickupAccessType').value='';$('deliveryAccessType').value='';$('pickupFloor').value='';$('deliveryFloor').value='';$('pickupLift').value='';$('deliveryLift').value='';$('pickupFloorWrap').hidden=true;$('deliveryFloorWrap').hidden=true;}
+ else{$('pickupAccessCondition').value='';$('deliveryAccessCondition').value='';}
+}
 $('service').addEventListener('change',()=>{
- updateTemp();const v=$('service').value;
+ updateTemp();updateAccessMode();const v=$('service').value;
  if(['Déménagement','Transport de marchandises'].includes(v))$('serviceRouteHint').textContent='Parcours standard : GREAT EXPERTIZ analyse votre demande et vous adresse un devis.';
  else if(v==='Transport de matériel et équipements')$('serviceRouteHint').textContent='Parcours standard, sous réserve de vérifier le poids, les dimensions et le véhicule adapté.';
  else if(SPECIAL.includes(v))$('serviceRouteHint').textContent='Prestation spécialisée : décrivez précisément votre besoin, une étude adaptée sera réalisée.';
@@ -1895,6 +1879,7 @@ $('geSplashLogo').src=LOGO_URI;
 try{const today=new Date().toISOString().slice(0,10);['date'].forEach(id=>{if($(id))$(id).min=today})}catch(e){}
 $('routeBtn').addEventListener('click',goMap);
 showStep(1);
+updateAccessMode();
 window.__geWiz={showStep:showStep,stepOk:stepOk,step:()=>step,getPayload:getPayload,renderRecap:renderRecap};
 /* ---------- Démarrage ---------- */
 refreshCoordsUI();
