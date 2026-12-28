@@ -466,15 +466,15 @@ function fillLoc(){opts($('localisation'),tr('Choisir une commune ou une villeâ€
   const f=$('orderFrame'),loader=$('orderLoading'),letters=loader.querySelector('.splashName span'),logo=$('orderLoadingLogo'),nextSrc='commande.html?'+q.toString();
   const needsLoad=has||!f.getAttribute('src')||f.getAttribute('src')!==nextSrc;
   let pageReady=!needsLoad,lettersReady=false,revealed=false;
-  const revealOrder=()=>{if(revealed||!pageReady||!lettersReady)return;revealed=true;loader.hidden=true};
+  const revealOrder=()=>{if(revealed||!pageReady||!lettersReady)return;revealed=true;f.style.visibility='visible';loader.hidden=true};
   if(logo){const source=$('geSplashLogo');if(source)logo.src=source.src}
+  f.style.visibility='hidden';
   loader.hidden=false;
   if(letters){
    letters.style.animation='none';letters.style.clipPath='inset(0 100% 0 0)';void letters.offsetWidth;
    letters.style.animation='splashWrite 2.8s steps(14,end) .15s forwards';
    const onEnd=e=>{if(e.target===letters&&e.animationName==='splashWrite'){letters.removeEventListener('animationend',onEnd);lettersReady=true;revealOrder()}};
    letters.addEventListener('animationend',onEnd);
-   setTimeout(()=>{lettersReady=true;revealOrder()},3400);
   }else lettersReady=true;
   if(needsLoad){f.addEventListener('load',()=>{pageReady=true;revealOrder()},{once:true});f.src=nextSrc;}
   else pageReady=true;
