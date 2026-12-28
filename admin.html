@@ -1487,7 +1487,7 @@ window.GE_GATE = (function(){
     if(document.getElementById('quoteOrder').value&&document.getElementById('quoteCbm').value&&document.getElementById('quoteCategory').value)calculateQuote(false);
   });
   document.getElementById('quoteOrder').addEventListener('change',function(){
-    var o=allOrders.find(function(x){return x.code===document.getElementById('quoteOrder').value;});geRenderOrderPreview(o);if(!o){geAdminLines=[];document.getElementById('quoteCbm').value='';document.getElementById('quoteHelpers').value='0';geAdminRender();return;}
+    var o=allOrders.find(function(x){return x.code===document.getElementById('quoteOrder').value;});if(o)document.getElementById('quoteDistance').value=geOrderKm_(o);geRenderOrderPreview(o);if(!o){geAdminLines=[];document.getElementById('quoteCbm').value='';document.getElementById('quoteHelpers').value='0';geAdminRender();return;}
     if(o.zone)document.getElementById('quoteZone').value=o.zone;
     if(geOrderKm_(o))document.getElementById('quoteDistance').value=geOrderKm_(o);
     document.getElementById('quoteCbm').value=o.cbm||'';
