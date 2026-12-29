@@ -2119,6 +2119,27 @@ function geAnalyticsHash_(value) {
 function geAnalyticsText_(value, max) {
   return clean_(value, max).replace(/[=+\-@]/g, function (m, offset) { return offset === 0 ? "'" + m : m; });
 }
+
+function archiveOldVisits_() {
+  var cache = CacheService.getScriptCache();
+  var today = Utilities.formatDate(new Date(), TZ, "yyyyMMdd");
+  if (cache.get("geVisitArchive_" + today)) return;
+  var sh = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) { cache.put("geVisitArchive_" + today, "1", 86400); return; }
+  var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 90);
+  var cutoffDay = Utilities.formatDate(cutoff, TZ, "yyyy-MM-dd");
+  var rows = sh.getRange(2, 1, last - 1, GE_VISITS_HEADERS.length).getValues();
+  var count = 0;
+  while (count < rows.length && String(rows[count][1] || "") < cutoffDay) count++;
+  if (count > 0) {
+    var archive = getAuxSheet_("Visites_Archives", GE_VISITS_HEADERS);
+    archive.getRange(archive.getLastRow() + 1, 1, count, GE_VISITS_HEADERS.length).setValues(rows.slice(0, count));
+    sh.deleteRows(2, count);
+  }
+  cache.put("geVisitArchive_" + today, "1", 86400);
+}
+
 function recordVisit_(p) {
   var visitor = clean_(p.visitorId, 100);
   if (!/^[A-Za-z0-9_-]{12,100}$/.test(visitor)) return { ok: false, ignored: true };
@@ -2140,6 +2161,7 @@ function recordVisit_(p) {
     var source = clean_(p.src, 60).toLowerCase().replace(/[^a-z0-9_-]/g, "");
     var referrer = clean_(p.referrer, 120).toLowerCase().replace(/[^a-z0-9.-]/g, "");
     var sheet = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
+    try { archiveOldVisits_(); } catch (archiveError) { Logger.log("Archivage des visites différé : " + archiveError); }
     sheet.appendRow([now, day, visitorHash, page, source, referrer]);
     cache.put(dedupeKey, "1", 90);
     cache.put(globalKey, String(globalCount + 1), 90);
@@ -2200,7 +2222,7 @@ function socialSave_(p, who) {
   var url = clean_(p.url, 500);
   var note = geAnalyticsText_(p.note, 160);
   if (!/^(facebook|instagram|linkedin|tiktok|youtube|whatsapp)$/.test(id)) return { ok: false, error: "réseau invalide" };
-  if (url && !/^https:\/\/[a-z0-9.-]+\//i.test(url)) return { ok: false, error: "lien HTTPS invalide" };
+  if (url && !/^https:\/\/[a-z0-9.-]+(?:[\/?#]|$)/i.test(url)) return { ok: false, error: "lien HTTPS invalide" };
   var sh = getAuxSheet_(GE_SOCIAL_SHEET, GE_SOCIAL_HEADERS);
   var vals = sh.getDataRange().getValues(), found = false;
   for (var i = 1; i < vals.length; i++) {
