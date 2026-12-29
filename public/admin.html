@@ -533,31 +533,9 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
 
 
       <div class="view" id="view-visites">
-        <p class="section-title">📈 Visites &amp; réseaux</p>
-        <p class="ge-hint" style="margin:-6px 0 16px">Statistiques indicatives : visiteurs uniques approximatifs, une visite par session de navigation. Les sources déclarées et domaines référents ne sont pas des preuves de provenance.</p>
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-label">Visites aujourd’hui</div><div class="stat-value" id="geVisitToday">—</div><div class="ge-hint" id="geVisitorToday">Visiteurs uniques approximatifs : —</div></div>
-          <div class="stat-card green"><div class="stat-label">7 derniers jours</div><div class="stat-value" id="geVisit7">—</div><div class="ge-hint" id="geVisitor7">Visiteurs uniques approximatifs : —</div></div>
-          <div class="stat-card orange"><div class="stat-label">30 derniers jours</div><div class="stat-value" id="geVisit30">—</div><div class="ge-hint" id="geVisitor30">Visiteurs uniques approximatifs : —</div></div>
-        </div>
-        <div class="content-card" style="padding:16px;margin-bottom:18px">
-          <div class="order-actions" style="justify-content:space-between"><strong>Évolution des visites — 30 jours</strong><button type="button" class="status-save" id="geVisitsRefresh">Actualiser</button></div>
-          <div id="geVisitsChart" style="display:flex;align-items:end;gap:4px;height:150px;padding:14px 0 4px"></div>
-          <div class="ge-hint">Chaque barre représente le nombre de visites enregistrées par jour.</div>
-        </div>
-        <div class="content-card" style="padding:16px;margin-bottom:18px">
-          <strong>Provenance déclarée</strong>
-          <div id="geVisitsSources" style="margin-top:10px"><div class="loading">Chargement…</div></div>
-        </div>
-        <div class="content-card" style="padding:16px;margin-bottom:18px">
-          <strong>Réseaux sociaux GREAT EXPERTIZ</strong>
-          <p class="ge-hint" style="margin:6px 0 12px">Renseignez les liens officiels à afficher ou à réutiliser sur le site. Enregistrer met à jour le registre du serveur.</p>
-          <div id="geSocialNetworks"><div class="loading">Chargement…</div></div>
-        </div>
         <div class="content-card" style="padding:16px">
-          <strong>Exclure cet appareil des statistiques</strong>
-          <p class="ge-hint" style="margin:6px 0 10px">Activez cette option sur votre téléphone pour ne plus compter ses visites dans les prochaines sessions.</p>
-          <label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="geAnalyticsExclude"> Ne pas compter les visites de cet appareil</label>
+          <div class="order-actions" style="margin-bottom:10px"><button type="button" class="status-save" id="audRefresh">↻ Actualiser</button></div>
+          <div id="audBody"><div class="loading">Ouvrez cette rubrique pour charger les statistiques.</div></div>
         </div>
       </div>
 
