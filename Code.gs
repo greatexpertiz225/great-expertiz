@@ -2117,6 +2117,20 @@ function geAnalyticsHash_(value) {
   var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(value || ""));
   return bytes.map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join("");
 }
+function pruneOldVisits_() {
+  var cache = CacheService.getScriptCache();
+  var todayKey = Utilities.formatDate(new Date(), TZ, "yyyyMMdd");
+  if (cache.get("geVisitPrune_" + todayKey)) return;
+  var sh = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) { cache.put("geVisitPrune_" + todayKey, "1", 21600); return; }
+  var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 90);
+  var cutoffDay = Utilities.formatDate(cutoff, TZ, "yyyy-MM-dd");
+  var vals = sh.getRange(2, 1, last - 1, 2).getValues(), remove = 0;
+  while (remove < vals.length && String(vals[remove][1] || "") < cutoffDay) remove++;
+  if (remove > 0) sh.deleteRows(2, remove);
+  cache.put("geVisitPrune_" + todayKey, "1", 21600);
+}
 function recordVisit_(p) {
   var visitor = clean_(p.visitorId, 100);
   if (!/^[A-Za-z0-9_-]{12,100}$/.test(visitor)) return { ok: false, ignored: true };
@@ -2126,7 +2140,7 @@ function recordVisit_(p) {
   var count = Number(cache.get(globalKey) || 0);
   if (count >= 180) return { ok: false, throttled: true };
   var hash = geAnalyticsHash_(visitor);
-  var dedupe = "geVisit_" + hash.substring(0, 32) + "_" + minute;
+  var dedupe = "geVisitSession_" + hash.substring(0, 32);
   if (cache.get(dedupe)) return { ok: true, duplicate: true };
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(2500)) return { ok: false, busy: true };
@@ -2136,8 +2150,9 @@ function recordVisit_(p) {
     if (page.charAt(0) !== "/") page = "/";
     var source = clean_(p.src, 60).toLowerCase().replace(/[^a-z0-9_-]/g, "");
     var referrer = clean_(p.referrer, 120).toLowerCase().replace(/[^a-z0-9.-]/g, "");
+    pruneOldVisits_();
     getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS).appendRow([now, day, hash, page, source, referrer]);
-    cache.put(dedupe, "1", 90);
+    cache.put(dedupe, "1", 1800);
     cache.put(globalKey, String(count + 1), 90);
     return { ok: true };
   } catch (err) {
