@@ -5,7 +5,7 @@
  * et accord explicite avant l'ajout des balises dans index.html / commande.html.
  *
  * Contrat provisoire attendu côté serveur :
- *   GET ?action=visit&visitorId=...&page=...&src=...&referrer=...&callback=...
+ *   GET ?action=visit&vid=...&page=...&src=...&ref=...&n=1&callback=...
  *
  * Le serveur doit traiter "src" et "referrer" comme des indications non vérifiées,
  * limiter les champs, ne jamais enregistrer d'adresse IP, et appliquer un anti-abus.
@@ -17,7 +17,7 @@
   var VISITOR_KEY = 'geAnalyticsVisitor';
   var EXCLUDE_KEY = 'geAnalyticsExclude';
   var CALLBACK_NAME = '__geVisitCallback';
-  var MAX_SOURCE = 80;
+  var MAX_SOURCE = 30;
 
   try {
     if (sessionStorage.getItem(SESSION_KEY) === '1') return;
@@ -69,10 +69,11 @@
   try {
     endpoint = new URL(scriptUrl);
     endpoint.searchParams.set('action', 'visit');
-    endpoint.searchParams.set('visitorId', visitorId);
+    endpoint.searchParams.set('vid', visitorId);
     endpoint.searchParams.set('page', page);
     if (source) endpoint.searchParams.set('src', source);
-    if (referrerDomain) endpoint.searchParams.set('referrer', referrerDomain);
+    if (referrerDomain) endpoint.searchParams.set('ref', referrerDomain);
+    endpoint.searchParams.set('n', '1');
     endpoint.searchParams.set('callback', CALLBACK_NAME);
   } catch (e) {
     return;
