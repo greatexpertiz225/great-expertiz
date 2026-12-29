@@ -965,6 +965,7 @@ function doGet(e) {
     return outputJson_({ ok: true, service: "GREAT EXPERTIZ", version: VERSION, release: RELEASE_DATE, mode: (MODE_TEST ? "test" : "production"), status: "active", tz: TZ, ownerKeySet: !!getOwnerKey_(), ownerKeyJustCreated: created, timestamp: nowIso_() }, p.callback);
   }
 
+  if (p.action === "visit") return outputJson_(recordVisit_(p), p.callback);
   if (p.action === "waWebhook") return handleWaWebhookGet_(p);
   if (p.action === "adminLogin") return outputJson_(adminLogin_(p.key), p.callback);
   if (p.action === "adminLogout") return outputJson_(adminLogout_(p.token), p.callback);
@@ -2100,15 +2101,148 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
+
+// =====================================================================
+// ANALYTICS — Visites & réseaux (module préparatoire)
+// Données minimales : aucun nom, téléphone, adresse IP ou URL complète.
+// L'identifiant navigateur est pseudonymisé par hachage SHA-256 côté serveur.
+// =====================================================================
+var GE_VISITS_SHEET = "Visites";
+var GE_VISITS_HEADERS = ["Date", "Jour", "VisiteurHash", "Page", "Source", "Domaine référent"];
+var GE_SOCIAL_SHEET = "Réseaux";
+var GE_SOCIAL_HEADERS = ["Réseau", "Abonnés", "Précédent", "Modifié le"];
+var GE_SOCIAL_NAMES = ["Facebook", "Instagram", "TikTok", "WhatsApp", "YouTube", "LinkedIn", "X", "Autre"];
+
+function geAnalyticsHash_(value) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(value || ""));
+  return bytes.map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join("");
+}
+function pruneOldVisits_() {
+  var cache = CacheService.getScriptCache();
+  var todayKey = Utilities.formatDate(new Date(), TZ, "yyyyMMdd");
+  if (cache.get("geVisitPrune_" + todayKey)) return;
+  var sh = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
+  var last = sh.getLastRow();
+  if (last < 2) { cache.put("geVisitPrune_" + todayKey, "1", 21600); return; }
+  var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 90);
+  var cutoffDay = Utilities.formatDate(cutoff, TZ, "yyyy-MM-dd");
+  var vals = sh.getRange(2, 1, last - 1, 2).getValues(), remove = 0;
+  while (remove < vals.length && String(vals[remove][1] || "") < cutoffDay) remove++;
+  if (remove > 0) sh.deleteRows(2, remove);
+  cache.put("geVisitPrune_" + todayKey, "1", 21600);
+}
+function recordVisit_(p) {
+  var visitor = clean_(p.vid || p.visitorId, 100);
+  if (!/^[A-Za-z0-9_-]{12,100}$/.test(visitor)) return { ok: false, ignored: true };
+  var cache = CacheService.getScriptCache();
+  var minute = Utilities.formatDate(new Date(), TZ, "yyyyMMddHHmm");
+  var globalKey = "geVisitGlobal_" + minute;
+  var count = Number(cache.get(globalKey) || 0);
+  if (count >= 180) return { ok: false, throttled: true };
+  var hash = geAnalyticsHash_(visitor);
+  var dedupe = "geVisitSession_" + hash.substring(0, 32);
+  if (cache.get(dedupe)) return { ok: true, duplicate: true };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(2500)) return { ok: false, busy: true };
+  try {
+    var now = new Date(), day = Utilities.formatDate(now, TZ, "yyyy-MM-dd");
+    var page = clean_(p.page, 180);
+    if (page.charAt(0) !== "/") page = "/";
+    var source = clean_(p.src, 60).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    var referrer = clean_(p.ref || p.referrer, 120).toLowerCase().replace(/[^a-z0-9.-]/g, "");
+    pruneOldVisits_();
+    getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS).appendRow([now, day, hash, page, source, referrer]);
+    cache.put(dedupe, "1", 1800);
+    cache.put(globalKey, String(count + 1), 90);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: "tracking_unavailable" };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function visitsSummary_() {
+  var sh = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
+  var rows = lastRows_(sh, GE_VISITS_HEADERS.length, 20000);
+  var today = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd");
+  var d7 = new Date(); d7.setDate(d7.getDate() - 6);
+  var d30 = new Date(); d30.setDate(d30.getDate() - 29);
+  var day7 = Utilities.formatDate(d7, TZ, "yyyy-MM-dd");
+  var day30 = Utilities.formatDate(d30, TZ, "yyyy-MM-dd");
+  var daily = {}, sourceCounts = {}, pageCounts = {};
+  var uniqueToday = {}, unique7 = {}, unique30 = {};
+  var visitsToday = 0, visits7 = 0, visits30 = 0, since = "";
+  rows.forEach(function (item) {
+    var row = item.v, day = String(row[1] || ""), hash = String(row[2] || "");
+    if (!since || (day && day < since)) since = day;
+    if (day >= day30 && day <= today) {
+      visits30++; daily[day] = (daily[day] || 0) + 1;
+      var source = String(row[4] || "").toLowerCase() || String(row[5] || "").toLowerCase() || "direct";
+      sourceCounts[source] = (sourceCounts[source] || 0) + 1;
+      var page = String(row[3] || "/");
+      pageCounts[page] = (pageCounts[page] || 0) + 1;
+      if (hash) unique30[hash] = true;
+    }
+    if (day >= day7 && day <= today) { visits7++; if (hash) unique7[hash] = true; }
+    if (day === today) { visitsToday++; if (hash) uniqueToday[hash] = true; }
+  });
+  var days = [];
+  for (var i = 29; i >= 0; i--) {
+    var date = new Date(); date.setDate(date.getDate() - i);
+    var key = Utilities.formatDate(date, TZ, "yyyy-MM-dd");
+    days.push({ d: key, visits: daily[key] || 0 });
+  }
+  function ranked(map) {
+    return Object.keys(map).map(function (name) { return { name: name, visits: map[name] }; })
+      .sort(function (a, b) { return b.visits - a.visits; });
+  }
+  return {
+    ok: true, since: since || "",
+    today: { visits: visitsToday, uniques: Object.keys(uniqueToday).length },
+    d7: { visits: visits7, uniques: Object.keys(unique7).length },
+    d30: { visits: visits30, uniques: Object.keys(unique30).length },
+    days: days, sources: ranked(sourceCounts), pages: ranked(pageCounts)
+  };
+}
+function socialList_() {
+  var sh = getAuxSheet_(GE_SOCIAL_SHEET, GE_SOCIAL_HEADERS);
+  var values = sh.getDataRange().getValues(), byName = {};
+  for (var i = 1; i < values.length; i++) byName[String(values[i][0])] = values[i];
+  GE_SOCIAL_NAMES.forEach(function (name) {
+    if (!byName[name]) { sh.appendRow([name, "", "", ""]); byName[name] = [name, "", "", ""]; }
+  });
+  return { ok: true, networks: GE_SOCIAL_NAMES.map(function (name) {
+    var row = byName[name];
+    return { reseau: name, abonnes: row[1] === "" ? null : Number(row[1]), prev: row[2] === "" ? null : Number(row[2]) };
+  }) };
+}
+function socialSave_(p) {
+  var name = clean_(p.reseau, 30), amount = Number(p.abonnes);
+  if (GE_SOCIAL_NAMES.indexOf(name) < 0 || !isFinite(amount) || amount < 0 || Math.floor(amount) !== amount || amount > 1000000000) {
+    return { ok: false, error: "réseau ou nombre d’abonnés invalide" };
+  }
+  var sh = getAuxSheet_(GE_SOCIAL_SHEET, GE_SOCIAL_HEADERS);
+  var values = sh.getDataRange().getValues(), rowNumber = 0, previous = "";
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][0]) === name) { rowNumber = i + 1; previous = values[i][1]; break; }
+  }
+  if (!rowNumber) sh.appendRow([name, amount, "", nowIso_()]);
+  else sh.getRange(rowNumber, 2, 1, 3).setValues([[amount, previous === "" ? "" : Number(previous), nowIso_()]]);
+  return { ok: true };
+}
+
 var V3_ADMIN_ACTIONS = ["adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
-  "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
-var V3_OWNER_ONLY = ["adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+  "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats", "adminVisits", "adminSocialList", "adminSocialSave"];
+var V3_OWNER_ONLY = ["adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats", "adminVisits", "adminSocialList", "adminSocialSave"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var who = auth.name || "";
   switch (p.action) {
+    case "adminVisits": return visitsSummary_();
+    case "adminSocialList": return socialList_();
+    case "adminSocialSave": return socialSave_(p);
     case "adminGetSettings": {      var map = getSettingsMap_(), list = [];
       SETTINGS_DEFAULTS.forEach(function (d) { list.push({ key: d[0], value: map[d[0]], description: d[2], modifiable: !!SETTING_VALIDATORS[d[0]] }); });
       return { ok: true, settings: list, providers: providersStatus_(),

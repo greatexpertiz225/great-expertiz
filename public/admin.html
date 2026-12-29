@@ -360,6 +360,7 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
     <nav class="nav-group">
       <div class="nav-group-label">Vue d'ensemble</div>
       <button type="button" class="nav-item active" data-view="dashboard">📊 Tableau de bord</button>
+      <button type="button" class="nav-item" data-view="visites" id="visitesNavBtn" style="display:none;">📈 Visites &amp; réseaux</button>
       <div class="nav-group-label">Activités</div>
       <button type="button" class="nav-item" data-view="transport">🚚 Transport &amp; Déménagement</button>
       <button type="button" class="nav-item" data-view="cotations">🧾 Cotations &amp; devis</button>
@@ -530,6 +531,15 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
         <div id="messagesContainer"><div class="loading">Chargement des messages…</div></div>
       </div>
 
+
+      <div class="view" id="view-visites">
+        <div class="content-card" style="padding:16px">
+          <div class="order-actions" style="margin-bottom:10px"><button type="button" class="status-save" id="audRefresh">↻ Actualiser</button></div>
+          <div id="audBody"><div class="loading">Ouvrez cette rubrique pour charger les statistiques.</div></div>
+          <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px"><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" id="geAnalyticsExclude"> Exclure cet appareil des statistiques de visites</label><p class="ge-hint" style="margin:5px 0 0">Activez cette option sur votre téléphone pour ne pas compter ses prochaines visites.</p></div>
+        </div>
+      </div>
+
       <div class="view" id="view-membres">
         <p class="section-title">Ajouter un membre</p>
         <div class="member-add-row">
@@ -550,6 +560,7 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
 <script src="./qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="./catalogue-admin.js"></script>
+<script src="./visites-reseaux-admin.js"></script>
 <script>
 /* Contrôle de connexion autonome : indépendant du grand script de l'administration. */
 window.GE_GATE = (function(){
@@ -721,6 +732,7 @@ window.GE_GATE = (function(){
       document.getElementById('messagesNavBtn').style.display = 'flex';
       document.getElementById('tarifsNavBtn').style.display = 'flex';
       document.getElementById('siteNavBtn').style.display = 'flex';
+      document.getElementById('visitesNavBtn').style.display = 'flex';
     }
     renderAll();
     setInterval(function(){ if(!document.hidden) refreshData(); }, 60000);
@@ -944,7 +956,7 @@ window.GE_GATE = (function(){
   Array.prototype.forEach.call(document.querySelectorAll('#bulkbar button'), function(b){ b.addEventListener('click', function(){
     doBulk(b.dataset.b, inFolder(currentTab).map(function(o){ return o.code; }).filter(function(c){ return selected[c]; })); }); });
 
-  var viewTitles = { dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', tarifs:'Tarifs kilométriques', site:'Gestion du site', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
+  var viewTitles = { dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', tarifs:'Tarifs kilométriques', site:'Gestion du site', visites:'Visites & réseaux', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
   document.querySelectorAll('.nav-item').forEach(function(item){ item.addEventListener('click', function(){
     document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); }); item.classList.add('active');
     var v = item.dataset.view;
@@ -959,6 +971,7 @@ window.GE_GATE = (function(){
     if(v === 'cotations') loadQuotes();
     if(v === 'tarifs') loadTarifs();
     if(v === 'site') loadSite();
+    if(v === 'visites' && window.GE_VISITS_ADMIN) window.GE_VISITS_ADMIN.load();
   }); });
   document.getElementById('menuToggle').addEventListener('click', function(){ document.getElementById('sidebar').classList.toggle('open'); });
 
