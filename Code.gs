@@ -965,6 +965,7 @@ function doGet(e) {
     return outputJson_({ ok: true, service: "GREAT EXPERTIZ", version: VERSION, release: RELEASE_DATE, mode: (MODE_TEST ? "test" : "production"), status: "active", tz: TZ, ownerKeySet: !!getOwnerKey_(), ownerKeyJustCreated: created, timestamp: nowIso_() }, p.callback);
   }
 
+  if (p.action === "visit") return outputJson_(recordVisit_(p), p.callback);
   if (p.action === "waWebhook") return handleWaWebhookGet_(p);
   if (p.action === "adminLogin") return outputJson_(adminLogin_(p.key), p.callback);
   if (p.action === "adminLogout") return outputJson_(adminLogout_(p.token), p.callback);
@@ -2100,15 +2101,131 @@ function runMigrationSimulation() { var r = migrationSimulation_(); Logger.log(J
 // =====================================================================
 // ---------- Actions d'administration ajoutées en V3 (contrôle des droits côté serveur) ----------
 // =====================================================================
+
+// =====================================================================
+// ANALYTICS — Visites & réseaux (préparation V3, données minimales)
+// Aucun nom, téléphone, adresse IP ou URL complète de provenance n'est stocké.
+// L'identifiant navigateur est haché côté serveur avant enregistrement.
+// =====================================================================
+var GE_VISITS_SHEET = "Visites";
+var GE_VISITS_HEADERS = ["Date", "Jour", "VisiteurHash", "Page", "Source", "Domaine référent"];
+var GE_SOCIAL_SHEET = "Réseaux";
+var GE_SOCIAL_HEADERS = ["ID", "Réseau", "Lien", "Note", "Modifié le"];
+
+function geAnalyticsHash_(value) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(value || ""));
+  return bytes.map(function (b) { return ("0" + (b & 255).toString(16)).slice(-2); }).join("");
+}
+function geAnalyticsText_(value, max) {
+  return clean_(value, max).replace(/[=+\-@]/g, function (m, offset) { return offset === 0 ? "'" + m : m; });
+}
+function recordVisit_(p) {
+  var visitor = clean_(p.visitorId, 100);
+  if (!/^[A-Za-z0-9_-]{12,100}$/.test(visitor)) return { ok: false, ignored: true };
+  var cache = CacheService.getScriptCache();
+  var minute = Utilities.formatDate(new Date(), TZ, "yyyyMMddHHmm");
+  var globalKey = "geVisitGlobal" + minute;
+  var globalCount = Number(cache.get(globalKey) || 0);
+  if (globalCount >= 180) return { ok: false, throttled: true };
+  var visitorHash = geAnalyticsHash_(visitor);
+  var dedupeKey = "geVisit_" + visitorHash.substring(0, 32) + "_" + minute;
+  if (cache.get(dedupeKey)) return { ok: true, duplicate: true };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(2500)) return { ok: false, busy: true };
+  try {
+    var now = new Date();
+    var day = Utilities.formatDate(now, TZ, "yyyy-MM-dd");
+    var page = clean_(p.page, 180);
+    if (page.charAt(0) !== "/") page = "/";
+    var source = clean_(p.src, 60).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    var referrer = clean_(p.referrer, 120).toLowerCase().replace(/[^a-z0-9.-]/g, "");
+    var sheet = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
+    sheet.appendRow([now, day, visitorHash, page, source, referrer]);
+    cache.put(dedupeKey, "1", 90);
+    cache.put(globalKey, String(globalCount + 1), 90);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: "tracking_unavailable" };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function visitsSummary_() {
+  var sh = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
+  var rows = lastRows_(sh, GE_VISITS_HEADERS.length, 20000);
+  var today = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd");
+  var start7 = new Date(); start7.setDate(start7.getDate() - 6);
+  var start30 = new Date(); start30.setDate(start30.getDate() - 29);
+  var d7 = Utilities.formatDate(start7, TZ, "yyyy-MM-dd");
+  var d30 = Utilities.formatDate(start30, TZ, "yyyy-MM-dd");
+  var days = {}, uniqueToday = {}, unique7 = {}, unique30 = {}, sources = {}, refs = {};
+  var visitsToday = 0, visits7 = 0, visits30 = 0;
+  rows.forEach(function (x) {
+    var v = x.v, day = String(v[1] || ""), hash = String(v[2] || "");
+    if (day >= d30 && day <= today) {
+      visits30++; days[day] = (days[day] || 0) + 1;
+      if (hash) unique30[hash] = true;
+      var source = String(v[4] || "") || String(v[5] || "") || "Direct";
+      sources[source] = (sources[source] || 0) + 1;
+    }
+    if (day >= d7 && day <= today) { visits7++; if (hash) unique7[hash] = true; }
+    if (day === today) { visitsToday++; if (hash) uniqueToday[hash] = true; }
+  });
+  var chart = [];
+  for (var i = 29; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var key = Utilities.formatDate(d, TZ, "yyyy-MM-dd");
+    chart.push({ day: key, visits: days[key] || 0 });
+  }
+  var sourceRows = Object.keys(sources).map(function (k) { return { source: k, visits: sources[k] }; })
+    .sort(function (a, b) { return b.visits - a.visits; });
+  return { ok: true, approximate: true, today: { visits: visitsToday, visitors: Object.keys(uniqueToday).length },
+    last7: { visits: visits7, visitors: Object.keys(unique7).length },
+    last30: { visits: visits30, visitors: Object.keys(unique30).length }, chart: chart, sources: sourceRows };
+}
+function socialList_() {
+  var sh = getAuxSheet_(GE_SOCIAL_SHEET, GE_SOCIAL_HEADERS);
+  var rows = lastRows_(sh, GE_SOCIAL_HEADERS.length, 100);
+  if (!rows.length) {
+    [["facebook","Facebook"],["instagram","Instagram"],["linkedin","LinkedIn"],["tiktok","TikTok"],["youtube","YouTube"],["whatsapp","WhatsApp"]]
+      .forEach(function (x) { sh.appendRow([x[0], x[1], "", "", ""]); });
+    rows = lastRows_(sh, GE_SOCIAL_HEADERS.length, 100);
+  }
+  return { ok: true, networks: rows.map(function (x) {
+    return { id: String(x.v[0]), name: String(x.v[1]), url: String(x.v[2] || ""), note: String(x.v[3] || "") };
+  }) };
+}
+function socialSave_(p, who) {
+  var id = clean_(p.id, 30).toLowerCase();
+  var url = clean_(p.url, 500);
+  var note = geAnalyticsText_(p.note, 160);
+  if (!/^(facebook|instagram|linkedin|tiktok|youtube|whatsapp)$/.test(id)) return { ok: false, error: "réseau invalide" };
+  if (url && !/^https:\/\/[a-z0-9.-]+\//i.test(url)) return { ok: false, error: "lien HTTPS invalide" };
+  var sh = getAuxSheet_(GE_SOCIAL_SHEET, GE_SOCIAL_HEADERS);
+  var vals = sh.getDataRange().getValues(), found = false;
+  for (var i = 1; i < vals.length; i++) {
+    if (String(vals[i][0]) === id) {
+      sh.getRange(i + 1, 3, 1, 3).setValues([[url, note, nowIso_()]]);
+      found = true; break;
+    }
+  }
+  if (!found) return { ok: false, error: "réseau introuvable" };
+  return { ok: true, updatedBy: clean_(who, 60) };
+}
+
+
 var V3_ADMIN_ACTIONS = ["adminGetSettings", "adminSetSetting", "adminListTarifs", "adminSetTarif", "adminTarifsHistory", "adminQuote",
-  "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
-var V3_OWNER_ONLY = ["adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats"];
+  "adminListQuotes", "adminUpdateQuoteStatus", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats", "adminVisits", "adminSocialList", "adminSocialSave"];
+var V3_OWNER_ONLY = ["adminGetSettings", "adminSetSetting", "adminSetTarif", "adminTarifsHistory", "adminMigrationDiag", "adminMigrationSim", "adminLogs", "adminOtpStats", "adminVisits", "adminSocialList", "adminSocialSave"];
 
 function handleAdminV3_(p, auth) {
   if (V3_ADMIN_ACTIONS.indexOf(p.action) < 0) return null;
   if (V3_OWNER_ONLY.indexOf(p.action) > -1 && !auth.isOwner) return { ok: false, error: "réservé au propriétaire" };
   var who = auth.name || "";
   switch (p.action) {
+    case "adminVisits": return visitsSummary_();
+    case "adminSocialList": return socialList_();
+    case "adminSocialSave": return socialSave_(p, who);
     case "adminGetSettings": {      var map = getSettingsMap_(), list = [];
       SETTINGS_DEFAULTS.forEach(function (d) { list.push({ key: d[0], value: map[d[0]], description: d[2], modifiable: !!SETTING_VALIDATORS[d[0]] }); });
       return { ok: true, settings: list, providers: providersStatus_(),
