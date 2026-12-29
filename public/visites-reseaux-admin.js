@@ -62,7 +62,7 @@
       });
     });
   }
-  function init(){var refresh=document.getElementById('audRefresh');if(refresh)refresh.addEventListener('click',load);}
+  function init(){var refresh=document.getElementById('audRefresh');if(refresh)refresh.addEventListener('click',load);var exclude=document.getElementById('geAnalyticsExclude');if(exclude){try{exclude.checked=localStorage.getItem('geAnalyticsExclude')==='1';}catch(e){}exclude.addEventListener('change',function(){try{if(exclude.checked)localStorage.setItem('geAnalyticsExclude','1');else localStorage.removeItem('geAnalyticsExclude');}catch(e){}});}}
   window.GE_VISITS_ADMIN={load:load};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
