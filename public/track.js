@@ -55,7 +55,7 @@
 
   var source = '';
   try {
-    source = clean(new URL(window.location.href).searchParams.get('src'), MAX_SOURCE);
+    var params = new URL(window.location.href).searchParams;\n    source = clean(params.get('src') || params.get('utm_source'), MAX_SOURCE);
   } catch (e) {}
 
   var referrerDomain = '';
