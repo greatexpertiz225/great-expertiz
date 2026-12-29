@@ -2126,7 +2126,7 @@ function archiveOldVisits_() {
   if (cache.get("geVisitArchive_" + today)) return;
   var sh = getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS);
   var last = sh.getLastRow();
-  if (last < 2) { cache.put("geVisitArchive_" + today, "1", 86400); return; }
+  if (last < 2) { cache.put("geVisitArchive_" + today, "1", 21600); return; }
   var cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 90);
   var cutoffDay = Utilities.formatDate(cutoff, TZ, "yyyy-MM-dd");
   var rows = sh.getRange(2, 1, last - 1, GE_VISITS_HEADERS.length).getValues();
@@ -2137,7 +2137,7 @@ function archiveOldVisits_() {
     archive.getRange(archive.getLastRow() + 1, 1, count, GE_VISITS_HEADERS.length).setValues(rows.slice(0, count));
     sh.deleteRows(2, count);
   }
-  cache.put("geVisitArchive_" + today, "1", 86400);
+  cache.put("geVisitArchive_" + today, "1", 21600);
 }
 
 function recordVisit_(p) {
