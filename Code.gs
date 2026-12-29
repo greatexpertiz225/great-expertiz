@@ -2132,7 +2132,7 @@ function pruneOldVisits_() {
   cache.put("geVisitPrune_" + todayKey, "1", 21600);
 }
 function recordVisit_(p) {
-  var visitor = clean_(p.visitorId, 100);
+  var visitor = clean_(p.vid || p.visitorId, 100);
   if (!/^[A-Za-z0-9_-]{12,100}$/.test(visitor)) return { ok: false, ignored: true };
   var cache = CacheService.getScriptCache();
   var minute = Utilities.formatDate(new Date(), TZ, "yyyyMMddHHmm");
@@ -2149,7 +2149,7 @@ function recordVisit_(p) {
     var page = clean_(p.page, 180);
     if (page.charAt(0) !== "/") page = "/";
     var source = clean_(p.src, 60).toLowerCase().replace(/[^a-z0-9_-]/g, "");
-    var referrer = clean_(p.referrer, 120).toLowerCase().replace(/[^a-z0-9.-]/g, "");
+    var referrer = clean_(p.ref || p.referrer, 120).toLowerCase().replace(/[^a-z0-9.-]/g, "");
     pruneOldVisits_();
     getAuxSheet_(GE_VISITS_SHEET, GE_VISITS_HEADERS).appendRow([now, day, hash, page, source, referrer]);
     cache.put(dedupe, "1", 1800);
