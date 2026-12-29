@@ -9,7 +9,7 @@
 ## Sécurité et limites
 - Les identifiants navigateur sont hachés avant écriture dans la feuille.
 - Les visiteurs uniques sont approximatifs et dédupliqués par identifiant navigateur.
-- Les sources `src` et les domaines référents sont indicatifs et peuvent être falsifiés.
+- Les sources `src` et les domaines référents sont indicatifs et peuvent être falsifiés.\n- Les visites de plus de 90 jours sont déplacées dans `Visites_Archives` lors d’une visite ultérieure ; l’onglet actif reste limité aux données récentes.
 - Les visites sont limitées par cache et verrou d'écriture ; aucune adresse IP n'est enregistrée.
 - Les liens sociaux sont modifiables par le propriétaire uniquement via les actions serveur.
 - Le suivi est exclu sur l'appareil lorsque `geAnalyticsExclude=1` est présent dans son stockage local.
