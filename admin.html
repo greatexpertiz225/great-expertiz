@@ -312,6 +312,38 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
   .stat-value{font-size:1.4rem!important}
 }
 </style>
+<style id="ge-admin-site-css">
+.ge-site-sec{margin:0 0 12px;padding:0!important;overflow:hidden}
+.ge-site-sec>summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ge-site-sec>summary::-webkit-details-marker{display:none}
+.ge-site-sec>summary::after{content:"▾";color:#5b7285;transition:transform .2s}
+.ge-site-sec[open]>summary::after{transform:rotate(180deg)}
+.ge-site-count{font-size:.72rem;font-weight:700;background:#e6f4fb;color:#076f9e;border-radius:999px;padding:2px 9px;margin-left:8px}
+.ge-site-body{padding:4px 18px 18px;display:grid;gap:16px}
+.ge-site-field{border-top:1px solid #e3edf2;padding-top:14px}
+.ge-site-label{font-weight:700;font-size:.9rem;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ge-site-badge{font-size:.68rem;background:#fff3d6;color:#8a5b00;border-radius:999px;padding:2px 8px;font-weight:700}
+.ge-site-field textarea{min-height:76px;resize:vertical}
+.ge-site-prev{display:block;width:100%;max-width:420px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#eaf2f6;margin-bottom:10px}
+.ge-site-orig{font-size:.76rem;color:#5b7285;margin:6px 0 0;word-break:break-word}
+.ge-site-msg{font-size:.8rem;margin:8px 0 0;min-height:1em}
+.ge-site-msg.ok{color:#3d7a00}.ge-site-msg.err{color:#C0392B}
+</style>
+<style id="ge-admin-track-css">
+.ge-dos-overlay{position:fixed;inset:0;z-index:3500;background:rgba(5,25,38,.78);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto}
+.ge-dos{background:#f4f7f9;border-radius:16px;width:min(780px,100%);margin:auto;padding:16px 16px 22px;position:relative}
+.ge-dos h3{margin:0 0 4px;font-size:1.05rem}.ge-dos h4{margin:18px 0 8px;font-size:.92rem}
+.ge-dos-close{position:absolute;right:10px;top:10px;border:0;background:#fff;border-radius:999px;width:40px;height:40px;font-size:1rem}
+.ge-dos-box{background:#fff;border:1px solid #e0e9ee;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ge-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid #cfe3ee}
+.ge-tl li{position:relative;padding:0 0 12px 12px;font-size:.86rem}
+.ge-tl li::before{content:"";position:absolute;left:-22px;top:4px;width:11px;height:11px;border-radius:50%;background:#0b9de0;border:2px solid #f4f7f9}
+.ge-tl small{display:block;color:#5b7285}
+.ge-dos canvas{width:100%;height:150px;background:#fff;border:1.5px dashed #9fb7c6;border-radius:10px;touch-action:none;display:block}
+.ge-dos .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ge-inc-open{border-left:4px solid #C0392B}.ge-inc-done{border-left:4px solid #8CA300;opacity:.85}
+.ge-dos-msg{font-size:.82rem;min-height:1.1em;margin:6px 0 0}.ge-dos-msg.ok{color:#3d7a00}.ge-dos-msg.err{color:#C0392B}
+</style>
 </head>
 <body>
 
@@ -343,6 +375,7 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
     <nav class="nav-group">
       <div class="nav-group-label">Vue d'ensemble</div>
       <button type="button" class="nav-item active" data-view="dashboard">📊 Tableau de bord</button>
+      <button type="button" class="nav-item" data-view="audience">📈 Visites &amp; réseaux</button>
       <div class="nav-group-label">Activités</div>
       <button type="button" class="nav-item" data-view="transport">🚚 Transport &amp; Déménagement</button>
       <button type="button" class="nav-item" data-view="cotations">🧾 Cotations &amp; devis</button>
@@ -353,6 +386,7 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
       <button type="button" class="nav-item" data-view="clients" id="clientsNavBtn" style="display:none;">🧑‍💼 Clients</button>
       <button type="button" class="nav-item" data-view="messages" id="messagesNavBtn" style="display:none;">💬 Messages clients</button>
       <button type="button" class="nav-item" data-view="tarifs" id="tarifsNavBtn" style="display:none;">💶 Tarifs kilométriques</button>
+      <button type="button" class="nav-item" data-view="site" id="siteNavBtn" style="display:none;">🖼️ Gestion du site</button>
       <button type="button" class="nav-item" data-view="membres" id="membresNavBtn" style="display:none;">👥 Membres &amp; accès</button>
     </nav>
     <div class="sidebar-footer">GREAT EXPERTIZ<br>Plateforme interne</div>
@@ -383,6 +417,7 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
       <div class="view" id="view-transport">
         <div class="tabs" id="tabs">
           <button type="button" class="tab-btn active" data-tab="inbox">Boîte de réception <span class="cnt" id="cntInbox"></span></button>
+          <button type="button" class="tab-btn" data-tab="all">Tous les transports</button>
           <button type="button" class="tab-btn" data-tab="archive">Archives <span class="cnt" id="cntArchive"></span></button>
           <button type="button" class="tab-btn" data-tab="trash">Corbeille <span class="cnt" id="cntTrash"></span></button>
         </div>
@@ -404,9 +439,12 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
           <button type="button" class="filter-chip active" data-filter="Toutes">Toutes</button>
           <button type="button" class="filter-chip" data-filter="Non lues">Non lues</button>
           <button type="button" class="filter-chip" data-filter="Reçue">Reçue</button>
+          <button type="button" class="filter-chip" data-filter="Devis envoyé">Devis envoyé</button>
           <button type="button" class="filter-chip" data-filter="Confirmée">Confirmée</button>
           <button type="button" class="filter-chip" data-filter="En cours">En cours</button>
+          <button type="button" class="filter-chip" data-filter="Chargée">Chargée</button>
           <button type="button" class="filter-chip" data-filter="Livrée">Livrée</button>
+          <button type="button" class="filter-chip" data-filter="Clôturée">Clôturée</button>
         </div>
         <div id="listContainer"><div class="loading">Chargement des commandes…</div></div>
       </div>
@@ -454,6 +492,25 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
         <div id="quotesContainer"><div class="loading">Chargement des cotations…</div></div>
       </div>
 
+      <div class="view" id="view-audience">
+        <div class="panel" style="padding:16px">
+          <div class="ge-actions" style="margin-bottom:10px"><button type="button" class="refresh-btn" id="audRefresh">↻ Actualiser</button></div>
+          <div id="audBody"><div class="empty-state">Ouvrez cette rubrique pour charger les statistiques.</div></div>
+        </div>
+      </div>
+
+      <div class="view" id="view-site">
+        <div class="content-card" style="padding:16px;margin-bottom:14px">
+          <h3 style="margin:0 0 6px">Gestion du site</h3>
+          <p class="ge-hint" style="margin:0 0 12px">Choisissez une page, ouvrez une rubrique, puis modifiez un texte, un lien ou une photo. Chaque modification est publiée tout de suite après « Enregistrer ». « Rétablir l’original » remet le contenu d’origine de la page.</p>
+          <div class="ge-actions" style="margin-top:0">
+            <a class="refresh-btn" id="siteOpenIndex" href="index.html" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Voir la page d’accueil ↗</a>
+            <a class="refresh-btn" id="siteOpenCommande" href="commande.html" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Voir la page de commande ↗</a>
+          </div>
+        </div>
+        <div class="tabs" id="siteTabs"><button type="button" class="tab-btn active" data-sp="index">Page d’accueil</button><button type="button" class="tab-btn" data-sp="commande">Page de commande</button></div>
+        <div id="siteBox"><div class="loading">Chargement…</div></div>
+      </div>
       <div class="view" id="view-tarifs">
         <p class="section-title">Gestion des tarifs kilométriques</p>
         <p style="color:var(--grey);margin:-6px 0 16px;font-size:.86rem;">Saisissez directement le montant souhaité en FCFA/km. Les tarifs sont séparés par zone et catégorie de véhicule. Les trajets hors Grand Abidjan restent sur devis tant qu’un tarif automatique n’est pas activé.</p>
@@ -690,6 +747,7 @@ window.GE_GATE = (function(){
       document.getElementById('clientsNavBtn').style.display = 'flex';
       document.getElementById('messagesNavBtn').style.display = 'flex';
       document.getElementById('tarifsNavBtn').style.display = 'flex';
+      document.getElementById('siteNavBtn').style.display = 'flex';
     }
     renderAll();
     setInterval(function(){ if(!document.hidden) refreshData(); }, 60000);
@@ -721,11 +779,14 @@ window.GE_GATE = (function(){
     lb.addEventListener('click', function(){ lb.disabled=true; lb.textContent='Déconnexion…'; logout(); });
   })();
 
-  function isDone(o){ return o.statut === 'Livrée' || o.statut === 'Annulée'; }
+  var GE_STATUSES=['Reçue','Devis envoyé','Confirmée','En cours','Chargée','Livrée','Clôturée','Annulée'];
+  var GE_LEGACY_STATUSES=['Reçue','Confirmée','En cours','Livrée','Annulée'];
+  function geIsFinal(st){ return st==='Livrée'||st==='Clôturée'; }
+  function isDone(o){ return o.statut === 'Livrée' || o.statut === 'Clôturée' || o.statut === 'Annulée'; }
   function statusClass(s){ return ''; }
-  function rowColor(o){ if(!o.lu) return 'c-red'; if(o.statut==='Livrée') return 'c-green'; if(o.statut==='En cours') return 'c-orange'; if(o.statut==='Annulée') return 'c-grey'; return 'c-yellow'; }
+  function rowColor(o){ if(!o.lu) return 'c-red'; if(geIsFinal(o.statut)) return 'c-green'; if(o.statut==='En cours'||o.statut==='Chargée') return 'c-orange'; if(o.statut==='Annulée') return 'c-grey'; return 'c-yellow'; }
   function liveOrders(){ return allOrders.filter(function(o){ return (o.dossier||'inbox') !== 'trash'; }); }
-  function inFolder(f){ return allOrders.filter(function(o){ return (o.dossier||'inbox') === f; }); }
+  function inFolder(f){ if(f==='all') return liveOrders(); return allOrders.filter(function(o){ return (o.dossier||'inbox') === f; }); }
   function updateCounts(){
     var news = inFolder('inbox').filter(function(o){ return !o.lu; }).length;
     var ci=document.getElementById('cntInbox'), ca=document.getElementById('cntArchive'), ct=document.getElementById('cntTrash');
@@ -740,7 +801,7 @@ window.GE_GATE = (function(){
   function renderDashboard(){
     var total = liveOrders().length;
     var encours = liveOrders().filter(function(o){ return !isDone(o); }).length;
-    var livrees = liveOrders().filter(function(o){ return o.statut === 'Livrée'; }).length;
+    var livrees = liveOrders().filter(function(o){ return geIsFinal(o.statut); }).length;
     var volume = liveOrders().reduce(function(s,o){ return s + (parseFloat(o.cbm)||0); }, 0);
     document.getElementById('statTotal').textContent = total;
     document.getElementById('statEncours').textContent = encours;
@@ -756,7 +817,7 @@ window.GE_GATE = (function(){
 
   function buildRow(o){
     var dateStr = o.date ? new Date(o.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
-    var done = isDone(o), delivered = o.statut === 'Livrée';
+    var done = isDone(o), delivered = geIsFinal(o.statut);
     var row = document.createElement('div');
     row.className = 'order-row ' + (done ? 'is-done' : 'is-pending') + ' ' + rowColor(o) + (o.lu ? '' : ' is-unread') + (openCodes[o.code] ? ' open' : '');
     var tel = fmtPhone(o.telephone), wa = waLink(o.telephone);
@@ -765,7 +826,7 @@ window.GE_GATE = (function(){
       '<button type="button" class="order-row-head">' +
         '<span class="order-row-dot ' + statusClass(o.statut) + '"></span>' +
         '<div class="order-row-main">' +
-          '<div class="order-row-top"><span class="order-code">' + esc(o.code) + '</span><span class="order-badge">' + esc(o.statut||'Reçue') + '</span></div>' +
+          '<div class="order-row-top"><span class="order-code">' + esc(o.code) + '</span><span class="order-badge">' + esc(o.statut||'Reçue') + '</span>' + ((geTrack.incidents[o.code])?'<span class="order-badge" style="border-color:#C0392B;color:#C0392B">⚠ incident</span>':'') + '</div>' +
           '<div class="order-row-sub">' + esc(o.nom||'—') + ' → ' + esc(o.contact||'—') + ' · ' + esc(dateStr) + '</div>' +
         '</div><span class="order-row-chevron">▾</span>' +
       '</button>' +
@@ -793,9 +854,10 @@ window.GE_GATE = (function(){
           (wa ? '<a class="contact-btn" target="_blank" rel="noopener" href="' + wa + '">💬 WhatsApp</a>' : '') +
         '</div>' +
         '<div class="order-actions" style="margin-top:8px">' +
-          '<select class="status-select">' + ['Reçue','Confirmée','En cours','Livrée','Annulée'].map(function(s){ return '<option value="'+s+'"'+(s===o.statut?' selected':'')+'>'+s+'</option>'; }).join('') + '</select>' +
+          '<select class="status-select">' + GE_STATUSES.map(function(s){ return '<option value="'+s+'"'+(s===o.statut?' selected':'')+'>'+s+'</option>'; }).join('') + '</select>' +
           '<button type="button" class="status-save">Mettre à jour</button>' +
           (delivered ? '' : '<button type="button" class="status-validate">✓ Livrée</button>') +
+          '<button type="button" class="refresh-btn ge-dossier-btn">📁 Dossier de transport</button>' +
           '<span class="status-saved-note"></span>' +
         '</div>' +
         '<div class="row-folder-actions">' + folderButtons(o) + '</div>' +
@@ -808,8 +870,9 @@ window.GE_GATE = (function(){
     cb.addEventListener('click', function(e){ e.stopPropagation(); if(cb.checked) selected[o.code]=1; else delete selected[o.code]; updateBulk(); });
     Array.prototype.forEach.call(row.querySelectorAll('[data-fa]'), function(bt){ bt.addEventListener('click', function(){ rowFolderAction(bt.dataset.fa, o); }); });
     row.querySelector('.status-save').addEventListener('click', function(){ doUpdateStatus(o, select.value, note); });
+    var db = row.querySelector('.ge-dossier-btn'); if(db) db.addEventListener('click', function(){ openDossier(o); });
     var v = row.querySelector('.status-validate');
-    if(v) v.addEventListener('click', function(){ doUpdateStatus(o, 'Livrée', note); });
+    if(v) v.addEventListener('click', function(){ geDeliveryCheck(o, note); });
     return row;
   }
 
@@ -826,11 +889,141 @@ window.GE_GATE = (function(){
     });
   }
 
-  function doUpdateStatus(o, status, note){
+  /* ===== Contrôle de livraison : questionnaire simple (remplace la preuve de livraison compliquée) ===== */
+  var GE_DELIV_Q=[
+    {q:'La marchandise est-elle manquante ou incomplète ?',t:'livraison incomplète'},
+    {q:'La marchandise est-elle endommagée ?',t:'avarie'},
+    {q:'Y a-t-il eu un retard important ?',t:'retard'},
+    {q:'Le destinataire a-t-il refusé ou contesté la livraison ?',t:'autre'},
+    {q:'Y a-t-il eu un autre problème ?',t:'autre'}
+  ];
+  function geSetDelivered(o,cb){
+    jsonpRequest({action:'adminTrackSetStatus',key:getKey(),code:o.code,status:'Livrée',force:'1'},function(r){
+      if(r&&r.ok){o.statut='Livrée';renderAll();try{loadTrackSummary();}catch(e){}cb(true);return;}
+      var notLinked=r&&!r.ok&&(!r.error||/inconnue|unknown/i.test(r.error));
+      if(notLinked){
+        jsonpRequest({action:'updateStatus',key:getKey(),code:o.code,status:'Livrée'},function(r2){
+          if(r2&&r2.ok){o.statut='Livrée';renderAll();cb(true);}else cb(false,(r2&&r2.error)||'pas de réponse');
+        });
+        return;
+      }
+      cb(false,(r&&r.error)||'pas de réponse');
+    });
+  }
+  function geSendIncident(o,fields,cb){
+    var fr=document.getElementById('geTrackFrame');
+    if(!fr){fr=document.createElement('iframe');fr.id='geTrackFrame';fr.name='geTrackFrame';fr.style.display='none';document.body.appendChild(fr);}
+    var done=false,t;
+    function onMsg(e){
+      var d=e.data;if(!d||d.type!=='GE_TRACK_RESULT'||done)return;
+      done=true;window.removeEventListener('message',onMsg);clearTimeout(t);
+      cb(!!d.ok,d.error);
+    }
+    window.addEventListener('message',onMsg);
+    t=setTimeout(function(){if(done)return;done=true;window.removeEventListener('message',onMsg);cb(false,'Pas de réponse du serveur.');},60000);
+    var form=document.createElement('form');form.method='POST';form.action=SCRIPT_URL;form.target='geTrackFrame';form.style.display='none';
+    var all={action:'adminTrackUpload',key:getKey(),code:o.code};
+    Object.keys(fields).forEach(function(k){all[k]=fields[k];});
+    Object.keys(all).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=all[k];form.appendChild(i);});
+    document.body.appendChild(form);form.submit();form.parentNode.removeChild(form);
+  }
+  function geDeliveryCheck(o,note){
+    if(note){note.textContent='';}
+    var ov=document.createElement('div');ov.className='ge-photo-overlay';
+    var dl=document.createElement('div');dl.className='ge-photo-dialog';dl.style.width='min(440px,100%)';
+    ov.appendChild(dl);document.body.appendChild(ov);
+    var yes=[],just={},qi=0,ji=0;
+    function close(){ov.remove();}
+    function head(t){return '<h3 style="margin:0 0 4px">Contrôle de livraison</h3><div style="font-size:.8rem;color:#5b7285;margin-bottom:12px">'+esc(o.code)+(t?' · '+esc(t):'')+'</div>';}
+    function btn(id,label,style){return '<button type="button" id="'+id+'" class="status-save" style="width:100%;margin-top:10px;padding:14px;font-size:1rem;'+(style||'')+'">'+label+'</button>';}
+    function cancelBtn(){return '<button type="button" id="gdCancel" class="refresh-btn" style="width:100%;margin-top:10px">Annuler</button>';}
+    function wireCancel(){var c=dl.querySelector('#gdCancel');if(c)c.addEventListener('click',close);}
+    function showQ(){
+      if(qi>=GE_DELIV_Q.length){afterQ();return;}
+      dl.innerHTML=head('Question '+(qi+1)+' sur '+GE_DELIV_Q.length)+'<p style="font-size:1.05rem;font-weight:700;margin:0 0 6px">'+esc(GE_DELIV_Q[qi].q)+'</p>'+btn('gdNo','Non')+btn('gdYes','Oui','background:#b3261e;color:#fff;border-color:#b3261e')+cancelBtn();
+      dl.querySelector('#gdNo').addEventListener('click',function(){qi++;showQ();});
+      dl.querySelector('#gdYes').addEventListener('click',function(){yes.push(qi);qi++;showQ();});
+      wireCancel();
+    }
+    function afterQ(){if(!yes.length)showOk();else{ji=0;showJ();}}
+    function showOk(){
+      dl.innerHTML=head('')+'<p style="margin:0 0 6px"><strong>Aucun incident signalé.</strong><br>La livraison peut être validée.</p>'+btn('gdValid','Valider la livraison')+cancelBtn();
+      dl.querySelector('#gdValid').addEventListener('click',function(){validate([]);});
+      wireCancel();
+    }
+    function showJ(){
+      if(ji>=yes.length){showInc();return;}
+      var i=yes[ji];
+      dl.innerHTML=head('Incident '+(ji+1)+' sur '+yes.length)+'<p style="font-weight:700;margin:0 0 8px">'+esc(GE_DELIV_Q[i].q)+'</p><label>Justifiez l’incident</label><textarea id="gdTxt" maxlength="500" placeholder="Que s’est-il passé ?" style="width:100%;min-height:90px">'+esc(just[i]||'')+'</textarea><div id="gdErr" style="color:#b3261e;font-size:.85rem;min-height:18px"></div>'+btn('gdNext','Suivant')+cancelBtn();
+      dl.querySelector('#gdNext').addEventListener('click',function(){
+        var v=dl.querySelector('#gdTxt').value.trim();
+        if(v.length<3){dl.querySelector('#gdErr').textContent='Expliquez brièvement l’incident.';return;}
+        just[i]=v;ji++;showJ();
+      });
+      wireCancel();
+    }
+    function showInc(){
+      dl.innerHTML=head('Récapitulatif')+'<p style="margin:0 0 6px"><strong>'+yes.length+' incident(s) à enregistrer :</strong></p><ul style="margin:0 0 6px;padding-left:18px">'+yes.map(function(i){return '<li>'+esc(GE_DELIV_Q[i].q)+'<br><em>'+esc(just[i])+'</em></li>';}).join('')+'</ul>'+btn('gdValid','Enregistrer et valider la livraison')+cancelBtn();
+      dl.querySelector('#gdValid').addEventListener('click',function(){validate(yes);});
+      wireCancel();
+    }
+    function showErr(msg,retry){
+      dl.innerHTML=head('')+'<p style="color:#b3261e;margin:0 0 6px"><strong>Échec :</strong> '+esc(msg)+'</p>'+btn('gdRetry','Réessayer')+cancelBtn();
+      dl.querySelector('#gdRetry').addEventListener('click',function(){dl.innerHTML=head('')+'<p>Enregistrement…</p>';retry();});
+      wireCancel();
+    }
+    function validate(list){
+      dl.innerHTML=head('')+'<p>Enregistrement…</p>';
+      function next(k){
+        if(k>=list.length){
+          geSetDelivered(o,function(ok,err){if(ok)showDone(list.length);else showErr(err,function(){next(list.length);});});
+          return;
+        }
+        var i=list[k];
+        geSendIncident(o,{kind:'incident',subtype:GE_DELIV_Q[i].t,gravite:'moyenne',description:(GE_DELIV_Q[i].q+' — '+just[i]).slice(0,600)},function(ok,err){
+          if(!ok){showErr(err||'Incident non enregistré.',function(){next(k);});return;}
+          next(k+1);
+        });
+      }
+      next(0);
+    }
+    function showDone(n){
+      dl.innerHTML=head('')+'<p style="color:#1b7f3b;font-weight:700;margin:0 0 6px">✓ Livraison validée.</p>'+(n?'<p style="margin:0 0 6px">'+n+' incident(s) enregistré(s) dans le dossier de transport.</p>':'')+'<p style="margin:0 0 6px">Le reçu final peut maintenant être généré.</p>'+btn('gdReceipt','Aller au reçu final')+'<button type="button" id="gdCancel" class="refresh-btn" style="width:100%;margin-top:10px">Fermer</button>';
+      dl.querySelector('#gdReceipt').addEventListener('click',function(){
+        close();
+        var sel=document.getElementById('quoteOrder');
+        if(sel){sel.value=o.code;sel.dispatchEvent(new Event('change'));}
+        var box=document.getElementById('geQuoteDocs');
+        if(box&&box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'center'});
+      });
+      wireCancel();
+    }
+    showQ();
+  }
+
+  function doUpdateStatus(o, status, note, force){
+    if(status === 'Livrée' && !force){ geDeliveryCheck(o, note); return; }
     note.style.color = 'var(--grey)'; note.textContent = 'Enregistrement…'; note.classList.add('show');
-    jsonpRequest({ action:'updateStatus', key:getKey(), code:o.code, status:status }, function(r){
-      if(r && r.ok){ o.statut = status; renderAll(); }
-      else { note.style.color = 'var(--status-danger)'; note.textContent = 'Échec : ' + (r && r.error ? r.error : 'pas de réponse'); }
+    jsonpRequest({ action:'adminTrackSetStatus', key:getKey(), code:o.code, status:status, force:force?'1':'0' }, function(r){
+      if(r && r.ok){ o.statut = status; renderAll(); loadTrackSummary(); return; }
+      if(r && r.needsProof){
+        note.textContent = '';
+        if(confirm('Aucune preuve de '+r.needsProof+' n’est enregistrée pour cette commande.\n\nOuvrir le dossier pour l’ajouter maintenant ?')){ openDossier(o); return; }
+        if(confirm('Passer quand même au statut « '+status+' » sans preuve ?\nCela sera noté dans l’historique.')) doUpdateStatus(o, status, note, true);
+        return;
+      }
+      var notLinked = r && !r.ok && (!r.error || /inconnue|unknown/i.test(r.error));
+      if(notLinked){
+        if(GE_LEGACY_STATUSES.indexOf(status) >= 0){
+          jsonpRequest({ action:'updateStatus', key:getKey(), code:o.code, status:status }, function(r2){
+            if(r2 && r2.ok){ o.statut = status; renderAll(); }
+            else { note.style.color = 'var(--status-danger)'; note.textContent = 'Échec : ' + (r2 && r2.error ? r2.error : 'pas de réponse'); }
+          });
+          return;
+        }
+        note.style.color = 'var(--status-danger)'; note.textContent = 'Ce statut exige le module de suivi (Track.gs), non activé sur le serveur.'; return;
+      }
+      note.style.color = 'var(--status-danger)'; note.textContent = 'Échec : ' + (r && r.error ? r.error : 'pas de réponse');
     });
   }
 
@@ -840,7 +1033,7 @@ window.GE_GATE = (function(){
     var filtered = currentFilter === 'Toutes' ? list0 : currentFilter === 'Non lues' ? list0.filter(function(o){ return !o.lu; }) : list0.filter(function(o){ return o.statut === currentFilter; });
     if(searchQuery){
       var q = searchQuery.toLowerCase();
-      filtered = filtered.filter(function(o){ return [o.code,o.nom,o.contact,o.telephone,o.telephoneDestinataire,o.enlevement,o.livraison].some(function(f){ return f && String(f).toLowerCase().indexOf(q) !== -1; }); });
+      filtered = filtered.filter(function(o){ return [o.code,o.nom,o.contact,o.telephone,o.telephoneDestinataire,o.enlevement,o.livraison,o.statut,o.prestation,o.detail].some(function(f){ return f && String(f).toLowerCase().indexOf(q) !== -1; }); });
     }
     if(!filtered.length){
       container.innerHTML = '<div class="empty-state">' + (searchQuery ? 'Aucune commande ne correspond à « ' + esc(searchQuery) + ' ».' : 'Aucune commande dans cette catégorie.') + '</div>';
@@ -913,7 +1106,7 @@ window.GE_GATE = (function(){
   Array.prototype.forEach.call(document.querySelectorAll('#bulkbar button'), function(b){ b.addEventListener('click', function(){
     doBulk(b.dataset.b, inFolder(currentTab).map(function(o){ return o.code; }).filter(function(c){ return selected[c]; })); }); });
 
-  var viewTitles = { dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', tarifs:'Tarifs kilométriques', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
+  var viewTitles = { audience:'Visites & réseaux', dashboard:'Tableau de bord', transport:'Transport & Déménagement', cotations:'Cotations & devis', tarifs:'Tarifs kilométriques', site:'Gestion du site', location:'Location de véhicules', chauffeurs:'Placement de chauffeurs', candidatures:'Candidatures réseau', clients:'Clients', messages:'Messages clients', membres:'Membres & accès' };
   document.querySelectorAll('.nav-item').forEach(function(item){ item.addEventListener('click', function(){
     document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); }); item.classList.add('active');
     var v = item.dataset.view;
@@ -927,7 +1120,70 @@ window.GE_GATE = (function(){
     if(v === 'messages') loadMessages();
     if(v === 'cotations') loadQuotes();
     if(v === 'tarifs') loadTarifs();
+    if(v === 'site') loadSite();
+    if(v === 'audience') loadAudience();
   }); });
+
+  /* ================= Visites du site et réseaux affiliés ================= */
+  var GE_NETWORKS=['Facebook','Instagram','TikTok','WhatsApp','YouTube','LinkedIn','X','Autre'];
+  function audBase(){return location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/,'');}
+  function audCard(t,v,s){return '<div style="flex:1;min-width:100px;background:var(--paper-dim,#eef4f8);border-radius:10px;padding:10px"><div style="font-size:.72rem;color:var(--grey,#5b7285)">'+esc(t)+'</div><div style="font-size:1.4rem;font-weight:800">'+esc(v)+'</div><div style="font-size:.72rem;color:var(--grey,#5b7285)">'+esc(s||'')+'</div></div>';}
+  function audBars(rows,labelKey,max){
+    if(!rows||!rows.length)return '<div class="empty-state" style="padding:8px">Aucune donnée.</div>';
+    var m=Math.max.apply(null,rows.map(function(r){return r.visits;}))||1;
+    return rows.map(function(r){var w=Math.round(r.visits/m*100);return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>'+esc(r[labelKey])+'</span><strong>'+r.visits+'</strong></div><div style="background:#e1ebf1;border-radius:6px;height:8px"><div style="width:'+w+'%;background:#0b9de0;height:8px;border-radius:6px"></div></div></div>';}).join('');
+  }
+  function loadAudience(){
+    var box=document.getElementById('audBody');
+    box.innerHTML='<div class="empty-state">Chargement…</div>';
+    jsonpRequest({action:'adminVisits',key:getKey()},function(v){
+      jsonpRequest({action:'adminSocialList',key:getKey()},function(s){renderAudience(v,s);});
+    });
+  }
+  function renderAudience(v,s){
+    var box=document.getElementById('audBody'),h='';
+    if(!v||!v.ok){
+      h+='<div class="empty-state">Les statistiques de visites ne sont pas disponibles : '+esc((v&&v.error&&!/inconnue|unauthorized/i.test(v.error))?v.error:'mettez à jour Code.gs sur le serveur puis déployez une nouvelle version.')+'</div>';
+    }else{
+      h+='<h3 style="margin:0 0 8px">Visites du site</h3><div style="display:flex;gap:8px;flex-wrap:wrap">'+audCard("Aujourd’hui",v.today.visits,v.today.uniques+' visiteur(s)')+audCard('7 jours',v.d7.visits,v.d7.uniques+' visiteur(s)')+audCard('30 jours',v.d30.visits,v.d30.uniques+' visiteur(s)')+'</div>';
+      h+='<div style="font-size:.78rem;color:var(--grey,#5b7285);margin:6px 0 10px">'+(v.since?'Comptage depuis le '+esc(v.since)+'.':'Aucune visite enregistrée pour le moment : ajoutez le code de suivi aux pages du site.')+'</div>';
+      var mx=Math.max.apply(null,v.days.map(function(d){return d.visits;}))||1;
+      h+='<div style="display:flex;align-items:flex-end;gap:2px;height:90px;margin-bottom:4px">'+v.days.map(function(d){return '<div title="'+esc(d.d)+' : '+d.visits+'" style="flex:1;background:#0b9de0;border-radius:3px 3px 0 0;height:'+Math.max(2,Math.round(d.visits/mx*100))+'%"></div>';}).join('')+'</div><div style="font-size:.72rem;color:var(--grey,#5b7285);margin-bottom:12px">Visites par jour, 30 derniers jours</div>';
+      h+='<h4 style="margin:10px 0 4px">Provenance (30 jours)</h4>'+audBars(v.sources,'name');
+      h+='<h4 style="margin:14px 0 4px">Pages les plus vues (30 jours)</h4>'+audBars(v.pages,'name');
+    }
+    h+='<h3 style="margin:20px 0 8px">Mes réseaux affiliés</h3>';
+    if(!s||!s.ok){
+      h+='<div class="empty-state">Suivi des réseaux indisponible : mettez à jour Code.gs sur le serveur.</div>';
+    }else{
+      var byName={};s.networks.forEach(function(n){byName[n.reseau]=n;});
+      h+='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.88rem"><thead><tr><th style="text-align:left;padding:6px">Réseau</th><th style="text-align:right;padding:6px">Abonnés</th><th style="text-align:right;padding:6px">Évolution</th><th style="text-align:right;padding:6px">Visites (30 j)</th><th style="text-align:left;padding:6px">Lien suivi</th></tr></thead><tbody>';
+      var srcMap={};if(v&&v.ok)v.sources.forEach(function(x){srcMap[x.name]=x.visits;});
+      GE_NETWORKS.forEach(function(nm){
+        var n=byName[nm],key=nm.toLowerCase(),vis=srcMap[key]||0,ev='—';
+        if(n&&n.prev!==null&&n.prev!==undefined){var df=n.abonnes-n.prev;ev=(df>0?'+':'')+df;}
+        var link=audBase()+'index.html?src='+key;
+        h+='<tr style="border-top:1px solid #d6e4ec"><td style="padding:6px">'+esc(nm)+'</td><td style="text-align:right;padding:6px">'+(n?n.abonnes:'—')+'</td><td style="text-align:right;padding:6px">'+ev+'</td><td style="text-align:right;padding:6px">'+vis+'</td><td style="padding:6px"><button type="button" class="refresh-btn aud-copy" data-l="'+esc(link)+'">Copier</button></td></tr>';
+      });
+      h+='</tbody></table></div><div style="font-size:.75rem;color:var(--grey,#5b7285);margin-top:6px">Les abonnés sont ceux que vous saisissez. Les visites par réseau viennent des liens suivis : utilisez le lien « Copier » dans vos publications et profils.</div>';
+      h+='<div class="ge-dos-box" style="margin-top:10px"><strong>Mettre à jour les abonnés</strong><div class="row2" style="margin-top:8px"><div><label>Réseau</label><select id="audNet">'+GE_NETWORKS.map(function(n){return '<option>'+n+'</option>';}).join('')+'</select></div><div><label>Nombre d’abonnés</label><input id="audNb" type="number" min="0" inputmode="numeric"></div></div><div class="ge-actions"><button type="button" class="status-save" id="audSave">Enregistrer</button><span id="audMsg" style="font-size:.85rem"></span></div></div>';
+    }
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('.aud-copy'),function(b){b.addEventListener('click',function(){
+      var l=b.getAttribute('data-l');
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(l).then(function(){b.textContent='Copié ✓';},function(){prompt('Copiez ce lien :',l);});}else{prompt('Copiez ce lien :',l);}
+    });});
+    var sv=document.getElementById('audSave');
+    if(sv)sv.addEventListener('click',function(){
+      var nb=document.getElementById('audNb').value,msg=document.getElementById('audMsg');
+      if(nb===''||Number(nb)<0){msg.style.color='#b3261e';msg.textContent='Indiquez un nombre.';return;}
+      sv.disabled=true;msg.style.color='';msg.textContent='Enregistrement…';
+      jsonpRequest({action:'adminSocialSave',key:getKey(),reseau:document.getElementById('audNet').value,abonnes:nb},function(r){
+        if(r&&r.ok){loadAudience();}else{sv.disabled=false;msg.style.color='#b3261e';msg.textContent=(r&&r.error)||'Échec.';}
+      });
+    });
+  }
+  document.getElementById('audRefresh').addEventListener('click',loadAudience);
   document.getElementById('menuToggle').addEventListener('click', function(){ document.getElementById('sidebar').classList.toggle('open'); });
 
 
@@ -1110,18 +1366,207 @@ window.GE_GATE = (function(){
     }
   }
 
+  function geNoteVal_(o,re){var m=re.exec(String((o&&o.notes)||''));return m?m[1].trim():'';}
+  function geOrderKm_(o){
+    if(!o)return '';
+    if(parseFloat(String(o.distanceKm||'').replace(',','.'))>0)return o.distanceKm;
+    var m=/Distance routi[èe]re\s*:\s*([0-9]+(?:[.,][0-9]+)?)\s*km/i.exec(String(o.notes||''));
+    return m?m[1]:'';
+  }
   function geKmText(o){
-    var el=document.getElementById('quoteDistance'),v=(el&&el.value)||(o&&o.distanceKm)||'';
+    var el=document.getElementById('quoteDistance'),v=(el&&el.value)||geOrderKm_(o);
     var n=parseFloat(String(v).replace(',','.'));
     return n>0?n.toLocaleString('fr-FR')+' km':'Non renseignée';
   }
+
+  /* ================= GESTION DU SITE (propriétaire) ================= */
+  var geSiteFields=[], geSitePage='index';
+  function geSiteMsg(key,text,kind){var n=document.querySelector('.ge-site-field[data-key="'+key+'"] .ge-site-msg');if(n){n.textContent=text||'';n.className='ge-site-msg'+(kind?' '+kind:'');}}
+  function geSiteFind(key){for(var i=0;i<geSiteFields.length;i++)if(geSiteFields[i].key===key)return geSiteFields[i];return null;}
+  function geSiteFieldHtml(f){
+    var cur=f.valeur||f.defaut||'', mod=!!f.valeur, h='<div class="ge-site-field" data-key="'+geEscHtml(f.key)+'"><div class="ge-site-label">'+geEscHtml(f.label)+(mod?'<span class="ge-site-badge">modifié</span>':'')+'</div>';
+    if(f.type==='texte'){
+      h+='<textarea data-in maxlength="'+(f.max||300)+'">'+geEscHtml(cur)+'</textarea>';
+      if(mod)h+='<p class="ge-site-orig">Original : '+geEscHtml(f.defaut)+'</p>';
+    }else if(f.type==='lien'){
+      h+='<input data-in type="text" inputmode="url" value="'+geEscHtml(cur)+'" placeholder="https://… ou tel:+225…">';
+      if(mod)h+='<p class="ge-site-orig">Original : '+geEscHtml(f.defaut)+'</p>';
+    }else{
+      h+='<img class="ge-site-prev" alt="" src="'+geEscHtml(cur)+'" loading="lazy"><input data-file type="file" accept="image/jpeg,image/png,image/webp">';
+      h+='<p class="ge-site-orig">'+(mod?'Photo modifiée. ':'Photo d’origine. ')+'Choisissez une image : elle est réduite automatiquement puis publiée sur le site.</p>';
+    }
+    h+='<div class="ge-actions">'+(f.type==='image'?'<button type="button" class="status-save" data-a="upload">Publier cette photo</button>':'<button type="button" class="status-save" data-a="save">Enregistrer</button>');
+    h+='<button type="button" class="refresh-btn" data-a="reset"'+(mod?'':' disabled')+'>Rétablir l’original</button></div><p class="ge-site-msg"></p></div>';
+    return h;
+  }
+  function renderSite(){
+    var box=document.getElementById('siteBox'),sections=[],byName={};
+    geSiteFields.filter(function(f){return f.page===geSitePage;}).forEach(function(f){if(!byName[f.section]){byName[f.section]={name:f.section,fields:[]};sections.push(byName[f.section]);}byName[f.section].fields.push(f);});
+    box.innerHTML=sections.map(function(sec){
+      var n=sec.fields.filter(function(f){return f.valeur;}).length;
+      return '<details class="content-card ge-site-sec"><summary><span>'+geEscHtml(sec.name)+(n?'<span class="ge-site-count">'+n+' modifié'+(n>1?'s':'')+'</span>':'')+'</span></summary><div class="ge-site-body">'+sec.fields.map(geSiteFieldHtml).join('')+'</div></details>';
+    }).join('')||'<div class="empty-state">Aucun contenu modifiable.</div>';
+    [].forEach.call(document.querySelectorAll('#siteTabs .tab-btn'),function(b){b.classList.toggle('active',b.getAttribute('data-sp')===geSitePage);});
+  }
+  function loadSite(){
+    var box=document.getElementById('siteBox');box.innerHTML='<div class="loading">Chargement…</div>';
+    jsonpRequest({action:'adminSiteList',key:getKey()},function(r){
+      if(!r||!r.ok){box.innerHTML='<div class="empty-state">Impossible de charger la gestion du site. '+geEscHtml(r&&r.error?r.error:'Le serveur ne répond pas : vérifiez que Site.gs est ajouté et redéployé.')+'</div>';return;}
+      geSiteFields=r.fields;renderSite();
+    });
+  }
+  function geSiteReplaceField(key){
+    var f=geSiteFind(key),n=document.querySelector('.ge-site-field[data-key="'+key+'"]');if(!f||!n)return;
+    var t=document.createElement('div');t.innerHTML=geSiteFieldHtml(f);n.parentNode.replaceChild(t.firstChild,n);
+  }
+  function geSiteResize(file,cb){
+    var rd=new FileReader();
+    rd.onerror=function(){cb(null)};
+    rd.onload=function(){var im=new Image();im.onerror=function(){cb(null)};im.onload=function(){
+      var m=1600,w=im.width,h=im.height,k=Math.min(1,m/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+      var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      var q=0.82,u=c.toDataURL('image/jpeg',q);while(u.length>2400000&&q>0.4){q-=0.1;u=c.toDataURL('image/jpeg',q);}
+      cb(u);};im.src=rd.result;};
+    rd.readAsDataURL(file);
+  }
+  var geSitePending=null;
+  function geSiteUpload(key,dataUrl){
+    var fr=document.getElementById('geSiteFrame');
+    if(!fr){fr=document.createElement('iframe');fr.id='geSiteFrame';fr.name='geSiteFrame';fr.style.display='none';document.body.appendChild(fr);}
+    var form=document.createElement('form');form.method='POST';form.action=SCRIPT_URL;form.target='geSiteFrame';form.style.display='none';
+    [['action','adminSiteUpload'],['key',getKey()],['field',key],['dataUrl',dataUrl]].forEach(function(p){var i=document.createElement('input');i.type='hidden';i.name=p[0];i.value=p[1];form.appendChild(i);});
+    document.body.appendChild(form);geSitePending=key;form.submit();form.parentNode.removeChild(form);
+    setTimeout(function(){if(geSitePending===key){geSitePending=null;geSiteMsg(key,'Pas de réponse du serveur. Vérifiez votre connexion puis réessayez.','err');}},60000);
+  }
+  window.addEventListener('message',function(e){
+    var d=e.data;if(!d||d.type!=='GE_SITE_RESULT')return;
+    var key=d.key||geSitePending;if(!key)return;geSitePending=null;
+    if(d.ok){var f=geSiteFind(key);if(f){f.valeur=d.valeur;geSiteReplaceField(key);}geSiteMsg(key,'Photo publiée sur le site.','ok');}
+    else geSiteMsg(key,d.error||'Échec de l’envoi.','err');
+  });
+  document.getElementById('siteTabs').addEventListener('click',function(e){var b=e.target.closest('.tab-btn');if(!b)return;geSitePage=b.getAttribute('data-sp');renderSite();});
+  document.getElementById('siteBox').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-a]');if(!b)return;
+    var box=b.closest('.ge-site-field'),key=box.getAttribute('data-key'),f=geSiteFind(key),a=b.getAttribute('data-a');
+    if(a==='save'){
+      var v=box.querySelector('[data-in]').value;b.disabled=true;geSiteMsg(key,'Enregistrement…');
+      jsonpRequest({action:'adminSiteSave',key:getKey(),field:key,value:v},function(r){
+        if(r&&r.ok){f.valeur=r.valeur;geSiteReplaceField(key);geSiteMsg(key,'Enregistré et publié sur le site.','ok');}
+        else{b.disabled=false;geSiteMsg(key,(r&&r.error)?r.error:'Le serveur ne répond pas. Réessayez.','err');}
+      });
+    }else if(a==='reset'){
+      if(!confirm('Rétablir le contenu d’origine de ce champ ?'))return;
+      b.disabled=true;geSiteMsg(key,'Rétablissement…');
+      jsonpRequest({action:'adminSiteReset',key:getKey(),field:key},function(r){
+        if(r&&r.ok){f.valeur='';geSiteReplaceField(key);geSiteMsg(key,'Contenu d’origine rétabli.','ok');}
+        else{b.disabled=false;geSiteMsg(key,(r&&r.error)?r.error:'Le serveur ne répond pas. Réessayez.','err');}
+      });
+    }else if(a==='upload'){
+      var file=box.querySelector('[data-file]').files[0];
+      if(!file){geSiteMsg(key,'Choisissez d’abord une photo.','err');return;}
+      geSiteMsg(key,'Préparation de la photo…');
+      geSiteResize(file,function(u){if(!u){geSiteMsg(key,'Cette photo ne peut pas être lue.','err');return;}geSiteMsg(key,'Envoi en cours…');geSiteUpload(key,u);});
+    }
+  });
+
+  /* ================= GE TRACK : dossier de transport, preuves, incidents ================= */
+  var geTrack={incidents:{},preuves:{}}, geTrackLoaded=false, geDosOrder=null;
+  function loadTrackSummary(){
+    jsonpRequest({action:'adminTrackSummary',key:getKey()},function(r){
+      if(r&&r.ok){geTrack.incidents=r.incidents||{};geTrack.preuves=r.preuves||{};try{renderOrders();}catch(e){}}
+    });
+  }
+  (function(){var f=renderAll;renderAll=function(){f.apply(this,arguments);if(!geTrackLoaded){geTrackLoaded=true;loadTrackSummary();}};})();
+  function geDosMsg(t,k){var n=document.getElementById('geDosMsg');if(n){n.textContent=t||'';n.className='ge-dos-msg'+(k?' '+k:'');}}
+  function geDosLink(u,label){return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+label+'</a>':'';}
+  function openDossier(o){
+    geDosOrder=o;
+    var old=document.getElementById('geDosOverlay');if(old)old.remove();
+    var ov=document.createElement('div');ov.className='ge-dos-overlay';ov.id='geDosOverlay';
+    ov.innerHTML='<div class="ge-dos"><button type="button" class="ge-dos-close" aria-label="Fermer">✕</button><h3>Dossier de transport — '+esc(o.code)+'</h3><div class="ge-hint" style="margin:0 0 6px">'+esc(o.nom||'—')+' → '+esc(o.contact||'—')+' · '+esc(o.enlevement||'—')+' ➜ '+esc(o.livraison||'—')+'</div><div id="geDosBody"><div class="loading">Chargement…</div></div></div>';
+    ov.addEventListener('click',function(e){if(e.target===ov||e.target.classList.contains('ge-dos-close'))ov.remove();});
+    document.body.appendChild(ov);
+    reloadDossier();
+  }
+  function reloadDossier(){
+    var o=geDosOrder,body=document.getElementById('geDosBody');if(!o||!body)return;
+    jsonpRequest({action:'adminTrackDossier',key:getKey(),code:o.code},function(r){
+      body=document.getElementById('geDosBody');if(!body)return;
+      if(!r||!r.ok){body.innerHTML='<div class="empty-state">Dossier indisponible. '+esc(r&&r.error&&!/inconnue/i.test(r.error)?r.error:'Le module de suivi (Track.gs) n’est pas activé sur le serveur.')+'</div>';return;}
+      var h='<div class="ge-dos-box"><strong>Statut actuel : '+esc(r.statut)+'</strong></div>';
+      h+='<h4>Chronologie</h4><div class="ge-dos-box">'+(r.historique.length?'<ul class="ge-tl">'+r.historique.map(function(x){return '<li><strong>'+esc(x.nouveau)+'</strong> <small>'+esc(x.date)+' · '+esc(x.par)+(x.ancien?' · depuis « '+esc(x.ancien)+' »':'')+(x.note?' · '+esc(x.note):'')+'</small></li>';}).join('')+'</ul>':'<span class="ge-hint">Aucun changement de statut enregistré depuis la mise en service du suivi. L’historique des anciennes commandes commence à leur prochain changement.</span>')+'</div>';
+      h+='<h4>Preuves de chargement et de livraison</h4>';
+      h+=r.preuves.length?r.preuves.map(function(x){return '<div class="ge-dos-box"><strong>'+(x.type==='chargement'?'Chargement':'Livraison')+'</strong> · '+esc(x.date)+' · '+esc(x.par)+(x.signataire?'<br>Signataire : '+esc(x.signataire):'')+(x.note?'<br>'+esc(x.note):'')+'<br>'+geDosLink(x.photo,'📷 Voir la photo')+' '+geDosLink(x.signature,'✍️ Voir la signature')+'</div>';}).join(''):'<div class="ge-dos-box"><span class="ge-hint">Aucune preuve enregistrée.</span></div>';
+      h+='<div class="ge-dos-box"><strong>Ajouter une preuve</strong><div class="row2" style="margin-top:8px"><div><label>Type</label><select id="geP_type"><option value="chargement">Chargement</option><option value="livraison">Livraison</option></select></div><div><label>Nom du signataire</label><input id="geP_sign" type="text" maxlength="80" placeholder="Qui signe ?"></div></div><label style="margin-top:10px">Photo</label><input id="geP_photo" type="file" accept="image/*" capture="environment"><label style="margin-top:10px">Signature (doigt ou stylet)</label><canvas id="geP_canvas" width="700" height="300"></canvas><div class="ge-actions"><button type="button" class="refresh-btn" id="geP_clear">Effacer la signature</button></div><label style="margin-top:10px">Note</label><input id="geP_note" type="text" maxlength="300" placeholder="Ex. 12 cartons chargés, 2 meubles"><div class="ge-actions"><button type="button" class="status-save" id="geP_save">Enregistrer la preuve</button></div></div>';
+      h+='<h4>Incidents</h4>';
+      h+=r.incidents.length?r.incidents.map(function(x){return '<div class="ge-dos-box '+(x.statut==='Ouvert'?'ge-inc-open':'ge-inc-done')+'"><strong>'+esc(x.type)+'</strong> · gravité '+esc(x.gravite)+' · <em>'+esc(x.statut)+'</em><br><small>'+esc(x.date)+' · '+esc(x.par)+'</small><br>'+esc(x.description)+(x.photo?'<br>'+geDosLink(x.photo,'📷 Voir la photo'):'')+(x.statut==='Ouvert'?'<div class="ge-actions"><button type="button" class="status-validate" data-res="'+esc(x.id)+'">Marquer comme résolu</button></div>':'<br><small>Résolu le '+esc(x.resoluLe)+' par '+esc(x.resoluPar)+' : '+esc(x.resolution)+'</small>')+'</div>';}).join(''):'<div class="ge-dos-box"><span class="ge-hint">Aucun incident déclaré.</span></div>';
+      h+='<div class="ge-dos-box"><strong>Déclarer un incident</strong><div class="row2" style="margin-top:8px"><div><label>Type</label><select id="geI_type"><option value="retard">Retard</option><option value="avarie">Avarie</option><option value="livraison incomplète">Livraison incomplète</option><option value="autre">Autre</option></select></div><div><label>Gravité</label><select id="geI_grav"><option value="faible">Faible</option><option value="moyenne" selected>Moyenne</option><option value="élevée">Élevée</option></select></div></div><label style="margin-top:10px">Description</label><textarea id="geI_desc" maxlength="600" placeholder="Que s’est-il passé ?"></textarea><label style="margin-top:10px">Photo (facultative)</label><input id="geI_photo" type="file" accept="image/*" capture="environment"><div class="ge-actions"><button type="button" class="status-save" id="geI_save">Déclarer l’incident</button></div></div>';
+      h+='<p class="ge-dos-msg" id="geDosMsg"></p>';
+      body.innerHTML=h;wireDossier();
+    });
+  }
+  function wireDossier(){
+    var cv=document.getElementById('geP_canvas'),ctx=cv.getContext('2d'),drawing=false,drawn=false;
+    function clear(){ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.strokeStyle='#0e3a54';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';drawn=false;}
+    clear();
+    function pos(e){var b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)*cv.width/b.width,y:(e.clientY-b.top)*cv.height/b.height};}
+    cv.addEventListener('pointerdown',function(e){drawing=true;drawn=true;var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+0.1,p.y+0.1);ctx.stroke();try{cv.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+    cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault();});
+    ['pointerup','pointercancel','pointerleave'].forEach(function(n){cv.addEventListener(n,function(){drawing=false;});});
+    document.getElementById('geP_clear').addEventListener('click',clear);
+    document.getElementById('geP_save').addEventListener('click',function(){
+      var f=document.getElementById('geP_photo').files[0];
+      if(!f&&!drawn){geDosMsg('Ajoutez au moins une photo ou une signature.','err');return;}
+      var fields={kind:'preuve',subtype:document.getElementById('geP_type').value,signataire:document.getElementById('geP_sign').value,note:document.getElementById('geP_note').value};
+      if(drawn)fields.signature=cv.toDataURL('image/png');
+      geDosMsg('Préparation…');
+      function go(){geDosMsg('Envoi en cours…');geTrackPost(fields);}
+      if(f)geSiteResize(f,function(u){if(!u){geDosMsg('Cette photo ne peut pas être lue.','err');return;}fields.photo=u;go();});else go();
+    });
+    document.getElementById('geI_save').addEventListener('click',function(){
+      var d=document.getElementById('geI_desc').value.trim(),f=document.getElementById('geI_photo').files[0];
+      if(!d){geDosMsg('Décrivez l’incident.','err');return;}
+      var fields={kind:'incident',subtype:document.getElementById('geI_type').value,gravite:document.getElementById('geI_grav').value,description:d};
+      geDosMsg('Préparation…');
+      function go(){geDosMsg('Envoi en cours…');geTrackPost(fields);}
+      if(f)geSiteResize(f,function(u){if(!u){geDosMsg('Cette photo ne peut pas être lue.','err');return;}fields.photo=u;go();});else go();
+    });
+    [].forEach.call(document.querySelectorAll('[data-res]'),function(b){b.addEventListener('click',function(){
+      var t=prompt('Comment l’incident a-t-il été résolu ?');if(!t||!t.trim())return;
+      b.disabled=true;
+      jsonpRequest({action:'adminTrackIncidentResolve',key:getKey(),id:b.getAttribute('data-res'),resolution:t.trim()},function(r){
+        if(r&&r.ok){loadTrackSummary();reloadDossier();}else{b.disabled=false;geDosMsg((r&&r.error)||'Le serveur ne répond pas.','err');}
+      });
+    });});
+  }
+  var geTrackPending=null;
+  function geTrackPost(fields){
+    var o=geDosOrder;if(!o)return;
+    var fr=document.getElementById('geTrackFrame');
+    if(!fr){fr=document.createElement('iframe');fr.id='geTrackFrame';fr.name='geTrackFrame';fr.style.display='none';document.body.appendChild(fr);}
+    var form=document.createElement('form');form.method='POST';form.action=SCRIPT_URL;form.target='geTrackFrame';form.style.display='none';
+    var all={action:'adminTrackUpload',key:getKey(),code:o.code};Object.keys(fields).forEach(function(k){all[k]=fields[k];});
+    Object.keys(all).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=all[k];form.appendChild(i);});
+    document.body.appendChild(form);geTrackPending=o.code;form.submit();form.parentNode.removeChild(form);
+    setTimeout(function(){if(geTrackPending===o.code){geTrackPending=null;geDosMsg('Pas de réponse du serveur. Vérifiez votre connexion puis réessayez.','err');}},60000);
+  }
+  window.addEventListener('message',function(e){
+    var d=e.data;if(!d||d.type!=='GE_TRACK_RESULT')return;
+    geTrackPending=null;
+    if(d.ok){loadTrackSummary();reloadDossier();setTimeout(function(){geDosMsg('Enregistré dans le dossier.','ok');},600);}
+    else geDosMsg(d.error||'Échec de l’enregistrement.','err');
+  });
   function geRenderOrderPreview(o){
     var b=document.getElementById('quoteOrderPreview');
     if(!o){b.hidden=true;b.innerHTML='';return;}
-    var rows=[['Référence',o.code],['Date',o.date],['Prestation',o.prestation],['Client',o.nom],['Téléphone',o.telephone],['Destinataire',o.contact],['Tél. destinataire',o.telephoneDestinataire],['Enlèvement',o.enlevement],['Livraison',o.livraison],['Distance à parcourir',geKmText(o)],['Date souhaitée',o.dateSouhaitee],['Fréquence',o.frequence],['Paiement',o.paiement],['Statut',o.statut]];
+    var rows=[['Référence',o.code],['Date',o.date],['Prestation',o.prestation],['Client',o.nom],['Téléphone',o.telephone],['Destinataire',o.contact],['Tél. destinataire',o.telephoneDestinataire],['Enlèvement',o.enlevement],['Livraison',o.livraison],['Distance à parcourir',geKmText(o)],['Durée estimée',o.dureeMin?o.dureeMin+' min':''],['E-mail du client',geNoteVal_(o,/E-mail client\s*:\s*([^\s|]+)/i)],['Communes',geNoteVal_(o,/Communes\s*:\s*([^|]+)/i)],['Date souhaitée',o.dateSouhaitee],['Fréquence',o.frequence],['Emballage',o.emballage],['Température',o.temperature],['Poids déclaré',o.poidsKg?o.poidsKg+' kg':''],['Manutentionnaires',geNoteVal_(o,/Manutentionnaires souhaités\s*:\s*([^|]+)/i)],['Accès enlèvement / livraison',geNoteVal_(o,/(Enlèvement\s*:[^|]*\|\s*Livraison\s*:[^|]*)/i)],['Autre précision accès',geNoteVal_(o,/Autre précision accès\s*:\s*([^|]+)/i)],['Paiement',o.paiement],['Statut',o.statut],['Zone',o.zone],['Téléphone vérifié le',o.verifieLe],['Canal de vérification',o.canalOtp]];
     var h='<h3 style="margin:0 0 10px">Aperçu de la commande</h3><div class="order-grid">';
     rows.forEach(function(r){h+='<div><span>'+geEscHtml(r[0])+'</span>'+geEscHtml(r[1]||'—')+'</div>';});
-    h+='</div><p><strong>Objets / marchandises :</strong> '+geEscHtml(o.detail||'—')+'</p><p><strong>Notes du client :</strong> '+geEscHtml(o.notes||'—')+'</p>';
+    h+='</div>';
+    var gp=[['GPS enlèvement',o.gpsEnlevement,o.lienEnlevement],['GPS livraison',o.gpsLivraison,o.lienLivraison]].filter(function(g){return g[1]||g[2];});
+    gp.forEach(function(g){h+='<p><strong>'+g[0]+' :</strong> '+geEscHtml(g[1]||'—')+(/^https:\/\/www\.google\.com\/maps\?q=/.test(g[2]||'')?' — <a href="'+geEscHtml(g[2])+'" target="_blank" rel="noopener">Ouvrir la carte</a>':'')+'</p>';});
+    if(/^https:\/\//.test(o.photoUrl||''))h+='<p><strong>Photo de l’objet :</strong> <a href="'+geEscHtml(o.photoUrl)+'" target="_blank" rel="noopener">Voir la photo</a></p>';
+    h+='<p><strong>Objets / marchandises :</strong> '+geEscHtml(o.detail||'—')+'</p><p><strong>Notes du client :</strong> '+geEscHtml(o.notes||'—')+'</p>';
     b.innerHTML=h;b.hidden=false;
   }
   function gePrintProforma(order,q,cotationId){
@@ -1186,7 +1631,7 @@ window.GE_GATE = (function(){
   function geSelectedOrder(){var c=document.getElementById('quoteOrder').value;return allOrders.find(function(x){return x.code===c;});}
   function geSyncDocButtons(){
     var o=geSelectedOrder(),fb=document.getElementById('quoteFinalBtn'),hint=document.getElementById('quoteFinalHint');
-    var done=!!(o&&o.statut==='Livrée');
+    var done=!!(o&&geIsFinal(o.statut));
     fb.disabled=!done;
     hint.textContent=!o?'Choisissez une commande liée pour générer ses documents.':(done?'Commande livrée : la facture finale peut être générée.':'La facture finale devient disponible quand la commande est passée en « Livrée » dans le tableau de bord.');
   }
@@ -1205,7 +1650,7 @@ window.GE_GATE = (function(){
     geEnsureQuote(o,function(L){gePrintProforma(o,L.q,L.id);});
   });
   document.getElementById('quoteFinalBtn').addEventListener('click',function(){
-    var o=geSelectedOrder();if(!o||o.statut!=='Livrée'){alert('La commande doit être « Livrée ».');return;}
+    var o=geSelectedOrder();if(!o||!geIsFinal(o.statut)){alert('La commande doit être « Livrée ».');return;}
     geEnsureQuote(o,function(L){geGenerateFinalReceipt(o,L.q,L.id);});
   });
   document.getElementById('quoteOrder').addEventListener('change',function(){geLast=null;geSyncDocButtons();});
@@ -1214,7 +1659,7 @@ window.GE_GATE = (function(){
   document.addEventListener('click',function(e){var sb=document.getElementById('sidebar');if(sb&&sb.classList.contains('open')&&!sb.contains(e.target)&&e.target.id!=='menuToggle')sb.classList.remove('open');});
   document.getElementById('sidebar').addEventListener('click',function(e){if(e.target.closest('.nav-item'))this.classList.remove('open');});
   document.getElementById('archiveDeliveredBtn').addEventListener('click',function(){
-    var codes=inFolder('inbox').filter(function(o){return o.statut==='Livrée';}).map(function(o){return o.code;});
+    var codes=inFolder('inbox').filter(function(o){return geIsFinal(o.statut);}).map(function(o){return o.code;});
     if(!codes.length){alert('Aucune commande livrée à archiver.');return;}
     if(confirm('Archiver '+codes.length+' commande(s) livrée(s) ? Elles resteront consultables dans Archives.'))runAction('setFolder',codes,{folder:'archive'});
   });
@@ -1225,9 +1670,9 @@ window.GE_GATE = (function(){
     if(document.getElementById('quoteOrder').value&&document.getElementById('quoteCbm').value&&document.getElementById('quoteCategory').value)calculateQuote(false);
   });
   document.getElementById('quoteOrder').addEventListener('change',function(){
-    var o=allOrders.find(function(x){return x.code===document.getElementById('quoteOrder').value;});geRenderOrderPreview(o);if(!o){geAdminLines=[];document.getElementById('quoteCbm').value='';document.getElementById('quoteHelpers').value='0';geAdminRender();return;}
+    var o=allOrders.find(function(x){return x.code===document.getElementById('quoteOrder').value;});if(o)document.getElementById('quoteDistance').value=geOrderKm_(o);geRenderOrderPreview(o);if(!o){geAdminLines=[];document.getElementById('quoteCbm').value='';document.getElementById('quoteHelpers').value='0';geAdminRender();return;}
     if(o.zone)document.getElementById('quoteZone').value=o.zone;
-    if(o.distanceKm)document.getElementById('quoteDistance').value=o.distanceKm;
+    if(geOrderKm_(o))document.getElementById('quoteDistance').value=geOrderKm_(o);
     document.getElementById('quoteCbm').value=o.cbm||'';
     var hm=String(o.notes||'').match(/Manutentionnaires souhaités\s*:\s*(\d+)/i);if(hm)document.getElementById('quoteHelpers').value=hm[1];
     var fm=String(o.notes||'').match(/[ÉE]tages?[^:\d]{0,30}:\s*(\d+)/i);if(fm)document.getElementById('quoteFloors').value=fm[1];
