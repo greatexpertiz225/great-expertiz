@@ -344,6 +344,20 @@ table.members-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:tou
 .ge-inc-open{border-left:4px solid #C0392B}.ge-inc-done{border-left:4px solid #8CA300;opacity:.85}
 .ge-dos-msg{font-size:.82rem;min-height:1.1em;margin:6px 0 0}.ge-dos-msg.ok{color:#3d7a00}.ge-dos-msg.err{color:#C0392B}
 </style>
+
+<style id="ge-sidebar-scroll-fix">
+  #sidebar{overflow:hidden}
+  #sidebar > .nav-group{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  @media(max-width:1000px){
+    #sidebar{height:100dvh;max-height:100dvh}
+  }
+</style>
 </head>
 <body>
 
